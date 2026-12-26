@@ -52,7 +52,7 @@ Under Inställningar → Hemskärm i appen står det om widgeten har hämtat din
 
 **Under ett pass** fyller du i kg och reps och bockar av varje set. Då startar vilotimern. Tryck på *Redigera* för att flytta, byta eller ändra övningar. Ett pass som du glömt att avsluta får sluttiden från det sista avbockade setet.
 
-**Övningsguiden** visar hur 125 övningar görs, med en animerad figur, en kort förklaring och vilka muskler som arbetar. Tryck på ett övningsnamn under ett pass för att öppna den.
+**Övningsguiden** visar hur 125 övningar görs, med en 3D-figur, maskiner, kablar och rörelsens bana. Dra för att vrida på vyn. Rött är huvudmuskeln, orange jobbar mycket och gult hjälper till. Där står också en kort förklaring. Tryck på ett övningsnamn under ett pass för att öppna den.
 
 **Daglig notis** kommer klockan 12:00 och berättar vilka muskler som är utvilade och när resten är klara. Tiden ändras under Inställningar, där du också kan stänga av den. Notiserna planeras 30 dagar framåt varje gång du öppnar appen.
 
