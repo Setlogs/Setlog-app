@@ -24,7 +24,7 @@ enum CalendarSource {
             let c = Civil.utc.dateComponents([.year,.month,.day],from:date)
             return String(format:"%04d-%02d-%02d",c.year!,c.month!,c.day!)
         }
-        return CalendarEntry(date:now,snapshot:MonthSnapshot(days:days,today:today))
+        return CalendarEntry(date:now,snapshot:MonthSnapshot(days:days,today:today,prs:12))
     }
     static func current(_ fallback: String? = nil) -> CalendarEntry {
         CalendarEntry(date: Date(), snapshot: SharedStore.snapshot(fallback: fallback))
@@ -118,6 +118,15 @@ struct MonthView: View {
             .foregroundStyle(Color(rgb:0xfffefa)).lineLimit(1).minimumScaleFactor(0.55)
     }
 
+    private func trophies(_ size: CGFloat) -> some View {
+        HStack(spacing: size*0.25) {
+            Image(systemName: "trophy.fill").foregroundStyle(Color(rgb: 0xffd363))
+            Text(verbatim: "\(entry.snapshot?.prs ?? 0)").foregroundStyle(Color(rgb: 0xfffefa))
+        }
+        .font(.system(size: size, weight: .bold, design: .rounded))
+        .lineLimit(1).minimumScaleFactor(0.55)
+    }
+
     private var dots: some View {
         let month = Civil.month(day)
         let offset = month.first-Civil.monday(month.first)
@@ -153,13 +162,18 @@ struct MonthView: View {
                 }.multilineTextAlignment(.center).foregroundStyle(.white)
             } else if family == .systemMedium {
                 HStack(spacing:8) {
-                    VStack(spacing:4) { mark(1);counter(29) }.frame(maxWidth:82)
+                    VStack(spacing:4) { mark(1);counter(27);trophies(17) }.frame(maxWidth:82)
                     dots
                 }.padding(.horizontal,16).padding(.vertical,14)
             } else {
                 let small = family == .systemSmall
                 VStack(spacing:small ? 5 : 10) {
-                    HStack(spacing:6) { mark(small ? 0.57 : 1.15);counter(small ? 18 : 30) }
+                    HStack(spacing:6) {
+                        mark(small ? 0.57 : 1.15)
+                        counter(small ? 18 : 30)
+                        Spacer(minLength:4)
+                        trophies(small ? 16 : 27)
+                    }
                     dots
                 }.padding(small ? 12 : 21)
             }
@@ -167,7 +181,7 @@ struct MonthView: View {
         .containerBackground(for:.widget) { Color(rgb:0x084f47) }
         .widgetURL(URL(string:"setlog://today"))
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel(entry.snapshot == nil ? "Öppna inställningarna i Setlog" : "Setlog, \(weeks) veckor i rad")
+        .accessibilityLabel(entry.snapshot == nil ? "Öppna inställningarna i Setlog" : "Setlog, \(weeks) veckor i rad, \(entry.snapshot?.prs ?? 0) PR")
     }
 }
 
@@ -183,7 +197,7 @@ private extension WidgetConfiguration {
 struct AutomaticWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SetlogCalendar", provider: AutomaticProvider()) { MonthView(entry: $0) }
-            .setlogStyle("Setlog", "Månadens pass och veckostreak.")
+            .setlogStyle("Setlog", "Månadens pass, veckostreak och antal PR.")
     }
 }
 
