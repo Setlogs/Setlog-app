@@ -953,6 +953,35 @@
       [hidden] {
         display: none !important;
       }
+      .pastRow {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.3fr 40px;
+        gap: 8px;
+        align-items: center;
+        margin-top: 8px;
+        text-align: center;
+      }
+      .pastRow input {
+        text-align: center;
+        padding: 11px 2px;
+        background: var(--paper);
+      }
+      .pastRow button {
+        height: 44px;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+      }
+      .liveTitle .item {
+        border: 0;
+      }
+      .pastDate {
+        display: block;
+        min-height: 48px;
+        -webkit-appearance: none;
+        appearance: none;
+        text-align: left;
+      }
       .sheetTitle h2 {
         outline: none;
       }
@@ -1460,7 +1489,7 @@ Sunday: Rest`;
           name = tag(j);
         return `<div class="sortRow" data-sort="${kind}"><button class="item grow" onclick="${day ? 'dayMenu' : 'templateMenu'}(${j})"><span class="tool">${day ? sv[i].slice(0, 2) : icon('bell')}</span><span class="grow">${esc(name)}<small>${d ? summary(d) : sv[i]}</small></span></button>${grip(kind, i, name)}</div>`;
       }
-      const working = () => (view === 'live' ? db.active : draft);
+      const working = () => (view === 'live' ? db.active : view === 'past' ? db.past : draft);
       const sortList = (k) => (k === 'plan' ? db.plan : k === 'extra' ? db.extra : working().ex);
       function reorder(kind, from, to) {
         const arr = sortList(kind);
@@ -1881,7 +1910,8 @@ Sunday: Rest`;
           ready: 'Widgeten har hämtat dina senaste pass.',
           waiting: 'Väntar på att widgeten ska hämta dina senaste pass.',
           unseen: 'Ingen widget har hämtat data än. Lägg till widgeten ”Setlog” på hemskärmen.',
-          missing: 'Appen når inte widgeten med den här signeringen. Lägg till ”Setlog med kod” och använd reservkoden.',
+          missing:
+            'Appen når inte widgeten med den här signeringen. Lägg till ”Setlog med kod” och använd reservkoden.',
           removed: 'Widgeten togs bort när appen signerades. Signera om och behåll apptillägg (PlugIns).',
         }[calendarState];
       }
@@ -2177,6 +2207,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
       function chooser(mode, day = nowKey()) {
         quickDay = day;
         const log = mode === 'log',
+          choosing = mode === 'pick',
           all = cards();
         const rows = (from, to) =>
           all
@@ -2184,13 +2215,19 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             .map((d, j) => {
               const i = from + j;
               return d
-                ? `<button class="item" onclick="chooseCard('${mode}',${i})"><span class="tool">${i < 7 ? sv[i].slice(0, 2) : icon('bell')}</span><span class="grow">${esc(tag(i))}<small>${summary(d)}</small></span>${icon(!log && i === choice ? 'check' : 'next', 16)}</button>`
+                ? `<button class="item" onclick="chooseCard('${mode}',${i})"><span class="tool">${i < 7 ? sv[i].slice(0, 2) : icon('bell')}</span><span class="grow">${esc(tag(i))}<small>${summary(d)}</small></span>${icon(choosing && i === choice ? 'check' : 'next', 16)}</button>`
                 : '';
             })
             .join('');
         pop(
-          !log ? 'Välj pass' : day === nowKey() ? 'Logga pass' : 'Logga ' + date(atNoon(day)),
-          `${log ? '' : '<div class="bar"><button class="btn soft" onclick="freeStart()">＋ Fritt pass</button></div>'}
+          choosing
+            ? 'Välj pass'
+            : !log
+              ? 'Hämta övningar'
+              : day === nowKey()
+                ? 'Logga pass'
+                : 'Logga ' + date(atNoon(day)),
+          `${choosing ? '<div class="bar"><button class="btn soft" onclick="freeStart()">＋ Fritt pass</button></div>' : ''}
   <h3 class="menuHead">Veckoschema</h3>${rows(0, 7)}
   ${all.length > 7 ? `<h3 class="menuHead">Passbibliotek</h3>${rows(7)}` : ''}
   ${log ? `<h3 class="menuHead">Annan träning</h3><div class="chips">${quickTypes.map((n, j) => `<button onclick="quickType(${j})">${n}</button>`).join('')}</div>` : ''}`,
@@ -2198,7 +2235,8 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
       }
       function chooseCard(mode, i) {
         closePop();
-        if (mode === 'log') quickOpen({ ...clone(cards()[i]), name: tag(i) });
+        if (mode === 'past') fillPast(i);
+        else if (mode === 'log') quickOpen({ ...clone(cards()[i]), name: tag(i) });
         else pick(i);
       }
       function quickType(j) {
@@ -2361,9 +2399,144 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           `<div class="panel cal"><button class="fire" aria-label="Veckostreak" onclick="chainInfo()">${flame()}</button><div class="grid7">${'<span></span>'.repeat(offset)}${ds.map((k) => `<button ${k > b ? 'disabled' : ''} aria-label="${k} ${markerText(k)}" onclick="focusDay='${k}';render()"><i class="dot ${marker(k)}"></i></button>`).join('')}</div></div>
  <div class="bar"><h2>${focusDay === b ? 'Idag' : date(atNoon(focusDay))}</h2><button class="link" onclick="chooser('log',focusDay)">＋ Logga pass</button></div>
  ${logsAt(focusDay).map(logRow).join('')}
- <div class="bar sub"><h2>Alla pass</h2><small>${db.log.length} sparade</small></div>${db.log.map(logRow).join('') || '<p>Inga sparade pass än.</p>'}` +
+ <div class="bar sub"><h2>Alla pass</h2><small>${db.log.length} sparade</small></div><button class="btn soft" onclick="openPast()">${db.past ? 'Fortsätt med gammalt pass' : '＋ Lägg in gammalt pass'}</button>${db.log.map(logRow).join('') || '<p>Inga sparade pass än.</p>'}` +
           nav()
         );
+      }
+
+      const pastRow = (n = '', reps = '', kg = '') => ({ n: String(n), reps, kg });
+      const pastFilled = (d) => d.ex.some((e) => e.rows.some((s) => s.reps || s.kg));
+      function openPast() {
+        if (!db.past) {
+          db.past = { day: focusDay < nowKey() ? focusDay : shift(nowKey(), -1), name: '', note: '', ex: [] };
+          save();
+        }
+        go('past');
+      }
+      function groupSets(sets) {
+        const rows = [];
+        for (const s of sets) {
+          const last = rows.at(-1),
+            reps = String(s.reps);
+          if (last?.reps === reps && last.kg === s.kg) last.n = String(+last.n + 1);
+          else rows.push(pastRow(1, reps, s.kg));
+        }
+        return rows.length ? rows : [pastRow()];
+      }
+      function editPast(i) {
+        const a = db.log[i];
+        const open = () => {
+          db.past = {
+            day: a.day,
+            name: a.name,
+            note: a.note || '',
+            from: { start: a.start, name: a.name },
+            ex: a.ex.map((e) => ({ name: e.name, groups: groups(e), bare: !e.sets.length, rows: groupSets(e.sets) })),
+          };
+          save();
+          closePop();
+          go('past');
+        };
+        if (db.past && pastFilled(db.past))
+          confirmAct('Kasta utkastet?', 'Du har ett gammalt pass som inte är sparat.', 'Kasta och fortsätt', open);
+        else open();
+      }
+      function fillPast(i) {
+        const d = cards()[i];
+        db.past.name ||= tag(i);
+        db.past.ex.push(
+          ...d.ex.map((e) => ({ name: e.name, groups: groups(e), target: e.target, rows: [pastRow(e.n)] })),
+        );
+        save();
+        render();
+      }
+      function pastView() {
+        const d = db.past;
+        return `<div class="bar"><button class="link" onclick="cancelPast()">Avbryt</button><h2>${d.from ? 'Redigera pass' : 'Gammalt pass'}</h2><button class="link" onclick="storePast()">Spara</button></div>
+ <div class="space"><label>Datum<input class="pastDate" type="date" aria-label="Datum" max="${nowKey()}" value="${d.day}" onchange="db.past.day=this.value;save()"></label><input aria-label="Passnamn" maxlength="70" placeholder="Passnamn, t.ex. Push" value="${esc(d.name)}" oninput="db.past.name=this.value;save()"></div>
+ ${d.ex
+   .map(
+     (
+       e,
+       i,
+     ) => `<section class="panel"><div class="liveTitle"><button class="grow item" onclick="changeMove(${i})">${esc(e.name)}</button><button class="round" aria-label="Ta bort ${esc(e.name)}" onclick="dropPast(${i})">${icon('trash', 18)}</button></div>
+ <div class="pastRow"><span class="caps">Set</span><span class="caps">Reps</span><span class="caps">Kg</span><span></span></div>
+ ${e.rows
+   .map(
+     (s, j) =>
+       `<div class="pastRow">${['n', 'reps', 'kg'].map((k) => `<input aria-label="${{ n: 'Set', reps: 'Reps', kg: 'Kg' }[k]} rad ${j + 1}" inputmode="${k === 'kg' ? 'decimal' : 'numeric'}" autocomplete="off" maxlength="8" placeholder="${k === 'reps' && /\d/.test(e.target || '') ? esc(e.target) : '–'}" value="${esc(s[k].replace('.', ','))}" onfocus="this.select()" oninput="typePast(${i},${j},'${k}',this.value)">`).join('')}${e.rows.length > 1 ? `<button aria-label="Ta bort rad ${j + 1}" onclick="db.past.ex[${i}].rows.splice(${j},1);save();render()">${icon('close', 16)}</button>` : ''}</div>`,
+   )
+   .join('')}
+ <button class="link small" onclick="db.past.ex[${i}].rows.push(pastRow(1));save();render()">＋ Set med annan vikt eller reps</button></section>`,
+   )
+   .join('')}
+ <button class="btn soft topspace" onclick="browseMoves(-1)">＋ Lägg till övning</button>
+ ${d.ex.length ? `<textarea class="topspace" rows="3" style="min-height:90px" maxlength="3000" placeholder="Anteckningar om passet" oninput="db.past.note=this.value;save()">${esc(d.note)}</textarea><button class="btn topspace" onclick="storePast()">Spara pass</button>` : `<button class="link" onclick="chooser('past')">Hämta övningar från ett pass</button>`}`;
+      }
+      function typePast(i, j, key, value) {
+        db.past.ex[i].rows[j][key] = value.trim().replace(',', '.');
+        save();
+      }
+      function dropPast(i) {
+        const e = db.past.ex[i];
+        db.past.ex.splice(i, 1);
+        save();
+        render();
+        toast(e.name + ' borttagen', () => {
+          if (!db.past) return;
+          db.past.ex.splice(i, 0, e);
+          save();
+          render();
+        });
+      }
+      function cancelPast() {
+        const leave = () => {
+          db.past = null;
+          save();
+          go('history');
+        };
+        if (pastFilled(db.past)) confirmAct('Kasta ändringarna?', 'Det du har fyllt i sparas inte.', 'Kasta', leave);
+        else leave();
+      }
+      function storePast() {
+        const d = db.past,
+          name = d.name.trim();
+        if (!/^\d{4}-\d\d-\d\d$/.test(d.day) || d.day < '1950-01-01' || d.day > nowKey())
+          return toast('Välj ett datum som har varit.');
+        if (!name) return toast('Ange ett passnamn.');
+        if (!d.ex.length) return toast('Lägg till en övning.');
+        const ex = [];
+        for (const e of d.ex) {
+          const sets = [],
+            rows = e.rows.filter((s) => s.reps || s.kg);
+          if (!rows.length && !e.bare) return toast('Fyll i reps för ' + e.name + ' eller ta bort övningen.');
+          for (const s of rows) {
+            if (!/^[1-9]\d?$/.test(s.n) || +s.n > 40) return toast(e.name + ': ange 1–40 set.');
+            if (!/^[1-9]\d{0,2}$/.test(s.reps)) return toast(e.name + ': ange antal reps.');
+            if (s.kg && !/^\d{1,4}(\.\d{1,3})?$/.test(s.kg)) return toast(e.name + ': kontrollera vikten, t.ex. 17,5.');
+            for (let n = 0; n < +s.n; n++) sets.push({ kg: s.kg, reps: s.reps, ok: true });
+          }
+          ex.push({ name: e.name, groups: groups(e), sets });
+        }
+        const at = d.from ? db.log.findIndex((l) => l.start === d.from.start && l.name === d.from.name) : -1,
+          old = db.log[at],
+          entry = { ...old, day: d.day, name, note: d.note, ex };
+        if (old?.day !== d.day) {
+          entry.start = entry.end = d.day === nowKey() ? Date.now() : atNoon(d.day);
+          entry.past = true;
+          for (const k of ['quick', 'minutes', 'finishedAt']) delete entry[k];
+        } else if (old.quick && ex.some((e) => e.sets.length)) {
+          entry.past = !old.minutes || !old.finishedAt;
+          for (const k of ['quick', 'minutes', 'finishedAt']) delete entry[k];
+        }
+        if (old) db.log[at] = entry;
+        else db.log.push(entry);
+        db.log.sort((a, b) => b.start - a.start);
+        db.past = null;
+        focusDay = d.day;
+        save();
+        go('history');
+        toast('Passet sparat');
       }
 
       function chainInfo() {
@@ -2375,7 +2548,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
       function logStats(a) {
         return a.quick
           ? 'Snabblogg' + (a.minutes ? ' · ' + a.minutes + ' min' : '')
-          : completed(a) + ' set · ' + clock((a.end - a.start) / 1000);
+          : completed(a) + ' set' + (a.end > a.start ? ' · ' + clock((a.end - a.start) / 1000) : '');
       }
       function logRow(a) {
         return `<button class="item" onclick="detail(${db.log.indexOf(a)})"><span class="tool">${icon('check')}</span><span class="grow">${esc(a.name)}<small>${a.day} · ${logStats(a)}</small></span>${icon('next')}</button>`;
@@ -2384,7 +2557,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         const a = db.log[i];
         pop(
           a.name,
-          `<p>${a.day} · ${logStats(a)}${a.effort ? ' · ' + esc(a.effort) : ''}</p>${a.ex.map((e) => `<div class="item"><span>${esc(e.name)}<small>${e.sets.map((s) => (s.kg ? s.kg.replace('.', ',') + ' kg × ' : '') + s.reps + ' reps').join(' · ')}</small></span></div>`).join('')}<p class="break">${esc(a.note)}</p><button class="link danger topspace" onclick="removeLog(${i})">Radera pass</button>`,
+          `<p>${a.day} · ${logStats(a)}${a.effort ? ' · ' + esc(a.effort) : ''}</p>${a.ex.map((e) => `<div class="item"><span>${esc(e.name)}<small>${e.sets.map((s) => (s.kg ? s.kg.replace('.', ',') + ' kg × ' : '') + s.reps + ' reps').join(' · ')}</small></span></div>`).join('')}<p class="break">${esc(a.note)}</p><div class="bar topspace"><button class="link" onclick="editPast(${i})">Redigera pass</button><button class="link danger" onclick="removeLog(${i})">Radera pass</button></div>`,
         );
       }
 
@@ -2549,8 +2722,8 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         ];
         pop(
           e.name,
-          `${view === 'live' ? '' : `<div class="bar">Set<div class="row"><button class="round" onclick="increment(-1)">−</button><b id="numset">${e.n}</b><button class="round" onclick="increment(1)">+</button></div></div>`}
- <div class="row topspace"><label class="grow">Reps<select onchange="buffer.target=this.value">${[...new Set(values)].map((t) => `<option ${t === e.target ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label><label class="grow">Vila<select onchange="buffer.rest=this.value===''?null:+this.value"><option value="">Standard</option>${[0, 15, 30, 45, 60, 75, 90, 120, 150, 180, 210, 240, 300].map((t) => `<option value="${t}" ${t === e.rest ? 'selected' : ''}>${t ? clock(t) : 'Av'}</option>`).join('')}</select></label></div>
+          `${view === 'live' || view === 'past' ? '' : `<div class="bar">Set<div class="row"><button class="round" onclick="increment(-1)">−</button><b id="numset">${e.n}</b><button class="round" onclick="increment(1)">+</button></div></div>`}
+ ${view === 'past' ? '' : `<div class="row topspace"><label class="grow">Reps<select onchange="buffer.target=this.value">${[...new Set(values)].map((t) => `<option ${t === e.target ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label><label class="grow">Vila<select onchange="buffer.rest=this.value===''?null:+this.value"><option value="">Standard</option>${[0, 15, 30, 45, 60, 75, 90, 120, 150, 180, 210, 240, 300].map((t) => `<option value="${t}" ${t === e.rest ? 'selected' : ''}>${t ? clock(t) : 'Av'}</option>`).join('')}</select></label></div>`}
  <h3 class="topspace">Muskelgrupper</h3><div class="chips">${Object.entries(labels)
    .map(
      ([k, label]) =>
@@ -2571,7 +2744,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         $('numset').textContent = buffer.n;
       }
       function changed() {
-        if (view === 'live') save();
+        if (view === 'live' || view === 'past') save();
         closePop();
         render();
       }
@@ -2640,6 +2813,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             rest: old?.rest ?? null,
           };
         e.groups = [...new Set([...infer(e.name), obj.g].filter(Boolean))];
+        if (view === 'past') e.rows = old?.rows || [pastRow()];
         if (view === 'live') e.sets = Array.from({ length: old?.sets?.length || e.n }, blank);
         const replace = () => {
           if (old) a[searchTarget] = e;
@@ -2873,7 +3047,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
               at,
               ...load,
               start: l.start,
-              estimated: l.quick && (!l.finishedAt || !l.minutes),
+              estimated: l.past || (l.quick && (!l.finishedAt || !l.minutes)),
               quick: l.quick,
               strength,
               effort: l.effort || '',
@@ -2884,7 +3058,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             stat.units += load.units;
             if (strength && Number.isFinite(at) && at > stat.last) {
               stat.last = at;
-              stat.estimated = l.quick && !l.finishedAt;
+              stat.estimated = l.past || (l.quick && !l.finishedAt);
             }
           }
         }
@@ -3036,6 +3210,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           chart,
           live,
           builder: buildView,
+          past: pastView,
         }[view]();
         if (view === 'settings') native?.postMessage({ checkWidget: true });
         if (view === 'live') {
