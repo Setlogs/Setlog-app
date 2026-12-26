@@ -980,26 +980,55 @@
       }
       .demo {
         position: relative;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      .demo canvas {
         display: block;
         width: 100%;
-        background: #103f3b;
-        border-radius: 20px;
-        padding: 8px 4px 4px;
+        aspect-ratio: 1 / 0.96;
+        touch-action: pan-y;
+        cursor: grab;
       }
-      .demo:active {
-        transform: none;
-        opacity: 1;
-      }
-      .demo svg {
-        width: 100%;
-        height: auto;
-      }
-      .demo span {
+      .demo b {
         position: absolute;
-        right: 12px;
-        top: 10px;
-        color: #c5e1d5;
-        font-size: 12px;
+        left: 14px;
+        top: 12px;
+        font-size: 14px;
+        color: var(--green);
+        pointer-events: none;
+      }
+      .demo button {
+        position: absolute;
+        right: 8px;
+        top: 6px;
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        color: var(--green);
+      }
+      .views {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .views button {
+        flex: 1;
+        min-height: 40px;
+        border-radius: 12px;
+        font-size: 13px;
+        background: var(--faint);
+        color: #52615c;
+      }
+      .views [aria-pressed='true'] {
+        background: var(--green);
+        color: #fff;
+      }
+      .center {
+        text-align: center;
       }
       .how {
         color: var(--ink);
@@ -1013,24 +1042,29 @@
         display: flex;
         gap: 14px;
         align-items: center;
-        margin-top: 16px;
+        margin-top: 14px;
         padding: 12px;
         border-radius: 18px;
-        background: #103f3b;
+        background: #fff;
+        border: 1px solid var(--line);
       }
       .muscleCard svg {
         width: 46%;
         flex: none;
       }
       .muscleCard p {
-        color: #fffefa;
+        color: var(--ink);
         display: flex;
-        align-items: center;
-        gap: 7px;
+        gap: 8px;
+        margin: 7px 0;
+      }
+      .muscleCard small {
+        display: block;
       }
       .muscleCard i {
-        width: 10px;
-        height: 10px;
+        width: 12px;
+        height: 12px;
+        margin-top: 4px;
         border-radius: 50%;
         flex: none;
       }
@@ -2630,1418 +2664,2079 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         calf: 'Vader',
       };
       const moves = (() => {
-        const bone = { torso: 50, upper: 28, fore: 27, thigh: 42, shin: 40 };
-        const ray = (angle, length = 1) => [
-          Math.sin((angle * Math.PI) / 180) * length,
-          Math.cos((angle * Math.PI) / 180) * length,
-        ];
-        const plus = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k];
-        const mix = (a, b, t) =>
-          Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : typeof a === 'number' ? a + (b - a) * t : a;
-        const point = (p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
-        function bend(from, to, first, second, side) {
-          const dx = to[0] - from[0],
-            dy = to[1] - from[1],
-            real = Math.hypot(dx, dy) || 0.01;
-          const d = Math.max(Math.abs(first - second) + 0.5, Math.min(first + second - 0.05, real)),
-            ux = dx / real,
-            uy = dy / real;
-          const along = (first * first - second * second + d * d) / (2 * d),
-            out = Math.sqrt(Math.max(0, first * first - along * along)) * side;
-          return [[from[0] + ux * along + uy * out, from[1] + uy * along - ux * out], plus(from, [ux, uy], d)];
+        const V = {
+          add: (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k],
+          sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+          mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+          dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+          cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+          len: (a) => Math.hypot(a[0], a[1], a[2]),
+        };
+        V.unit = (a) => V.mul(a, 1 / (V.len(a) || 1));
+        V.flat = (a, n) => V.add(a, n, -V.dot(a, n));
+        V.mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+        const spin = (v, axis, degrees) => {
+          const r = (degrees * Math.PI) / 180,
+            c = Math.cos(r),
+            s = Math.sin(r);
+          return V.add(V.add(V.mul(v, c), V.cross(axis, v), s), axis, V.dot(axis, v) * (1 - c));
+        };
+        const world = (p) => [p[0] - 150, 215 - p[1], p[2] || 0];
+        const heading = (angle, out = 0, side = 1) => {
+          const a = (angle * Math.PI) / 180,
+            o = (out * Math.PI) / 180;
+          return [Math.sin(a) * Math.cos(o), -Math.cos(a) * Math.cos(o), side * Math.sin(o)];
+        };
+        const size = { low: 22, high: 28, upper: 28, fore: 29, thigh: 44, shin: 42, shoulder: 17, hip: 8.5 };
+        function reach(from, to, first, second, pole) {
+          const gap = V.sub(to, from),
+            real = V.len(gap) || 0.01,
+            u = V.mul(gap, 1 / real),
+            d = Math.max(Math.abs(first - second) + 1, Math.min(first + second - 0.15, real)),
+            along = (first * first - second * second + d * d) / (2 * d),
+            out = Math.sqrt(Math.max(0, first * first - along * along)),
+            side = V.unit(V.flat(pole, u));
+          return [V.add(V.add(from, u, along), side, out), V.add(from, u, d)];
         }
-        function smooth(points) {
-          const n = points.length;
-          let path = 'M' + point(points[0]);
-          for (let i = 0; i < n; i++) {
-            const [a, b, c, d] = [-1, 0, 1, 2].map((k) => points[(i + k + n) % n]);
-            path += `C${point(plus(b, [c[0] - a[0], c[1] - a[1]], 1 / 6))} ${point(plus(c, [d[0] - b[0], d[1] - b[1]], -1 / 6))} ${point(c)}`;
+        const tween = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => tween(v, b[i] ?? v, t)) : a + (b - a) * t);
+        function poseAt(motion, t) {
+          const pose = {};
+          for (const k of new Set([...Object.keys(motion.a), ...Object.keys(motion.b)])) {
+            const a = motion.a[k],
+              b = motion.b[k];
+            pose[k] =
+              a === undefined
+                ? ['lean', 'cv', 'tw', 'sh', 'pr', 'w', 'fo'].includes(k)
+                  ? b * t
+                  : b
+                : b === undefined
+                  ? a
+                  : tween(a, b, t);
           }
-          return path + 'Z';
+          return pose;
         }
-        const outlineColor = '#103f3b';
-        const shapeOf = (path, fill) =>
-          `<path d="${path}" fill="${fill}" stroke="${outlineColor}" stroke-width="1.1" stroke-linejoin="round"/>`;
-        function along(p, q, coords) {
-          const length = Math.hypot(q[0] - p[0], q[1] - p[1]) || 0.01,
-            d = [(q[0] - p[0]) / length, (q[1] - p[1]) / length],
-            n = [d[1], -d[0]];
-          return smooth(coords.map(([t, o]) => plus(plus(p, d, t * length), n, o)));
-        }
-        const segment = (p, q, a, b, fill) =>
-          shapeOf(
-            along(p, q, [
-              [-0.06, 0],
-              [0.04, a],
-              [0.4, a * 1.04],
-              [0.96, b],
-              [1.05, 0],
-              [0.96, -b],
-              [0.4, -a * 1.04],
-              [0.04, -a],
-            ]),
-            fill,
-          );
-        function figure(look, pose, near) {
-          const skin = near ? '#5d978c' : '#356660';
-          const tone = (g) =>
-            look.main === g
-              ? near
-                ? '#ff9a83'
-                : '#b5655a'
-              : look.help.includes(g)
-                ? near
-                  ? '#ffd27e'
-                  : '#a98a55'
-                : near
-                  ? '#79ab9f'
-                  : '#41756e';
-          const muscle = (p, q, g, coords) => shapeOf(along(p, q, coords), tone(g));
-          return { skin, tone, muscle };
-        }
-        function joints(pose, far) {
-          const pick = (k) => (far && pose[k + '2'] !== undefined ? pose[k + '2'] : pose[k]);
-          const has = (k) => pick(k) !== undefined;
-          const hip = pose.h,
-            shoulder = plus(hip, ray(pose.t, bone.torso));
-          const scale = pose.al ?? 1,
-            U = bone.upper * scale,
-            F = bone.fore * scale;
-          let elbow, hand, knee, ankle;
-          const useWorld = far
-            ? pose.W2 !== undefined || (pose.A2 === undefined && pose.S2 === undefined && pose.W !== undefined)
-            : pose.W !== undefined;
-          const useNear = far
-            ? pose.S2 !== undefined || (pose.A2 === undefined && pose.S !== undefined)
-            : pose.S !== undefined;
-          if (useWorld || useNear) {
-            const target = useWorld ? pick('W') : plus(shoulder, pick('S'));
-            [elbow, hand] = bend(shoulder, target, U, F, pose.eb ?? -1);
-          } else {
-            const [u, f] = has('A') ? pick('A') : [4, 12];
-            elbow = plus(shoulder, ray(u, U));
-            hand = plus(elbow, ray(f, F));
+        function skeleton(pose) {
+          const flex = pose.cv || 0,
+            low = heading(pose.t + flex / 2),
+            high = heading(pose.t - flex / 2);
+          const tip = (v) => (pose.lean ? spin(v, [1, 0, 0], pose.lean) : v);
+          const lowDir = tip(low),
+            highDir = tip(high),
+            hip = V.add(world(pose.h), [0, 0, pose.hz || 0]),
+            mid = V.add(hip, lowDir, size.low),
+            chest = V.add(mid, highDir, size.high);
+          const across = tip([0, 0, 1]),
+            twisted = pose.tw ? spin(across, highDir, pose.tw) : across,
+            ahead = V.unit(V.cross(highDir, twisted)),
+            lowAhead = V.unit(V.cross(lowDir, across));
+          const J = { hip, mid, chest, lowDir, highDir, across, twisted, ahead, lowAhead, arms: [], legs: [] };
+          for (const side of [1, -1]) {
+            const own = (k) => (side < 0 && pose[k + '2'] !== undefined ? pose[k + '2'] : pose[k]);
+            const has = (k) => own(k) !== undefined;
+            const kind = (...names) =>
+              (side < 0 && names.find((n) => pose[n + '2'] !== undefined)) || names.find((n) => pose[n] !== undefined);
+            const shoulder = V.add(
+              V.add(V.add(chest, twisted, size.shoulder * side), highDir, (own('sh') || 0) - 1),
+              ahead,
+              own('pr') || 0,
+            );
+            const armKind = kind('H', 'S', 'A'),
+              elbowPole = own('ep') || [-0.6, -0.6, 0.5];
+            let elbow, hand;
+            if (armKind === 'A' || !armKind) {
+              const [u, f, uo = 4, fo = 2] = own('A') || [2, 12];
+              elbow = V.add(shoulder, heading(u, uo, side), size.upper);
+              hand = V.add(elbow, heading(f, fo, side), size.fore);
+            } else {
+              const p = own(armKind),
+                z = p[2] ?? 17;
+              const target =
+                armKind === 'H'
+                  ? [p[0] - 150, 215 - p[1], (pose.free ? 1 : side) * z]
+                  : V.add(V.add(shoulder, [p[0], -p[1], 0]), twisted, side * (p[2] ?? 0));
+              [elbow, hand] = reach(shoulder, target, size.upper, size.fore, [
+                elbowPole[0],
+                elbowPole[1],
+                elbowPole[2] * side,
+              ]);
+            }
+            const socket = V.add(V.add(hip, across, size.hip * side), lowDir, -2),
+              legKind = kind('L', 'F') || 'F',
+              kneePole = own('kp') || [1, 0.15, 0.22];
+            let knee, ankle;
+            if (legKind === 'L') {
+              const [th, sh, to = 3, so = 1] = own('L');
+              knee = V.add(socket, heading(th, to, side), size.thigh);
+              ankle = V.add(knee, heading(sh, so, side), size.shin);
+            } else {
+              const f = own('F') || [150, 208];
+              [knee, ankle] = reach(
+                socket,
+                [f[0] - 150, 215 - f[1], (f[2] ?? 10) * side + (pose.fz || 0)],
+                size.thigh,
+                size.shin,
+                [kneePole[0], kneePole[1], kneePole[2] * side],
+              );
+            }
+            const shin = V.unit(V.sub(ankle, knee)),
+              footOut = own('to') ?? 10;
+            let toe;
+            if (pose.fr) {
+              const forward = V.unit(
+                V.flat(V.add(V.mul(V.sub(socket, knee), -0.4), V.mul(V.cross(across, shin), -1), 1), shin),
+              );
+              const base = V.unit(V.flat(V.cross(shin, across), shin));
+              toe = V.unit(
+                V.add(
+                  V.mul(V.dot(base, forward) < -2 ? forward : base, Math.cos(((own('fo') || 0) * Math.PI) / 180)),
+                  shin,
+                  Math.sin(((own('fo') || 0) * Math.PI) / 180),
+                ),
+              );
+            } else toe = heading(own('ft') ?? 90, footOut, side);
+            J.arms.push({ side, shoulder, elbow, hand, w: own('w') || 0, palm: own('palm') });
+            J.legs.push({ side, socket, knee, ankle, toe });
           }
-          if (far ? pose.L2 !== undefined || (pose.F2 === undefined && pose.L !== undefined) : pose.L !== undefined) {
-            const [th, sh] = pick('L');
-            knee = plus(hip, ray(th, bone.thigh));
-            ankle = plus(knee, ray(sh, bone.shin));
-          } else [knee, ankle] = bend(hip, pick('F') || [150, 208], bone.thigh, bone.shin, pose.kn ?? 1);
-          return { hip, shoulder, elbow, hand, knee, ankle };
+          if (pose.roll) {
+            const [height, slope] = pose.roll,
+              turn = (v) => spin([-v[1], -v[2], v[0]], [0, 0, 1], slope),
+              place = (p) => V.add(turn(V.sub(p, [0, 7, 0])), [66, height, 0]);
+            for (const k of ['hip', 'mid', 'chest']) J[k] = place(J[k]);
+            for (const k of ['lowDir', 'highDir', 'across', 'twisted', 'ahead', 'lowAhead']) J[k] = turn(J[k]);
+            for (const a of J.arms) for (const k of ['shoulder', 'elbow', 'hand']) a[k] = place(a[k]);
+            for (const l of J.legs) {
+              for (const k of ['socket', 'knee', 'ankle']) l[k] = place(l[k]);
+              l.toe = turn(l.toe);
+            }
+          }
+          return J;
         }
-        function sideFigure(look, pose, gear) {
-          const near = figure(look, pose, true),
-            far = figure(look, pose, false),
-            J = joints(pose, false),
-            K = joints(pose, true);
-          const shift = (p) => [p[0] + 3.5, p[1] - 2];
-          const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 2;
-          const leg = (j, c, isFar) => {
-            const m = isFar ? shift : (p) => p,
-              hip = m(j.hip),
-              knee = m(j.knee),
-              ankle = m(j.ankle);
-            const shinAngle = (Math.atan2(ankle[0] - knee[0], ankle[1] - knee[1]) * 180) / Math.PI;
-            const footSpec = isFar && pose.ft2 !== undefined ? pose.ft2 : pose.ft;
-            const footAngle = pose.fr ? shinAngle + 90 + (pose.fo || 0) : (footSpec ?? 90);
-            const toe = plus(ankle, ray(footAngle, 17));
-            const heel = plus(ankle, ray(footAngle, -5));
-            return (
-              segment(hip, knee, 11, 6.5, c.skin) +
-              c.muscle(hip, knee, 'q', [
-                [0.05, 3],
-                [0.2, 10.5],
-                [0.55, 10],
-                [0.93, 5.5],
-                [0.75, 1],
-                [0.3, 0],
-              ]) +
-              c.muscle(hip, knee, 'ham', [
-                [0.12, -2],
-                [0.25, -10.5],
-                [0.6, -8.5],
-                [0.96, -5],
-                [0.7, -0.5],
-              ]) +
-              (look.main === 'inner' || look.help.includes('inner')
-                ? c.muscle(hip, knee, 'inner', [
-                    [0.08, 1],
-                    [0.3, 3],
-                    [0.6, 1],
-                    [0.35, -3],
-                  ])
-                : '') +
-              segment(knee, ankle, 6.5, 3.6, c.skin) +
-              c.muscle(knee, ankle, 'calf', [
-                [0.03, -2],
-                [0.2, -8],
-                [0.45, -7],
-                [0.8, -2.6],
-                [0.45, 0],
-              ]) +
-              shapeOf(
-                smooth([
-                  plus(heel, [0, -1]),
-                  plus(ankle, ray(footAngle + 90, 4)),
-                  plus(toe, ray(footAngle + 90, 2)),
-                  toe,
-                  plus(toe, ray(footAngle + 90, -4)),
-                  plus(heel, ray(footAngle + 90, -5)),
-                ]),
-                c === near ? '#c5e1d5' : '#5b837c',
-              )
+        const colors = {
+          skin: [0.83, 0.85, 0.86],
+          idle: [0.8, 0.82, 0.835],
+          shoe: [0.2, 0.23, 0.26],
+          steel: [0.62, 0.66, 0.69],
+          frame: [0.5, 0.55, 0.59],
+          pad: [0.17, 0.2, 0.23],
+          plate: [0.22, 0.26, 0.3],
+          stack: [0.33, 0.38, 0.42],
+          cable: [0.08, 0.1, 0.12],
+          band: [0.1, 0.55, 0.45],
+          wood: [0.72, 0.62, 0.5],
+          path: [0.1, 0.45, 0.95],
+        };
+        function bodyParts(J, tint, put) {
+          const tone = (g) => tint[g] || colors.idle;
+          const blob = (at, axis, front, r, color) => put('ball', at, axis, front, r, color);
+          const inFrame = (o, y, x, z) => (p) => V.add(V.add(V.add(o, y, p[0]), x, p[1]), z, p[2]);
+          const lowAt = inFrame(J.hip, J.lowDir, J.lowAhead, J.across),
+            highAt = inFrame(J.mid, J.highDir, J.ahead, J.twisted);
+          put('pelvis', J.hip, J.lowDir, J.lowAhead, [1, 1, 1], colors.skin);
+          put('waist', J.hip, J.lowDir, J.lowAhead, [1, 1, 1], colors.skin);
+          blob(J.mid, V.unit(V.add(J.lowDir, J.highDir)), J.ahead, [8, 8.2, 12.2], colors.skin);
+          put('ribs', J.mid, J.highDir, J.ahead, [1, 1, 1], colors.skin);
+          for (const s of [1, -1]) {
+            blob(lowAt([-4, -6.5, 6.3 * s]), J.lowDir, J.lowAhead, [9.8, 6.2, 7.6], tone('gl'));
+            blob(lowAt([4.5, -1.5, 11.2 * s]), J.lowDir, J.lowAhead, [7, 5.6, 4.4], tone('hip'));
+            blob(lowAt([9, -6.6, 3.2 * s]), J.lowDir, J.lowAhead, [12, 2.8, 2.8], tone('low'));
+            blob(lowAt([15, 3, 9.6 * s]), J.lowDir, J.lowAhead, [10, 5.6, 3.6], tone('abs'));
+            blob(lowAt([5, 7, 3.6 * s]), J.lowDir, J.lowAhead, [6, 2.2, 3.4], tone('abs'));
+            blob(lowAt([13.5, 7.5, 3.6 * s]), J.lowDir, J.lowAhead, [3.7, 1.9, 3.4], tone('abs'));
+            blob(highAt([0, 7.9, 3.6 * s]), J.highDir, J.ahead, [3.7, 2, 3.4], tone('abs'));
+            blob(highAt([6.6, 9, 3.5 * s]), J.highDir, J.ahead, [3.4, 1.8, 3.3], tone('abs'));
+            blob(highAt([17.4, 7.9, 7.3 * s]), J.highDir, J.ahead, [6.8, 3.4, 7.9], tone('ch'));
+            blob(highAt([22.4, 6.2, 8.2 * s]), J.highDir, J.ahead, [5.2, 3.2, 7.6], tone('ch'));
+            blob(
+              highAt([8.5, -4.5, 10.6 * s]),
+              V.unit(V.add(J.highDir, J.twisted, 0.28 * s)),
+              J.ahead,
+              [14, 5.6, 5],
+              tone('lat'),
             );
-          };
-          const arm = (j, c, isFar) => {
-            const m = isFar ? shift : (p) => p,
-              s = m(j.shoulder),
-              e = m(j.elbow),
-              h = m(j.hand);
-            const foreAngle = (Math.atan2(h[0] - e[0], h[1] - e[1]) * 180) / Math.PI,
-              tip = plus(h, ray(foreAngle + (pose.w || 0), 9));
-            return (
-              segment(s, e, 6.5, 5, c.skin) +
-              c.muscle(s, e, 'bi', [
-                [0.18, 1],
-                [0.4, 6.6],
-                [0.7, 6],
-                [0.98, 2.5],
-                [0.6, 0.4],
-              ]) +
-              c.muscle(s, e, 'tri', [
-                [0.15, -1.5],
-                [0.35, -6.8],
-                [0.65, -5.8],
-                [0.97, -3],
-                [0.6, -0.2],
-              ]) +
-              segment(e, h, 4.8, 3, c.skin) +
-              c.muscle(e, h, 'fo', [
-                [0, 0],
-                [0.12, 4.8],
-                [0.45, 4.2],
-                [0.85, 1.8],
-                [0.5, -2.5],
-                [0.12, -4.2],
-              ]) +
-              segment(h, tip, 3.4, 2.8, c === near ? '#8dbdb0' : '#47786f') +
-              c.muscle(s, e, 'sh', [
-                [-0.2, 0],
-                [-0.05, 7.4],
-                [0.28, 7],
-                [0.46, 0.5],
-                [0.28, -7],
-                [-0.05, -7.2],
-              ])
+            blob(highAt([18.5, -7.4, 6.2 * s]), J.highDir, J.ahead, [8.5, 3.4, 6], tone('tr'));
+            blob(highAt([9, -7.2, 2.8 * s]), J.highDir, J.ahead, [9, 2.6, 2.8], tone('tr'));
+            blob(
+              highAt([29, -2.5, 6.5 * s]),
+              V.unit(V.add(J.highDir, J.twisted, -0.75 * s)),
+              J.ahead,
+              [8, 3.6, 3.8],
+              tone('tr'),
             );
+          }
+          const neckDir = V.unit(V.add(V.add(J.highDir, J.ahead, 0.12), [0, 0.12, 0])),
+            neck = V.add(J.chest, J.highDir, -1),
+            head = V.add(V.add(neck, neckDir, 19), J.ahead, 1.4);
+          put('tube', neck, neckDir, J.ahead, [5, 13, 5], colors.skin);
+          blob(head, neckDir, J.ahead, [10.6, 9, 7.6], colors.skin);
+          blob(V.add(V.add(head, neckDir, -5), J.ahead, 2.8), neckDir, J.ahead, [5.6, 5.8, 5.6], colors.skin);
+          blob(V.add(V.add(head, neckDir, 2.2), J.ahead, -1.3), neckDir, J.ahead, [9.6, 8.8, 8], colors.shoe);
+          blob(V.add(V.add(head, neckDir, -1.2), J.ahead, 9), neckDir, J.ahead, [2, 1.6, 1.2], colors.skin);
+          for (const arm of J.arms) {
+            const s = arm.side,
+              a = V.unit(V.sub(arm.elbow, arm.shoulder)),
+              f = V.unit(V.sub(arm.hand, arm.elbow));
+            const hint = V.add(V.add(f, J.ahead, 0.12), a, -V.dot(f, a) * 0),
+              front = V.unit(V.flat(hint, a)),
+              out = V.mul(V.unit(V.cross(front, a)), 1);
+            const outward = V.dot(out, J.twisted) * s >= 0 ? out : V.mul(out, -1);
+            const at = inFrame(arm.shoulder, a, front, outward);
+            put('upper', arm.shoulder, a, front, [1, 1, 1], colors.skin);
+            blob(at([15, 2.6, -0.3]), a, front, [10.5, 3.9, 4], tone('bi'));
+            blob(at([13, -2.6, -1.4]), a, front, [12, 3.7, 3.4], tone('tri'));
+            blob(at([12, -1.8, 2.2]), a, front, [9.5, 3.5, 3], tone('tri'));
+            const lift = V.unit(V.add(J.highDir, J.twisted, 0.4 * s));
+            blob(V.add(at([3.4, 2.4, 1]), lift, 1.2), a, front, [8.4, 4.6, 4.8], tone('sh'));
+            blob(V.add(at([3.6, -2.2, 1.4]), lift, 1.2), a, front, [8.4, 4.5, 4.8], tone('sh'));
+            blob(V.add(arm.shoulder, lift, 1.4), a, front, [6.4, 6, 6], tone('sh'));
+            blob(arm.elbow, a, front, [4.1, 4, 4.1], colors.skin);
+            const inner = V.unit(V.flat(V.add(V.mul(a, -1), front, 0.05), f)),
+              wide = V.unit(V.cross(inner, f)),
+              foreOut = V.dot(wide, outward) >= 0 ? wide : V.mul(wide, -1),
+              fa = inFrame(arm.elbow, f, inner, foreOut);
+            put('fore', arm.elbow, f, inner, [1, 1, 1], colors.skin);
+            blob(fa([7.6, 1.2, -1.2]), f, inner, [9, 3.1, 3.2], tone('fo'));
+            blob(fa([6.4, 0.6, 1.8]), f, inner, [8.8, 3.1, 2.8], tone('fo'));
+            blob(fa([8, -1.3, 0.3]), f, inner, [8.6, 2.8, 3], tone('fo'));
+            const wristAt = fa([24, 0, 0]),
+              grip = arm.w ? spin(f, foreOut, arm.w * (V.dot(V.cross(foreOut, f), inner) >= 0 ? 1 : -1)) : f;
+            arm.fist = V.add(wristAt, grip, 5);
+            arm.f = f;
+            arm.inner = inner;
+            arm.wrist = fa([22.5, 0, 0]);
+            blob(arm.fist, grip, inner, [4.6, 3.6, 3.9], colors.skin);
+            blob(V.add(arm.fist, inner, 1.6), grip, inner, [3, 3, 3.3], colors.skin);
+          }
+          for (const leg of J.legs) {
+            const s = leg.side,
+              a = V.unit(V.sub(leg.knee, leg.socket)),
+              b = V.unit(V.sub(leg.ankle, leg.knee));
+            const bent = V.sub(a, b),
+              front = V.unit(V.flat(V.add(V.mul(bent, 1), V.cross(a, V.mul(J.across, 1)), 0.35), a)),
+              side = V.unit(V.cross(front, a)),
+              out = V.dot(side, J.across) * s >= 0 ? side : V.mul(side, -1);
+            const at = inFrame(leg.socket, a, front, out);
+            put('thigh', leg.socket, a, front, [1, 1, 1], colors.skin);
+            blob(at([19, 4, 0.4]), a, front, [16.5, 4.6, 4.6], tone('q'));
+            blob(at([22, 1.8, 4]), a, front, [16, 5, 3.8], tone('q'));
+            blob(at([32, 2.8, -3]), a, front, [8.6, 4, 3.6], tone('q'));
+            blob(at([22, -4, 2.2]), a, front, [16.5, 4, 3.6], tone('ham'));
+            blob(at([22, -4, -2.2]), a, front, [16.5, 4, 3.6], tone('ham'));
+            blob(at([11, -0.4, -4.6]), a, front, [12.5, 5.4, 4], tone('inner'));
+            const shinFront = V.unit(V.flat(V.add(front, a, 0.001), b)),
+              wide = V.unit(V.cross(shinFront, b)),
+              shinOut = V.dot(wide, out) >= 0 ? wide : V.mul(wide, -1),
+              sa = inFrame(leg.knee, b, shinFront, shinOut);
+            blob(leg.knee, b, shinFront, [5.4, 5.3, 5.1], colors.skin);
+            put('shin', leg.knee, b, shinFront, [1, 1, 1], colors.skin);
+            blob(sa([11.5, -3, -1.9]), b, shinFront, [10, 3.9, 3.2], tone('calf'));
+            blob(sa([10.5, -2.8, 2]), b, shinFront, [9.2, 3.7, 3.1], tone('calf'));
+            blob(sa([20, -1.8, 0]), b, shinFront, [12, 2.8, 3.4], tone('calf'));
+            const up = V.unit(V.flat(V.mul(b, -1), leg.toe)),
+              sole = V.add(leg.ankle, up, -3.2);
+            leg.ball = V.add(sole, leg.toe, 13);
+            leg.sole = V.add(V.add(leg.ankle, up, -7), leg.toe, 5);
+            blob(V.add(sole, leg.toe, -1.5), leg.toe, up, [6, 4.3, 3.9], colors.shoe);
+            blob(V.add(V.add(sole, leg.toe, 7), up, -0.9), leg.toe, up, [11, 3.1, 4.4], colors.shoe);
+          }
+        }
+        function gearParts(motion, J, pose, put, at) {
+          const rod = (p, q, r, color) => {
+            const d = V.sub(q, p),
+              l = V.len(d);
+            if (l > 0.01) put('tube', p, V.unit(d), Math.abs(d[1]) > l * 0.9 ? [1, 0, 0] : [0, 1, 0], [r, l, r], color);
           };
-          const u = ray(pose.t),
-            H = J.hip,
-            S = J.shoulder,
-            neckAngle = pose.t + (pose.nk || 0),
-            neck = plus(S, ray(neckAngle, 9)),
-            head = plus(S, ray(neckAngle, 23));
-          const mirror = (coords) => coords.map(([t, o]) => [t, -o]);
-          const trunk = (g, coords) => near.muscle(H, S, g, mirror(coords));
-          const torso =
-            segment(S, neck, 5.5, 5, near.skin) +
-            shapeOf(
-              along(
-                H,
-                S,
-                mirror([
-                  [-0.2, 0],
-                  [-0.08, 9],
-                  [0.15, 9.5],
-                  [0.42, 8.5],
-                  [0.72, 12],
-                  [0.95, 9],
-                  [1.08, 1],
-                  [1.0, -8],
-                  [0.75, -11],
-                  [0.42, -7],
-                  [0.15, -9],
-                  [-0.05, -11],
-                ]),
+          const plank = (p, q, thick, wide, color) => {
+            const d = V.sub(q, p),
+              l = V.len(d),
+              u = V.unit(d);
+            put('cube', V.mix(p, q, 0.5), u, V.unit(V.cross(u, [0, 0, 1])), [l / 2, thick / 2, wide / 2], color);
+          };
+          const W = (p) => world(p),
+            both = (fn) => [1, -1].forEach(fn);
+          const [R, L] = J.arms;
+          const disc = (c, axis, r, thick, color) =>
+            rod(V.add(c, axis, -thick / 2), V.add(c, axis, thick / 2), r, color);
+          const bar = (c, axis, half, r = 1.3) => rod(V.add(c, axis, -half), V.add(c, axis, half), r, colors.steel);
+          const loaded = (c, axis, half, plate) => {
+            bar(c, axis, half);
+            both((s) => {
+              disc(V.add(c, axis, s * (half - 9)), axis, plate, 5, colors.plate);
+              disc(V.add(c, axis, s * (half - 5)), axis, plate * 0.72, 3, colors.stack);
+            });
+          };
+          const dumbbell = (c, axis) => {
+            bar(c, axis, 9, 1.4);
+            both((s) => disc(V.add(c, axis, s * 9), axis, 5.6, 6.5, colors.plate));
+          };
+          const mid = V.mix(R.fist, L.fist, 0.5),
+            line = V.unit(V.sub(R.fist, L.fist));
+          const spots = {
+            bar: mid,
+            hand: R.fist,
+            hand2: L.fist,
+            wrist: R.wrist,
+            wrist2: L.wrist,
+            ankle: J.legs[0].ankle,
+            ankle2: J.legs[1].ankle,
+            rope: V.add(mid, R.f, -9),
+          };
+          const tower = (p, spot, plain) => {
+            const from = W(p),
+              target = spots[spot],
+              flat = V.unit([from[0] - J.hip[0], 0, (from[2] || 0) * 1.2]);
+            const back = V.add(from, flat, 9),
+              top = Math.max(from[1] + 9, 96);
+            if (!plain) {
+              const wide = V.unit(V.cross([0, 1, 0], flat));
+              both((s) =>
+                rod(
+                  V.add([back[0], 0, back[2]], wide, 9 * s),
+                  V.add([back[0], top, back[2]], wide, 9 * s),
+                  1.7,
+                  colors.frame,
+                ),
+              );
+              plank(
+                V.add([back[0], top, back[2]], wide, -10.5),
+                V.add([back[0], top, back[2]], wide, 10.5),
+                4,
+                4,
+                colors.frame,
+              );
+              plank(
+                V.add([back[0], 1.5, back[2]], wide, -14),
+                V.add([back[0], 1.5, back[2]], wide, 14),
+                3,
+                14,
+                colors.frame,
+              );
+              const pulled = Math.min(
+                30,
+                Math.max(0, V.len(V.sub(target, from)) - (motion.rest ??= V.len(V.sub(target, from)))),
+              );
+              for (let i = 0; i < 7; i++)
+                put(
+                  'cube',
+                  [back[0], 7 + i * 5.2 + (i > 2 ? pulled * 0.8 : 0), back[2]],
+                  [0, 1, 0],
+                  flat,
+                  [2.3, 4.2, 7.2],
+                  i === 3 ? [0.95, 0.75, 0.1] : colors.stack,
+                );
+              rod(from, back, 1.6, colors.frame);
+            }
+            const wheel = V.unit(
+              V.cross(V.sub(target, from), Math.abs(V.sub(target, from)[1]) > 200 ? [1, 0, 0] : [0, 1, 0]),
+            );
+            disc(from, V.len(wheel) > 0.5 ? wheel : [0, 0, 1], 4.4, 2.4, colors.plate);
+            rod(from, target, 0.75, colors.cable);
+          };
+          for (const [type, ...g] of motion.gear || []) {
+            if (type === 'bb') loaded(mid, line, g[1] || 70, g[0] || 17);
+            else if (type === 'backbar')
+              loaded(V.add(V.add(J.chest, J.ahead, -8.5), J.highDir, -1 + (g[1] || 0)), J.twisted, 70, g[0] || 17);
+            else if (type === 'frontbar')
+              loaded(V.add(V.add(J.chest, J.ahead, 9.5), J.highDir, 0), J.twisted, 70, g[0] || 17);
+            else if (type === 'hipbar') {
+              const c = V.add(V.add(J.hip, J.lowAhead, 11.5), J.lowDir, -1);
+              disc(c, [0, 0, 1], 4.2, 30, colors.pad);
+              loaded(c, [0, 0, 1], 70, g[0] || 17);
+            } else if (type === 'dbs')
+              for (const arm of g[1] === 'one' ? [R] : J.arms)
+                dumbbell(
+                  arm.fist,
+                  g[0] === 'z'
+                    ? [0, 0, 1]
+                    : g[0] === 'x'
+                      ? V.unit(V.flat([1, 0, 0.0001], arm.f))
+                      : g[0] === 'cross'
+                        ? V.unit(V.cross(arm.f, arm.inner))
+                        : V.unit(arm.inner),
+                );
+            else if (type === 'db1')
+              dumbbell(
+                V.add(mid, g[1] ? world(g[1]) : [0, 0, 0], 0),
+                g[0] === 'y' ? V.unit(V.add(R.f, L.f)) : [0, 0, 1],
+              );
+            else if (type === 'straight') bar(mid, line, g[0] || 24, 1.3);
+            else if (type === 'ez') {
+              loaded(mid, line, g[0] || 42, 12);
+            } else if (type === 'grip')
+              for (const arm of g[0] === 'one' ? [R] : J.arms)
+                bar(arm.fist, V.unit(V.cross(arm.f, arm.inner)), 5.5, 1.5);
+            else if (type === 'vgrip') for (const arm of J.arms) bar(arm.fist, V.unit(arm.inner), 5.5, 1.5);
+            else if (type === 'ropes')
+              for (const arm of J.arms) {
+                rod(spots.rope, V.add(arm.fist, V.unit(V.sub(arm.fist, spots.rope)), 5), 1.4, colors.cable);
+                disc(
+                  V.add(arm.fist, V.unit(V.sub(arm.fist, spots.rope)), 5),
+                  V.unit(V.sub(arm.fist, spots.rope)),
+                  2.4,
+                  4,
+                  colors.cable,
+                );
+              }
+            else if (type === 'cuff')
+              for (const j of g[0] === 'ankle' ? [J.legs[0]] : [R]) {
+                const d = g[0] === 'ankle' ? V.unit(V.sub(j.ankle, j.knee)) : j.f,
+                  c = g[0] === 'ankle' ? V.add(j.ankle, d, -2) : j.wrist;
+                disc(c, d, g[0] === 'ankle' ? 4.6 : 3.9, 5, colors.pad);
+              }
+            else if (type === 'cab') tower(g[0], g[1]);
+            else if (type === 'cabs') {
+              tower(g[0], 'hand');
+              tower([g[0][0], g[0][1], -g[0][2]], 'hand2');
+            } else if (type === 'mast') {
+              const p = W(g[0]),
+                x = g[2] - 150;
+              rod([x, 0, 0], [x, p[1] + 8, 0], 3, colors.frame);
+              rod([x, p[1] + 8, 0], [p[0], p[1] + 8, 0], 2.6, colors.frame);
+              plank([x - 16, 1.5, 0], [x + 16, 1.5, 0], 3, 40, colors.frame);
+              const pulled = Math.max(0, V.len(V.sub(spots[g[1]], p)) - (motion.rest ??= V.len(V.sub(spots[g[1]], p))));
+              for (let i = 0; i < 9; i++)
+                put(
+                  'cube',
+                  [x + 11, 7 + i * 5.2 + (i > 3 ? pulled * 0.8 : 0), 0],
+                  [0, 1, 0],
+                  [1, 0, 0],
+                  [2.3, 4.5, 9],
+                  i === 4 ? [0.95, 0.75, 0.1] : colors.stack,
+                );
+              disc(p, [0, 0, 1], 4.8, 2.6, colors.plate);
+              rod(p, spots[g[1]], 0.75, colors.cable);
+            } else if (type === 'pad') plank(W(g[0]), W(g[1]), g[2] || 7, g[3] || 26, colors.pad);
+            else if (type === 'post') rod(W(g[0]), W(g[1]), g[2] || 2.2, colors.frame);
+            else if (type === 'posts')
+              both((s) =>
+                rod(W([g[0][0], g[0][1], g[0][2] * s]), W([g[1][0], g[1][1], g[1][2] * s]), g[2] || 2, colors.frame),
+              );
+            else if (type === 'foot') plank(W([g[0], 213]), W([g[1], 213]), 3.5, g[2] || 34, colors.frame);
+            else if (type === 'smith') {
+              const x = g[0] - 150;
+              both((s) => rod([x - 4, 0, s * 56], [x - 4, 186, s * 56], 2, colors.frame));
+              plank([x - 26, 1.5, 56], [x + 26, 1.5, 56], 3, 6, colors.frame);
+              plank([x - 26, 1.5, -56], [x + 26, 1.5, -56], 3, 6, colors.frame);
+            } else if (type === 'lever')
+              both((s) => {
+                const arm = J.arms[s > 0 ? 0 : 1],
+                  pivot = W([g[0][0], g[0][1], (g[1] || 26) * s]);
+                rod(pivot, [arm.fist[0], arm.fist[1], (g[1] || 26) * s], 2, colors.frame);
+                rod([arm.fist[0], arm.fist[1], (g[1] || 26) * s], arm.fist, 1.6, colors.steel);
+                disc(pivot, [0, 0, 1], 4, 5, colors.plate);
+              });
+            else if (type === 'roller') {
+              const legs = J.legs,
+                name = g[0],
+                off = g[1] || [0, 0],
+                c = V.mix(legs[0][name], legs[1][name], 0.5);
+              const p = [c[0] + off[0], c[1] - off[1], 0];
+              disc(p, [0, 0, 1], g[2] || 4.5, g[3] || 34, colors.pad);
+              if (g[4]) both((s) => rod(W([g[4][0], g[4][1], 20 * s]), [p[0], p[1], 20 * s], 2, colors.frame));
+            } else if (type === 'sidepad')
+              both((s) => {
+                const leg = J.legs[s > 0 ? 0 : 1];
+                put(
+                  'cube',
+                  V.add(V.add(leg.knee, J.across, s * g[0] * 7), [0, 3, 0]),
+                  [1, 0, 0],
+                  [0, 1, 0],
+                  [8, 7, 2],
+                  colors.pad,
+                );
+              });
+            else if (type === 'sled') {
+              const u = heading(g[0]),
+                c = V.add(
+                  V.mix(J.legs[0].sole, J.legs[1].sole, 0.5),
+                  V.mul(motion.fixed ? world(motion.fixed) : [0, 0, 0], 0),
+                ),
+                base = g[1]
+                  ? V.add(
+                      V.mix(J.legs[0].ball, J.legs[1].ball, 0.5),
+                      V.unit(V.cross(u, [0, 0, 1])),
+                      5 * Math.sign(V.unit(V.cross(u, [0, 0, 1]))[0]),
+                    )
+                  : c;
+              put('cube', V.add(base, u, 0), V.unit(V.cross(u, [0, 0, 1])), u, [25, 2, 30], colors.steel);
+              if (!g[1]) both((s) => disc(V.add(V.add(base, u, 5), [0, 0, 1], 38 * s), [0, 0, 1], 17, 5, colors.plate));
+            } else if (type === 'block') {
+              const [x0, y0, x1, y1, half = 26, wood] = g;
+              put(
+                'cube',
+                [(x0 + x1) / 2 - 150, 215 - (y0 + y1) / 2, 0],
+                [0, 1, 0],
+                [1, 0, 0],
+                [(y1 - y0) / 2, (x1 - x0) / 2, half],
+                wood ? colors.wood : colors.pad,
+              );
+            } else if (type === 'overbar') {
+              const y = 215 - g[0],
+                x = (g[1] || 150) - 150;
+              rod([x, y, -46], [x, y, 46], 1.6, colors.steel);
+              both((s) => rod([x, 0, 46 * s], [x, y, 46 * s], 2.2, colors.frame));
+            } else if (type === 'dipbars')
+              both((s) => {
+                rod(W([g[0], g[2], 21 * s]), W([g[1], g[2], 21 * s]), 1.7, colors.steel);
+                rod(W([g[0], 215, 21 * s]), W([g[0], g[2], 21 * s]), 2, colors.frame);
+              });
+            else if (type === 'bell') {
+              const c = V.add(mid, V.unit(V.add(R.f, L.f)), 8);
+              put('ball', c, [0, 1, 0], [1, 0, 0], [8.5, 8.5, 8.5], colors.plate);
+              bar(mid, line, 7, 1.6);
+            } else if (type === 'landmine') {
+              rod(W(g[0]), V.add(mid, V.unit(V.sub(mid, W(g[0]))), 24), 1.4, colors.steel);
+              disc(V.add(mid, V.unit(V.sub(mid, W(g[0]))), 13), V.unit(V.sub(mid, W(g[0]))), 17, 6, colors.plate);
+            } else if (type === 'wheel') {
+              disc([mid[0], 9, 0], [0, 0, 1], 9, 5, colors.plate);
+              bar([mid[0], 9, 0], [0, 0, 1], 15, 1.6);
+            } else if (type === 'band')
+              rod(V.add(J.legs[0].knee, J.across, 5), V.add(J.legs[1].knee, J.across, -5), 1.6, colors.band);
+            else if (type === 'wall')
+              put('cube', [g[0] - 150, 55, 0], [0, 1, 0], [1, 0, 0], [55, 2, 45], [0.88, 0.89, 0.9]);
+            else if (type === 'mat')
+              put(
+                'cube',
+                [(g[0] || 150) - 150, 0.6, 0],
+                [0, 1, 0],
+                [1, 0, 0],
+                [0.6, g[1] || 95, 34],
+                [0.55, 0.68, 0.72],
+              );
+            else if (type === 'hackpad') {
+              plank(
+                V.add(J.hip, J.lowAhead, -12),
+                V.add(V.add(J.chest, J.ahead, -12), J.highDir, 6),
+                6,
+                28,
+                colors.pad,
+              );
+              both((s) =>
+                plank(
+                  V.add(V.add(V.add(J.chest, J.highDir, 7), J.twisted, 11 * s), J.ahead, -9),
+                  V.add(V.add(V.add(J.chest, J.highDir, 7), J.twisted, 11 * s), J.ahead, 6),
+                  5,
+                  9,
+                  colors.pad,
+                ),
+              );
+            } else if (type === 'ball')
+              put('ball', V.add(mid, [0, 0, 0]), [0, 1, 0], [1, 0, 0], [8, 8, 8], colors.plate);
+          }
+          at.spots = {
+            ...spots,
+            mid,
+            hip: J.hip,
+            ankle: J.legs[0].ankle,
+            elbow: R.elbow,
+            knee: J.legs[0].knee,
+            chest: V.add(J.chest, J.ahead, -8.5),
+            head: J.chest,
+            front: V.add(J.chest, J.ahead, 9.5),
+            hipbar: V.add(J.hip, J.lowAhead, 11.5),
+          };
+        }
+        function meshes() {
+          const lathe = (rings, sides = 20) => {
+            const pos = [],
+              idx = [];
+            for (const [y, rx, rz, ox = 0] of rings)
+              for (let i = 0; i <= sides; i++) {
+                const a = (i / sides) * Math.PI * 2;
+                pos.push([Math.cos(a) * rx + ox, y, Math.sin(a) * rz]);
+              }
+            for (let r = 0; r < rings.length - 1; r++)
+              for (let i = 0; i < sides; i++) {
+                const a = r * (sides + 1) + i,
+                  b = a + sides + 1;
+                idx.push(a, b, a + 1, a + 1, b, b + 1);
+              }
+            const nor = pos.map(() => [0, 0, 0]);
+            for (let i = 0; i < idx.length; i += 3) {
+              const [a, b, c] = [idx[i], idx[i + 1], idx[i + 2]],
+                n = V.cross(V.sub(pos[b], pos[a]), V.sub(pos[c], pos[a]));
+              for (const k of [a, b, c]) nor[k] = V.add(nor[k], n);
+            }
+            for (let r = 0; r < rings.length; r++) {
+              const a = r * (sides + 1),
+                n = V.add(nor[a], nor[a + sides]);
+              nor[a] = nor[a + sides] = n;
+            }
+            return { pos, nor: nor.map((n) => V.unit(n)), idx };
+          };
+          const dome = (rows) => {
+            const rings = [];
+            for (let i = 0; i <= rows; i++) {
+              const a = -Math.PI / 2 + (i / rows) * Math.PI;
+              rings.push([Math.sin(a), Math.max(0.0001, Math.cos(a)), Math.max(0.0001, Math.cos(a))]);
+            }
+            return rings;
+          };
+          const curve = (keys, steps = 14) => {
+            const out = [];
+            for (let i = 0; i <= steps; i++) {
+              const y = keys[0][0] + ((keys.at(-1)[0] - keys[0][0]) * i) / steps;
+              let k = 0;
+              while (k < keys.length - 2 && y > keys[k + 1][0]) k++;
+              const [a, b] = [keys[k], keys[k + 1]],
+                t = (y - a[0]) / (b[0] - a[0]),
+                s = t * t * (3 - 2 * t);
+              out.push([y, ...[1, 2, 3].map((j) => (a[j] || 0) + ((b[j] || 0) - (a[j] || 0)) * s)]);
+            }
+            return [
+              [out[0][0] - 0.01, 0.01, 0.01, out[0][3]],
+              ...out,
+              [out.at(-1)[0] + 0.01, 0.01, 0.01, out.at(-1)[3]],
+            ];
+          };
+          const cap = 0.0001;
+          const flatCube = () => {
+            const pos = [],
+              nor = [],
+              idx = [];
+            for (const [axis, sign] of [
+              [0, 1],
+              [0, -1],
+              [1, 1],
+              [1, -1],
+              [2, 1],
+              [2, -1],
+            ]) {
+              const n = [0, 0, 0];
+              n[axis] = sign;
+              const u = [0, 0, 0],
+                v = V.cross(n, (u[(axis + 1) % 3] = 1) && u),
+                base = pos.length;
+              for (const [p, q] of [
+                [-1, -1],
+                [1, -1],
+                [1, 1],
+                [-1, 1],
+              ]) {
+                pos.push(V.add(V.add(n, u, p), v, q));
+                nor.push(n);
+              }
+              idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+            }
+            return { pos, nor, idx };
+          };
+          const flatTube = () => {
+            const m = lathe(
+                [
+                  [0, 1, 1],
+                  [1, 1, 1],
+                ],
+                22,
               ),
-              near.skin,
-            ) +
-            trunk('tr', [
-              [0.72, -4],
-              [0.72, -11],
-              [0.95, -9.5],
-              [1.14, -3],
-              [1.02, 0],
-            ]) +
-            trunk('lat', [
-              [0.34, -4],
-              [0.45, -8],
-              [0.7, -11.3],
-              [0.84, -6],
-              [0.74, 0],
-              [0.5, -1],
-            ]) +
-            trunk('low', [
-              [0.06, -8],
-              [0.24, -8.6],
-              [0.42, -7.4],
-              [0.4, -3],
-              [0.12, -3],
-            ]) +
-            trunk('abs', [
-              [0.02, 9],
-              [0.2, 9.6],
-              [0.42, 8.7],
-              [0.62, 10.6],
-              [0.6, 4],
-              [0.3, 3],
-              [0.05, 4],
-            ]) +
-            trunk('ch', [
-              [0.64, 11.6],
-              [0.8, 13],
-              [0.95, 9.4],
-              [0.98, 3],
-              [0.78, 1.5],
-              [0.64, 5],
-            ]);
-          const seat =
-            trunk('gl', [
-              [-0.2, -3],
-              [-0.12, -11.5],
-              [0.06, -12.5],
-              [0.2, -8.5],
-              [0.12, -2],
-              [-0.08, 1],
-            ]) +
-            (look.main === 'hip' || look.help.includes('hip')
-              ? trunk('hip', [
-                  [-0.05, 4],
-                  [0.12, 5],
-                  [0.2, 0],
-                  [0.08, -3],
-                  [-0.1, -1],
-                ])
-              : '');
-          const face = shapeOf(
-            along(
-              neck,
-              plus(S, ray(neckAngle, 35)),
-              mirror([
-                [0.05, 0],
-                [0.1, 6.5],
-                [0.45, 9],
-                [0.85, 7.5],
-                [1.02, 0],
-                [0.85, -8],
-                [0.45, -9],
-                [0.12, -5],
+              ends = [];
+            for (const [y, s] of [
+              [0, -1],
+              [1, 1],
+            ]) {
+              const base = m.pos.length;
+              m.pos.push([0, y, 0]);
+              m.nor.push([0, s, 0]);
+              for (let i = 0; i <= 22; i++) {
+                const a = (i / 22) * Math.PI * 2;
+                m.pos.push([Math.cos(a), y, Math.sin(a)]);
+                m.nor.push([0, s, 0]);
+              }
+              for (let i = 1; i <= 22; i++) ends.push(base, base + i, base + i + 1);
+            }
+            for (let i = 0; i <= 45; i++) m.nor[i] = V.unit([m.pos[i][0], 0, m.pos[i][2]]);
+            m.idx.push(...ends);
+            return m;
+          };
+          return {
+            ball: lathe(dome(14), 22),
+            tube: flatTube(),
+            cube: flatCube(),
+            upper: lathe(
+              curve([
+                [-1, 4.6, 4.6],
+                [10, 5, 5],
+                [20, 4.4, 4.5],
+                [28, 3.7, 4],
               ]),
             ),
-            '#79a59a',
+            fore: lathe(
+              curve([
+                [0, 3.8, 4],
+                [7, 3.9, 4.2],
+                [18, 2.8, 3],
+                [25, 2.2, 2.7],
+              ]),
+            ),
+            thigh: lathe(
+              curve([
+                [-3, 7.6, 7.4],
+                [8, 8, 7.6],
+                [24, 6.8, 6.4],
+                [38, 5, 5.1],
+                [44, 5, 4.9],
+              ]),
+            ),
+            shin: lathe(
+              curve([
+                [0, 4.7, 4.7],
+                [10, 4.5, 4.5, -0.7],
+                [24, 3.4, 3.4, -0.3],
+                [36, 2.6, 2.7],
+                [42, 2.8, 2.9],
+              ]),
+            ),
+            pelvis: lathe(
+              curve([
+                [-10, 4, 9],
+                [-6, 8, 14],
+                [1, 8.8, 15.2],
+                [8, 8.2, 13.6],
+                [12, 7.6, 12.4],
+              ]),
+            ),
+            waist: lathe(
+              curve([
+                [4, 8.2, 14],
+                [14, 7.4, 11.8],
+                [22, 7.8, 12],
+              ]),
+            ),
+            ribs: lathe(
+              curve([
+                [-4, 7.4, 11.6],
+                [4, 8.6, 13],
+                [14, 9.6, 14.8],
+                [22, 8.4, 14.6],
+                [27, 5.6, 11],
+                [30, 3.6, 5],
+              ]),
+            ),
+          };
+        }
+        function stage(canvas) {
+          const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+          if (!gl) return null;
+          const shader = (type, text) => {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, text);
+            gl.compileShader(s);
+            return s;
+          };
+          const program = gl.createProgram();
+          gl.attachShader(
+            program,
+            shader(
+              gl.VERTEX_SHADER,
+              'attribute vec3 p,n;uniform mat4 m,v;uniform vec3 q;uniform mediump float flat_;varying vec3 N,P;void main(){vec4 w=m*vec4(p,1.);if(flat_>.5){w.x+=w.y*.16;w.z-=w.y*.1;w.y=.12;}P=w.xyz;N=mat3(m)*(n*q);gl_Position=v*w;}',
+            ),
           );
-          const split = !same(J.ankle, K.ankle) || !same(J.knee, K.knee);
-          return {
-            J,
-            K,
-            head,
-            back: gear.back + arm(K, far, true),
-            body: leg(K, far, !split || pose.close) + torso + leg(J, near, false) + seat + face,
-            front: gear.mid + arm(J, near, false) + gear.front,
-            u,
-          };
-        }
-        function frontFigure(look, pose, gear, isBack) {
-          const c = figure(look, pose, true),
-            H = pose.h,
-            lean = pose.lean || 0,
-            up = ray(180 - lean),
-            side = [-up[1], up[0]],
-            S = plus(H, up, bone.torso),
-            lift = pose.sh || 0;
-          const at = (t, x) => plus(plus(H, up, t * bone.torso), side, x);
-          const limb = (k) => {
-            const shoulder = plus(at(1, 18.5 * k), up, lift),
-              hip = at(-0.04, 8.5 * k),
-              scale = pose.al ?? 1,
-              U = bone.upper * scale,
-              F = bone.fore * scale;
-            let elbow, hand;
-            const arm = k < 0 && pose.A2 ? pose.A2 : pose.A,
-              both = pose.both;
-            if (both) [elbow, hand] = bend(shoulder, plus([H[0], 0], both), U, F, k * (pose.eb ?? 1));
-            else if (pose.W)
-              [elbow, hand] = bend(
-                shoulder,
-                [H[0] * (pose.fix ? 0 : 1) + (pose.fix || 0) + pose.W[0] * k, pose.W[1]],
-                U,
-                F,
-                k * (pose.eb ?? 1),
-              );
-            else {
-              elbow = plus(shoulder, ray(arm[0] * k, U));
-              hand = plus(elbow, ray(arm[1] * k, F));
-            }
-            const legSpec = k < 0 && pose.L2 ? pose.L2 : pose.L || [4, 2],
-              ts = pose.ths ?? 1,
-              knee = plus(hip, ray(legSpec[0] * k, bone.thigh * ts)),
-              ankle = plus(knee, ray(legSpec[1] * k, bone.shin * (pose.shs ?? 1)));
-            return { shoulder, hip, elbow, hand, knee, ankle, k };
-          };
-          const R = limb(1),
-            L = limb(-1);
-          const flip = (coords, k) => coords.map(([t, o]) => [t, o * k]);
-          const drawLeg = (j) => {
-            const { k } = j,
-              m = (p, q, g, co) => c.muscle(p, q, g, flip(co, k));
-            return (
-              segment(j.hip, j.knee, 10, 6.5, c.skin) +
-              (isBack
-                ? m(j.hip, j.knee, 'ham', [
-                    [0.2, 7],
-                    [0.55, 7],
-                    [0.95, 4],
-                    [0.95, -4],
-                    [0.55, -6.5],
-                    [0.2, -7],
-                  ])
-                : m(j.hip, j.knee, 'q', [
-                    [0.08, 7],
-                    [0.4, 9],
-                    [0.92, 5],
-                    [0.95, -4],
-                    [0.6, -5],
-                    [0.2, 0],
-                  ])) +
-              m(j.hip, j.knee, 'inner', [
-                [0.06, -4],
-                [0.12, -9.5],
-                [0.5, -8],
-                [0.7, -5],
-                [0.4, -1],
-              ]) +
-              m(j.hip, j.knee, 'hip', [
-                [-0.2, 2],
-                [-0.06, 9],
-                [0.16, 10.5],
-                [0.3, 8],
-                [0.12, 3],
-              ]) +
-              segment(j.knee, j.ankle, 6.3, 3.6, c.skin) +
-              m(
-                j.knee,
-                j.ankle,
-                'calf',
-                isBack
-                  ? [
-                      [0.04, 5],
-                      [0.3, 7],
-                      [0.55, 4],
-                      [0.6, -3],
-                      [0.3, -6.5],
-                      [0.04, -4],
-                    ]
-                  : [
-                      [0.05, 4],
-                      [0.3, 7],
-                      [0.65, 3.6],
-                      [0.3, 3],
-                    ],
-              ) +
-              shapeOf(
-                smooth([
-                  plus(j.ankle, [-5, 0]),
-                  plus(j.ankle, [-6 + 2 * k, 9 - (pose.toe || 0)]),
-                  plus(j.ankle, [6 + 2 * k, 9 - (pose.toe || 0)]),
-                  plus(j.ankle, [5, 0]),
-                ]),
-                '#c5e1d5',
-              )
-            );
-          };
-          const drawArm = (j) => {
-            const { k } = j,
-              m = (p, q, g, co) => c.muscle(p, q, g, flip(co, k));
-            const angle = (Math.atan2(j.hand[0] - j.elbow[0], j.hand[1] - j.elbow[1]) * 180) / Math.PI;
-            return (
-              segment(j.shoulder, j.elbow, 6.4, 5, c.skin) +
-              (isBack
-                ? m(j.shoulder, j.elbow, 'tri', [
-                    [0.2, 5.4],
-                    [0.5, 6],
-                    [0.95, 3],
-                    [0.95, -3],
-                    [0.5, -6],
-                    [0.2, -5],
-                  ])
-                : m(j.shoulder, j.elbow, 'bi', [
-                    [0.25, 4],
-                    [0.55, 5.6],
-                    [0.97, 2],
-                    [0.95, -3],
-                    [0.55, -5.6],
-                    [0.25, -4],
-                  ])) +
-              segment(j.elbow, j.hand, 4.8, 3, c.skin) +
-              m(j.elbow, j.hand, 'fo', [
-                [0.02, 3],
-                [0.2, 4.8],
-                [0.8, 2],
-                [0.8, -2],
-                [0.2, -4.6],
-                [0.02, -3],
-              ]) +
-              segment(j.hand, plus(j.hand, ray(angle + (pose.w || 0) * k, 8)), 3.4, 2.8, '#8dbdb0') +
-              m(j.shoulder, j.elbow, 'sh', [
-                [-0.22, 0],
-                [-0.08, 7.5],
-                [0.28, 7.2],
-                [0.48, 1],
-                [0.28, -6],
-                [-0.05, -7],
-              ])
-            );
-          };
-          const poly = (list, fill) => shapeOf(smooth(list.map(([t, x]) => at(t, x))), fill);
-          const pair = (g, list) =>
-            [1, -1]
-              .map((k) =>
-                poly(
-                  list.map(([t, x]) => [t, x * k]),
-                  c.tone(g),
-                ),
-              )
-              .join('');
-          const torso =
-            poly(
-              [
-                [-0.2, 0],
-                [-0.12, 13],
-                [0.1, 15.5],
-                [0.42, 12.5],
-                [0.8, 19],
-                [1.02, 17],
-                [1.1, 6],
-                [1.1, -6],
-                [1.02, -17],
-                [0.8, -19],
-                [0.42, -12.5],
-                [0.1, -15.5],
-                [-0.12, -13],
-              ],
-              c.skin,
-            ) +
-            (isBack
-              ? pair('lat', [
-                  [0.3, 2],
-                  [0.5, 12.5],
-                  [0.8, 18],
-                  [0.78, 8],
-                  [0.62, 2],
-                ]) +
-                pair('tr', [
-                  [0.58, 1],
-                  [0.82, 9],
-                  [1.0, 16],
-                  [1.16, 5],
-                  [1.18, 1],
-                ]) +
-                pair('low', [
-                  [0.02, 1],
-                  [0.08, 7],
-                  [0.36, 7.5],
-                  [0.46, 1.5],
-                ]) +
-                pair('gl', [
-                  [-0.24, 2],
-                  [-0.22, 12],
-                  [0, 14.5],
-                  [0.08, 6],
-                  [0, 1],
-                ])
-              : pair('tr', [
-                  [1.02, 4],
-                  [1.04, 14],
-                  [1.18, 5],
-                ]) +
-                pair('ch', [
-                  [0.68, 1],
-                  [0.66, 11],
-                  [0.8, 17],
-                  [0.98, 13],
-                  [0.98, 1],
-                ]) +
-                [0.5, 0.32, 0.12]
-                  .map((t) =>
-                    pair('abs', [
-                      [t, 1],
-                      [t, 7],
-                      [t + 0.14, 7.4],
-                      [t + 0.14, 1],
-                    ]),
-                  )
-                  .join('') +
-                pair('abs', [
-                  [0.05, 9],
-                  [0.3, 9],
-                  [0.56, 9.5],
-                  [0.56, 14],
-                  [0.3, 12.5],
-                  [0.08, 13],
-                ]));
-          const neck = segment(at(1.05, 0), at(1.28, 0), 5.5, 5, c.skin),
-            face = shapeOf(
-              smooth(
-                [
-                  [1.2, 0],
-                  [1.26, 5.4],
-                  [1.45, 9],
-                  [1.63, 8.2],
-                  [1.73, 0],
-                  [1.63, -8.2],
-                  [1.45, -9],
-                  [1.26, -5.4],
-                ].map(([t, x]) => at(t, x)),
-              ),
-              '#79a59a',
-            );
-          const armsBehind = pose.behind ? drawArm(L) + drawArm(R) : '';
-          return {
-            J: R,
-            K: L,
-            back: gear.back + armsBehind,
-            body:
-              (pose.legsLast ? '' : drawLeg(L) + drawLeg(R)) +
-              neck +
-              torso +
-              face +
-              (pose.legsLast ? drawLeg(L) + drawLeg(R) : ''),
-            front: gear.mid + (pose.behind ? '' : drawArm(L) + drawArm(R)) + gear.front,
-          };
-        }
-        const metal = '#c5e1d5',
-          padColor = '#2b6a62';
-        const rod = (p, q, w = 3, color = metal) =>
-          `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-        const disc = (p, r, color = '#89b7aa') =>
-          `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${color}" stroke="${outlineColor}" stroke-width="1.5"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="${outlineColor}"/>`;
-        function gearFor(list, J, K, pose, front) {
-          const out = { back: '', mid: '', front: '' };
-          const spot = (v) =>
-            Array.isArray(v)
-              ? v
-              : {
-                  hand: J.hand,
-                  hand2: K.hand,
-                  ankle: J.ankle,
-                  ankle2: K.ankle,
-                  knee: J.knee,
-                  knee2: K.knee,
-                  elbow: J.elbow,
-                  hip: J.hip,
-                  shoulder: J.shoulder,
-                  tip: plus(
-                    J.hand,
-                    ray(
-                      (Math.atan2(J.hand[0] - J.elbow[0], J.hand[1] - J.elbow[1]) * 180) / Math.PI + (pose.w || 0),
-                      11,
-                    ),
-                  ),
-                  wrist: J.elbow && mix(J.elbow, J.hand, 0.85),
-                  wrist2: K.elbow && mix(K.elbow, K.hand, 0.85),
-                }[v];
-          for (const [type, ...a] of list) {
-            if (type === 'pad') out.back += rod(a[0], a[1], a[2] || 10, padColor);
-            else if (type === 'frame') out.back += rod(a[0], a[1], a[2] || 4, '#2a5a54');
-            else if (type === 'box')
-              out.back += `<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="3" fill="${padColor}"/>`;
-            else if (type === 'cable') out.back += rod(a[0], spot(a[1]), 1.6) + disc(a[0], 4, '#2a5a54');
-            else if (type === 'cable+') out.front += rod(a[0], spot(a[1]), 1.6) + disc(a[0], 4, '#2a5a54');
-            else if (type === 'lever') out.back += rod(a[0], spot(a[1]), 5, '#4d8279') + disc(a[0], 5, '#2a5a54');
-            else if (type === 'plate') {
-              const p = plus(spot(a[0]), a[2] || [0, 0]);
-              out[a[3] || 'mid'] += disc(p, a[1] || 13);
-            } else if (type === 'db') {
-              for (const j of front ? [J, K] : [J]) {
-                const p = j.hand,
-                  dir =
-                    a[0] === 'v'
-                      ? [0, 1]
-                      : a[0] === 'h'
-                        ? [1, 0]
-                        : ray((Math.atan2(p[0] - j.elbow[0], p[1] - j.elbow[1]) * 180) / Math.PI + 90);
-                const q = plus(p, ray((Math.atan2(p[0] - j.elbow[0], p[1] - j.elbow[1]) * 180) / Math.PI, 4));
-                out.mid +=
-                  rod(plus(q, dir, -9), plus(q, dir, 9), 3) +
-                  rod(plus(q, dir, -9), plus(q, dir, -6), 11, '#89b7aa') +
-                  rod(plus(q, dir, 9), plus(q, dir, 6), 11, '#89b7aa');
-              }
-            } else if (type === 'bell') {
-              const p = plus(spot(a[0] || 'hand'), ray(pose.A ? pose.A[1] : 0, 14));
-              out.mid += rod(spot(a[0] || 'hand'), p, 5) + disc(p, 8);
-            } else if (type === 'bar') {
-              const y = a[1] || 0;
-              const p = plus(mix(J.hand, K.hand, 0.5), [0, y]),
-                half = a[0] || 60;
-              out[a[3] || 'mid'] +=
-                rod(plus(p, [-half, 0]), plus(p, [half, 0]), 3.5) +
-                (a[2]
-                  ? [-1, 1]
-                      .map((k) =>
-                        rod(plus(p, [k * half * 0.86, -a[2]]), plus(p, [k * half * 0.86, a[2]]), 7, '#89b7aa'),
-                      )
-                      .join('')
-                  : '');
-            } else if (type === 'fixedbar') out.back += rod(a[0], a[1], 4.5);
-            else if (type === 'roll') out.front += disc(plus(spot(a[0]), a[1] || [0, 0]), a[2] || 6, padColor);
-            else if (type === 'platform') {
-              const p = plus(spot('ankle'), a[1] || [0, 0]),
-                d = ray(a[0], 24);
-              out.back += rod(plus(p, d), plus(p, d, -1), 7, '#89b7aa');
-            } else if (type === 'band') out.front += rod(spot(a[0]), spot(a[1]), 3, '#ffd27e');
+          gl.attachShader(
+            program,
+            shader(
+              gl.FRAGMENT_SHADER,
+              'precision mediump float;varying vec3 N,P;uniform vec3 c,e,l;uniform mediump float flat_;void main(){if(flat_>.5){gl_FragColor=vec4(.9,.915,.925,1.);return;}vec3 n=normalize(N);float k=max(dot(n,l),0.);float f=max(dot(n,e),0.);float s=pow(max(dot(n,normalize(e+vec3(.3,.8,.3))),0.),28.);vec3 o=c*(.5+.42*k+.16*f)+s*.13;o*=mix(.72,1.,smoothstep(0.,.42,f));gl_FragColor=vec4(o,1.);}',
+            ),
+          );
+          gl.linkProgram(program);
+          gl.useProgram(program);
+          const at = (n) => gl.getUniformLocation(program, n),
+            place = { m: at('m'), v: at('v'), c: at('c'), e: at('e'), q: at('q'), l: at('l'), flat: at('flat_') };
+          const store = {};
+          for (const [name, m] of Object.entries(meshes())) {
+            const data = new Float32Array(m.pos.flatMap((p, i) => [...p, ...m.nor[i]])),
+              b = gl.createBuffer(),
+              ib = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, b);
+            gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.idx), gl.STATIC_DRAW);
+            store[name] = { b, ib, n: m.idx.length };
           }
-          return out;
+          const pa = gl.getAttribLocation(program, 'p'),
+            na = gl.getAttribLocation(program, 'n');
+          gl.enableVertexAttribArray(pa);
+          gl.enableVertexAttribArray(na);
+          gl.enable(gl.DEPTH_TEST);
+          gl.clearColor(1, 1, 1, 1);
+          return {
+            gl,
+            draw(items, camera) {
+              const w = canvas.width,
+                h = canvas.height;
+              gl.viewport(0, 0, w, h);
+              gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+              const { eye, right, up, center, scale } = camera,
+                sx = scale / (w / h),
+                o = [right, up, eye];
+              const view = [];
+              for (let col = 0; col < 3; col++) view.push(o[0][col] * sx, o[1][col] * scale, -o[2][col] / 600, 0);
+              view.push(-V.dot(right, center) * sx, -V.dot(up, center) * scale, V.dot(eye, center) / 600, 1);
+              gl.uniformMatrix4fv(place.v, false, view);
+              gl.uniform3fv(place.e, eye);
+              gl.uniform3fv(place.l, V.unit(V.add(V.add(V.mul(eye, 0.75), right, 0.45), [0, 1, 0], 0.85)));
+              for (const flat of [1, 0]) {
+                gl.uniform1f(place.flat, flat);
+                for (const [mesh, p, y, x, s, c, bare] of items) {
+                  if (flat && bare) continue;
+                  const g = store[mesh],
+                    z = V.cross(x, y);
+                  gl.bindBuffer(gl.ARRAY_BUFFER, g.b);
+                  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ib);
+                  gl.vertexAttribPointer(pa, 3, gl.FLOAT, false, 24, 0);
+                  gl.vertexAttribPointer(na, 3, gl.FLOAT, false, 24, 12);
+                  gl.uniformMatrix4fv(place.m, false, [
+                    x[0] * s[1],
+                    x[1] * s[1],
+                    x[2] * s[1],
+                    0,
+                    y[0] * s[0],
+                    y[1] * s[0],
+                    y[2] * s[0],
+                    0,
+                    z[0] * s[2],
+                    z[1] * s[2],
+                    z[2] * s[2],
+                    0,
+                    p[0],
+                    p[1],
+                    p[2],
+                    1,
+                  ]);
+                  gl.uniform3fv(place.c, c);
+                  gl.uniform3f(place.q, 1 / (s[1] * s[1]), 1 / (s[0] * s[0]), 1 / (s[2] * s[2]));
+                  gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0);
+                }
+              }
+            },
+          };
         }
-        function drawMove(move, t) {
-          const { a, b, gear = [], view = 's' } = move.motion,
-            pose = {};
-          for (const k of Object.keys(a)) pose[k] = b[k] === undefined ? a[k] : mix(a[k], b[k], t);
-          for (const k of Object.keys(b)) if (a[k] === undefined) pose[k] = b[k];
-          const none = { back: '', mid: '', front: '' };
-          const draw = (g) => (view === 's' ? sideFigure(move, pose, g) : frontFigure(move, pose, g, view === 'b'));
-          const first = draw(none),
-            g = gearFor(gear, first.J, first.K, pose, view !== 's'),
-            out = draw(g);
-          const turned = move.motion.turn
-            ? ` transform="rotate(${move.motion.turn} 150 130) translate(${move.motion.move || '0 0'})"`
-            : '';
-          return `<line x1="20" y1="215.5" x2="280" y2="215.5" stroke="#2f665f" stroke-width="3" stroke-linecap="round"/><g${turned}>${out.back}${out.body}${out.front}</g>`;
+        function partsAt(motion, t, tint) {
+          const pose = poseAt(motion, t),
+            J = skeleton(pose),
+            items = [],
+            info = {};
+          const put = (mesh, p, y, x, s, c) => {
+            const front = V.unit(V.flat(x, y));
+            items.push([mesh, p, y, front, mesh === 'tube' ? [s[1], s[0], s[2]] : s, c]);
+          };
+          bodyParts(J, tint, put);
+          const body = items.length;
+          gearParts(motion, J, pose, put, info);
+          return { J, items, body, spots: info.spots };
         }
-        const stand = { h: [150, 127], t: 180, F: [150, 208] };
-        const seated = { h: [125, 160], t: 180, F: [166, 208] };
-        const chair = [
-          ['pad', [112, 173], [142, 173]],
-          ['frame', [126, 176], [126, 212]],
+        function build(motion) {
+          delete motion.rest;
+          const trail = [],
+            points = [];
+          for (let i = 0; i <= 24; i++) {
+            const { J, spots, items, body } = partsAt(motion, i / 24, {});
+            if (i % 12 === 0)
+              for (const [mesh, p, y, , s] of items.slice(body)) {
+                points.push(p);
+                if (mesh === 'tube') points.push(V.add(p, y, s[0]));
+                if (mesh === 'tube' && s[1] > 10) points.push(V.add(p, [0, 1, 0], s[1]), V.add(p, [0, 1, 0], -s[1]));
+                if (mesh === 'cube') points.push(V.add(p, y, s[0]), V.add(p, y, -s[0]));
+              }
+            trail.push(spots[motion.path || 'mid']);
+            for (const p of [
+              J.hip,
+              V.add(J.chest, J.highDir, 32),
+              ...J.arms.flatMap((a) => [a.elbow, a.fist]),
+              ...J.legs.flatMap((l) => [l.knee, l.ankle, l.ball]),
+            ])
+              points.push(p);
+          }
+          for (const p of motion.see || []) points.push(world(p));
+          return { trail, points };
+        }
+        function cameraFor(points, yaw, tilt, aspect) {
+          const a = (yaw * Math.PI) / 180,
+            b = (tilt * Math.PI) / 180;
+          const eye = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)],
+            right = V.unit(V.cross([0, 1, 0], eye)),
+            up = V.cross(eye, right);
+          const xs = points.map((p) => V.dot(p, right)),
+            ys = points.map((p) => V.dot(p, up));
+          const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+          const half = Math.max((y1 - y0) / 2 + 9, ((x1 - x0) / 2 + 9) / aspect, 62);
+          return { eye, right, up, center: V.add(V.mul(right, (x0 + x1) / 2), up, (y0 + y1) / 2), scale: 1 / half };
+        }
+        function scene(motion, t, tint, trail) {
+          const { items } = partsAt(motion, t, tint);
+          for (let i = 0; i < trail.length; i++)
+            items.push(['ball', trail[i], [0, 1, 0], [1, 0, 0], [0.95, 0.95, 0.95], colors.path, 1]);
+          return items;
+        }
+        const up = { h: [150, 123], t: 180, F: [150, 208, 10] };
+        const sit = { h: [130, 163], t: 180, F: [174, 208, 12] };
+        const flat = { h: [170, 152], t: 272, F: [212, 208, 20], kp: [0.7, 1, 0.3] };
+        const tilted = { h: [168, 163], t: 222, F: [210, 208, 20], kp: [0.7, 1, 0.3] };
+        const bent = { h: [118, 134], t: 118, F: [146, 208, 11] };
+        const flatBench = [
+          ['pad', [92, 163], [178, 163], 7, 26],
+          ['post', [104, 166], [104, 213], 2.4],
+          ['post', [168, 166], [168, 213], 2.4],
+          ['foot', 104, 104, 40],
+          ['foot', 160, 176, 36],
         ];
-        const chairBack = [...chair, ['pad', [109, 165], [109, 118]]];
-        const lying = { h: [165, 150], t: 270, F: [205, 208] };
-        const bench = [
-          ['pad', [95, 165], [178, 165]],
-          ['frame', [106, 168], [106, 212]],
-          ['frame', [168, 168], [168, 212]],
+        const slopeBench = [
+          ['pad', [155, 171], [105, 114], 7, 26],
+          ['pad', [158, 175], [184, 175], 7, 24],
+          ['post', [146, 176], [146, 213], 2.6],
+          ['post', [122, 138], [146, 206], 2],
+          ['foot', 122, 178, 36],
         ];
-        const incline = { h: [165, 160], t: 225, F: [205, 208] };
-        const inclineBench = [
-          ['pad', [152, 167], [108, 123]],
-          ['pad', [160, 174], [186, 174]],
-          ['frame', [160, 176], [160, 212]],
+        const seat = [
+          ['pad', [114, 176], [146, 176], 6, 28],
+          ['post', [130, 179], [130, 213], 2.8],
+          ['foot', 112, 150, 34],
         ];
-        const front = { h: [150, 127], A: [6, 10], L: [5, 3], shs: 0.94 };
-        const frontSeat = { h: [150, 165], A: [6, 10], L: [30, 2], ths: 0.4, shs: 0.66 };
-        const stool = [
-          ['box', 128, 176, 44, 9],
-          ['frame', [150, 184], [150, 213]],
-        ];
-        const plank = { h: [133, 175], t: 109.5, F: [56, 202], W: [180, 206], ft: 40 };
-        const tower = (x, y) => [['frame', [x, 212], [x, y]]];
+        const backrest = [...seat, ['pad', [112, 168], [112, 108], 6, 26], ['post', [106, 112], [106, 213], 2.2]];
+        const front34 = [48, 9];
+        const back34 = [-48, 10];
+        const lie34 = [32, 24];
+        const curlDown = { A: [2, 10, 5, 3] };
         const motions = {
-          benchPress: { a: { ...lying, W: [115, 97] }, b: { W: [119, 133] }, gear: [...bench, ['plate', 'hand', 15]] },
-          benchDumbbell: { a: { ...lying, W: [115, 97] }, b: { W: [120, 135] }, gear: [...bench, ['db', 'h']] },
-          closeBench: { a: { ...lying, W: [116, 97] }, b: { W: [126, 134] }, gear: [...bench, ['plate', 'hand', 15]] },
+          benchPress: {
+            low: 1,
+            cam: lie34,
+            a: { ...flat, H: [119, 96, 27], pr: -2, ep: [0.5, -0.6, 0.8] },
+            b: { H: [130, 136, 27] },
+            gear: [...flatBench, ['bb', 17]],
+          },
+          closeBench: {
+            low: 1,
+            cam: lie34,
+            a: { ...flat, H: [119, 95, 17], pr: -2, ep: [0.9, -0.5, 0.25] },
+            b: { H: [134, 137, 17] },
+            gear: [...flatBench, ['bb', 17]],
+          },
+          benchDumbbell: {
+            low: 1,
+            cam: lie34,
+            path: 'hand',
+            a: { ...flat, H: [119, 95, 14], pr: -2, ep: [0.5, -0.6, 0.8] },
+            b: { H: [128, 138, 31] },
+            gear: [...flatBench, ['dbs', 'cross']],
+          },
+          dumbbellFly: {
+            low: 1,
+            cam: [48, 28],
+            path: 'hand',
+            a: { ...flat, H: [120, 96, 8], pr: -1, ep: [0.2, -0.4, 1] },
+            b: { H: [122, 142, 66] },
+            gear: [...flatBench, ['dbs', 'cross']],
+          },
           inclineSmith: {
-            a: { ...incline, W: [131, 72] },
-            b: { W: [131, 107] },
-            gear: [...inclineBench, ['frame', [131, 212], [131, 30]], ['plate', 'hand', 13]],
+            low: 1,
+            cam: [36, 14],
+            a: { ...tilted, H: [135, 70, 27], ep: [0.3, -0.7, 0.75] },
+            b: { H: [135, 112, 27] },
+            gear: [...slopeBench, ['smith', 135], ['bb', 16]],
           },
           inclineBar: {
-            a: { ...incline, W: [131, 72] },
-            b: { W: [137, 108] },
-            gear: [...inclineBench, ['plate', 'hand', 14]],
+            low: 1,
+            cam: [36, 14],
+            a: { ...tilted, H: [135, 70, 27], ep: [0.3, -0.7, 0.75] },
+            b: { H: [142, 112, 27] },
+            gear: [...slopeBench, ['bb', 17]],
           },
           inclineDumbbell: {
-            a: { ...incline, W: [131, 72] },
-            b: { W: [138, 110] },
-            gear: [...inclineBench, ['db', 'h']],
+            low: 1,
+            cam: [36, 14],
+            path: 'hand',
+            a: { ...tilted, H: [135, 70, 13], ep: [0.3, -0.7, 0.75] },
+            b: { H: [142, 116, 31] },
+            gear: [...slopeBench, ['dbs', 'cross']],
           },
           declinePress: {
-            a: { h: [172, 142], t: 283, F: [214, 178], W: [121, 101] },
-            b: { W: [130, 136] },
+            low: 1,
+            cam: lie34,
+            a: { h: [172, 146], t: 284, F: [216, 172, 12], kp: [0.2, 1, 0.2], H: [122, 106, 27], ep: [0.5, -0.6, 0.8] },
+            b: { H: [138, 142, 27] },
             gear: [
-              ['pad', [178, 156], [102, 171]],
-              ['frame', [122, 172], [122, 212]],
-              ['frame', [170, 162], [170, 212]],
-              ['roll', [214, 170]],
-              ['plate', 'hand', 14],
+              ['pad', [98, 176], [184, 157], 7, 26],
+              ['post', [112, 175], [112, 213], 2.4],
+              ['post', [176, 162], [176, 213], 2.4],
+              ['foot', 112, 176, 34],
+              ['roller', 'ankle', [-6, 2], 4, 40, [186, 170]],
+              ['bb', 17],
             ],
           },
           chestMachine: {
-            a: { ...seated, W: [146, 122] },
-            b: { W: [179, 118] },
-            gear: [...chairBack, ['lever', [172, 40], 'hand']],
+            cam: [40, 10],
+            path: 'hand',
+            a: { ...sit, H: [150, 124, 27], pr: -3, ep: [-0.8, -0.35, 0.7] },
+            b: { H: [186, 122, 18], pr: 2 },
+            gear: [...backrest, ['lever', [150, 40], 27], ['grip']],
           },
           fly: {
-            view: 'f',
-            a: { ...frontSeat, W: [70, 118], al: 1, eb: -1 },
-            b: { W: [4, 124], al: 0.62 },
-            gear: [...stool, ['pad', [150, 60], [150, 172], 16]],
+            cam: [62, 14],
+            path: 'hand',
+            a: { ...sit, A: [94, 90, 82, 66], pr: -2 },
+            b: { A: [92, 92, 10, -18], pr: 2 },
+            gear: [...backrest, ['grip'], ['posts', [118, 60, 30], [118, 213, 30], 2]],
           },
           cableFly: {
-            view: 'f',
-            a: { ...front, W: [66, 84], al: 1, eb: -1 },
-            b: { W: [4, 122], al: 0.85 },
-            gear: [
-              ['cable', [32, 40], 'hand2'],
-              ['cable', [268, 40], 'hand'],
+            cam: [62, 12],
+            path: 'hand',
+            a: { ...up, t: 170, F: [140, 208, 9], F2: [166, 208, 9], A: [118, 112, 74, 58], pr: -2 },
+            b: { A: [46, 50, 6, -26], pr: 2 },
+            gear: [['cabs', [116, 34, 92]], ['grip']],
+            see: [
+              [116, 34, 80],
+              [116, 34, -80],
             ],
           },
           lowCableFly: {
-            view: 'f',
-            a: { ...front, W: [52, 120], al: 1, eb: -1 },
-            b: { W: [4, 74], al: 0.7 },
-            gear: [
-              ['cable', [32, 206], 'hand2'],
-              ['cable', [268, 206], 'hand'],
+            cam: [62, 12],
+            path: 'hand',
+            a: { ...up, t: 176, F: [140, 208, 9], F2: [166, 208, 9], A: [6, 14, 40, 34] },
+            b: { A: [98, 108, 6, -24], pr: 2 },
+            gear: [['cabs', [116, 200, 92]], ['grip']],
+            see: [
+              [116, 190, 80],
+              [116, 190, -80],
             ],
           },
-          dumbbellFly: {
-            view: 'f',
-            a: { h: [150, 150], L: [30, 2], ths: 0.4, W: [70, 104], al: 1, eb: -1 },
-            b: { W: [5, 92], al: 0.7 },
-            gear: [
-              ['pad', [150, 78], [150, 166], 30],
-              ['db', 'v'],
-            ],
+          pushUp: {
+            low: 1,
+            cam: [34, 16],
+            path: 'chest',
+            a: {
+              h: [134, 172],
+              t: 110,
+              F: [54, 203, 7],
+              ft: 32,
+              to: 0,
+              H: [184, 211, 23],
+              w: -70,
+              ep: [-0.8, 0.1, 0.55],
+            },
+            b: { h: [138, 192], t: 96, F: [54, 203, 7] },
+            gear: [['mat', 130, 105]],
           },
-          pushUp: { a: plank, b: { h: [138, 193], t: 95 }, gear: [] },
           inclinePushUp: {
-            a: { h: [130, 150], t: 129, F: [73, 203], W: [185, 164], ft: 60 },
-            b: { h: [138, 160], t: 123 },
-            gear: [['box', 172, 171, 50, 43]],
+            low: 1,
+            cam: [34, 14],
+            path: 'chest',
+            a: {
+              h: [124, 148],
+              t: 130,
+              F: [66, 205, 7],
+              ft: 50,
+              to: 0,
+              H: [182, 167, 22],
+              w: -60,
+              ep: [-0.8, 0.1, 0.55],
+            },
+            b: { h: [137, 160], t: 124 },
+            gear: [['block', 172, 172, 214, 215, 40]],
           },
           dip: {
-            a: { h: [146, 126], t: 172, W: [152, 131], L: [8, -75], fr: 1, fo: -40 },
-            b: { h: [137, 158], t: 158 },
-            gear: [
-              ['frame', [152, 212], [152, 134]],
-              ['fixedbar', [132, 134], [176, 134]],
-            ],
+            low: 1,
+            cam: [40, 10],
+            path: 'chest',
+            a: { h: [142, 118], t: 166, H: [156, 128, 21], L: [6, -70], fr: 1, fo: 40, ep: [-1, 0.1, 0.35] },
+            b: { h: [134, 142], t: 150 },
+            gear: [['dipbars', 128, 184, 131]],
+          },
+          uprightDip: {
+            low: 1,
+            cam: [40, 10],
+            path: 'chest',
+            a: { h: [148, 119], t: 178, H: [152, 128, 20], L: [2, -66], fr: 1, fo: 40, ep: [-1, 0.1, 0.12] },
+            b: { h: [146, 144], t: 172 },
+            gear: [['dipbars', 124, 180, 131]],
           },
           benchDip: {
-            a: { h: [138, 160], t: 182, W: [118, 163], F: [208, 206], ft: 130 },
-            b: { h: [140, 192], t: 180 },
-            gear: [['box', 72, 168, 50, 46]],
+            low: 1,
+            cam: [40, 12],
+            path: 'chest',
+            a: {
+              h: [140, 158],
+              t: 180,
+              H: [120, 164, 20],
+              F: [212, 205, 9],
+              ft: 150,
+              to: 4,
+              w: -60,
+              ep: [-1, 0.1, 0.1],
+            },
+            b: { h: [142, 187], t: 180 },
+            gear: [['block', 76, 168, 122, 215, 40]],
           },
-          lateral: { view: 'f', a: front, b: { A: [86, 82] }, gear: [['db', 'x']] },
+          lateral: {
+            cam: [68, 8],
+            path: 'hand',
+            a: { ...up, t: 177, A: [6, 14, 8, 4] },
+            b: { A: [22, 34, 84, 80] },
+            gear: [['dbs', 'cross']],
+          },
+          cuffLateral: {
+            cam: [68, 8],
+            path: 'wrist',
+            a: { ...up, t: 178, A: [14, 20, -6, -14], A2: [2, 6, 6, 3] },
+            b: { A: [22, 34, 84, 80], A2: [2, 6, 6, 3] },
+            gear: [['cab', [156, 200, -58], 'wrist'], ['cuff']],
+            see: [[156, 190, -66]],
+          },
           cableLateral: {
-            view: 'f',
-            a: { ...front, A2: [6, 10] },
-            b: { A: [86, 82], A2: [6, 10] },
-            gear: [['cable', [60, 206], 'wrist']],
+            cam: [68, 8],
+            path: 'hand',
+            a: { ...up, t: 178, A: [14, 20, -6, -14], A2: [2, 6, 6, 3] },
+            b: { A: [22, 34, 84, 80], A2: [2, 6, 6, 3] },
+            gear: [
+              ['cab', [156, 200, -58], 'hand'],
+              ['grip', 'one'],
+            ],
+            see: [[156, 190, -66]],
           },
           shoulderPress: {
-            view: 'f',
-            a: { ...frontSeat, A: [72, 176] },
-            b: { A: [160, 184] },
-            gear: [...stool, ['db', 'h']],
+            cam: [58, 8],
+            path: 'hand',
+            a: { ...sit, t: 184, H: [136, 92, 33], ep: [0.15, -1, 0.5] },
+            b: { H: [132, 54, 17] },
+            gear: [...backrest, ['dbs', 'cross']],
           },
           machineShoulder: {
-            view: 'f',
-            a: { ...frontSeat, A: [72, 176] },
-            b: { A: [160, 184] },
-            gear: [...stool, ['pad', [150, 60], [150, 172], 16], ['bar', 62]],
+            cam: [54, 8],
+            path: 'hand',
+            a: { ...sit, t: 184, H: [138, 94, 30], ep: [0.15, -1, 0.5] },
+            b: { H: [134, 54, 22] },
+            gear: [...backrest, ['lever', [96, 60], 30], ['grip']],
           },
-          overheadPress: { a: { ...stand, W: [160, 72] }, b: { W: [152, 23] }, gear: [['plate', 'hand', 14]] },
+          overheadPress: {
+            cam: [42, 8],
+            a: { ...up, t: 183, H: [164, 74, 23], ep: [0.35, -1, 0.15] },
+            b: { t: 180, H: [151, 16, 23] },
+            gear: [['bb', 17]],
+          },
           arnold: {
-            view: 'f',
-            a: { ...frontSeat, W: [12, 104], al: 0.8 },
-            b: { W: [26, 62], al: 1 },
-            gear: [...stool, ['db', 'h']],
+            cam: [58, 8],
+            path: 'hand',
+            a: { ...sit, t: 184, H: [152, 100, 10], ep: [0.7, -1, 0.1] },
+            b: { H: [132, 54, 17], ep: [0.1, -1, 0.6] },
+            gear: [...backrest, ['dbs', 'cross']],
           },
-          frontRaise: { a: { ...stand, A: [6, 12] }, b: { A: [88, 92] }, gear: [['db', 'h']] },
-          uprightRow: { view: 'f', a: { ...front, W: [11, 131] }, b: { W: [13, 88] }, gear: [['bar', 42, 4, 9]] },
+          frontRaise: {
+            cam: [34, 8],
+            path: 'hand',
+            a: { ...up, t: 179, A: [6, 14, 4, 2] },
+            b: { A: [88, 92, 3, 2] },
+            gear: [['dbs', 'cross']],
+          },
+          uprightRow: {
+            cam: [58, 8],
+            a: { ...up, H: [164, 128, 20], ep: [0, 0.6, 1] },
+            b: { H: [163, 88, 21] },
+            gear: [['bb', 13, 52]],
+          },
           rearDeck: {
-            view: 'b',
-            a: { ...frontSeat, W: [10, 122], al: 0.6 },
-            b: { W: [72, 114], al: 1 },
-            gear: [...stool, ['pad', [150, 95], [150, 172], 16]],
+            cam: [-52, 14],
+            path: 'hand',
+            a: { ...sit, t: 176, A: [90, 90, 4, 2], pr: 2 },
+            b: { A: [90, 88, 88, 92], pr: -3 },
+            gear: [...seat, ['pad', [146, 96], [146, 152], 6, 24], ['post', [152, 150], [170, 213], 2.2], ['grip']],
           },
           rearFly: {
-            view: 'b',
-            a: { h: [150, 134], L: [12, -4], shs: 0.8, W: [10, 134], al: 1 },
-            b: { W: [72, 92] },
-            gear: [['db', 'h']],
+            cam: [-40, 16],
+            path: 'hand',
+            a: { h: [122, 133], t: 108, F: [148, 208, 10], A: [2, 10, 6, 0], pr: 2 },
+            b: { A: [16, 22, 84, 80], pr: -3 },
+            gear: [['dbs', 'cross']],
           },
           facePull: {
-            a: { ...stand, t: 184, W: [202, 66], eb: 1 },
-            b: { W: [164, 56] },
-            gear: [...tower(262, 30), ['cable', [260, 58], 'hand']],
+            cam: [-46, 12],
+            path: 'hand',
+            a: { ...up, t: 184, F: [142, 208, 9], F2: [162, 208, 9], H: [206, 70, 6], pr: 3, ep: [-0.2, 0.5, 1] },
+            b: { H: [156, 58, 25], pr: -3 },
+            gear: [['cab', [262, 58, 0], 'rope'], ['ropes']],
+            see: [[268, 60, 0]],
           },
-          shrug: { view: 'f', a: { ...front, sh: -1 }, b: { sh: 9 }, gear: [['db', 'v']] },
+          shrug: {
+            cam: [-60, 8],
+            path: 'hand',
+            a: { ...up, A: [2, 6, 5, 3], sh: -1 },
+            b: { sh: 8 },
+            gear: [['dbs', 'front']],
+          },
           barShrug: {
-            view: 'f',
-            a: { ...front, W: [24, 131], sh: -1 },
-            b: { W: [24, 121], sh: 9 },
-            gear: [['bar', 66, 4, 14]],
+            cam: [50, 8],
+            a: { ...up, H: [163, 131, 21], sh: -1 },
+            b: { H: [163, 122, 21], sh: 8 },
+            gear: [['bb', 17]],
           },
           pushdown: {
-            a: { ...stand, t: 173, A: [4, 122] },
-            b: { A: [2, 8] },
-            gear: [...tower(212, 20), ['cable', [208, 28], 'hand']],
+            cam: [34, 8],
+            a: { ...up, t: 170, H: [178, 88, 10], ep: [-1, -0.5, 0.1] },
+            b: { H: [166, 127, 10] },
+            gear: [
+              ['cab', [200, 22, 0], 'bar'],
+              ['straight', 18],
+            ],
+            see: [[212, 20, 0]],
           },
-          cablePushdownFront: {
-            view: 'f',
-            a: { ...front, A: [6, 150], A2: [6, 10] },
-            b: { A: [8, 12], A2: [6, 10] },
-            gear: [['cable', [190, 26], 'wrist']],
+          ropeDown: {
+            cam: [34, 8],
+            path: 'hand',
+            a: { ...up, t: 170, H: [178, 88, 6], ep: [-1, -0.5, 0.1] },
+            b: { H: [165, 127, 18] },
+            gear: [['cab', [200, 22, 0], 'rope'], ['ropes']],
+            see: [[212, 20, 0]],
+          },
+          cuffPushdown: {
+            cam: [44, 8],
+            path: 'wrist',
+            a: { ...up, t: 174, S: [30, 12, 0], A2: [2, 6, 6, 3], ep: [-1, -0.5, 0.1] },
+            b: { S: [6, 57, 1], A2: [2, 6, 6, 3] },
+            gear: [['cab', [198, 20, 14], 'wrist'], ['cuff']],
+            see: [[210, 20, 14]],
           },
           overheadExtension: {
-            a: { ...stand, t: 168, F: [150, 208], A: [158, 292] },
-            b: { A: [152, 146] },
-            gear: [...tower(52, 60), ['cable', [56, 74], 'hand']],
+            cam: [38, 8],
+            path: 'hand',
+            a: { ...up, t: 164, F: [170, 208, 9], F2: [132, 206, 9], A: [160, 268, 0, 0] },
+            b: { A: [142, 136, 0, 0] },
+            gear: [['cab', [72, 96, 0], 'rope'], ['ropes']],
+            see: [[60, 90, 0]],
           },
-          dumbbellOverhead: { a: { ...seated, A: [172, 300] }, b: { A: [174, 178] }, gear: [...chair, ['db', 'x']] },
+          dumbbellOverhead: {
+            cam: [36, 8],
+            path: 'hand',
+            a: { ...sit, A: [176, 296, -14, -4] },
+            b: { A: [176, 180, -14, -16] },
+            gear: [...seat, ['db1', 'y']],
+          },
           skullCrusher: {
-            a: { ...lying, A: [186, 186] },
-            b: { A: [198, 292] },
-            gear: [...bench, ['plate', 'hand', 10]],
+            low: 1,
+            cam: lie34,
+            a: { ...flat, A: [186, 186, 0, 0] },
+            b: { A: [198, 304, 0, 0] },
+            gear: [...flatBench, ['ez', 40]],
           },
           tricepsKickback: {
-            a: { h: [128, 136], t: 118, F: [146, 208], A: [-68, 14] },
-            b: { A: [-72, -78] },
-            gear: [['db', 'x']],
+            cam: [24, 12],
+            path: 'hand',
+            a: { ...bent, t: 112, A: [-72, 8, 2, 0] },
+            b: { A: [-74, -78, 2, 0] },
+            gear: [['dbs', 'cross']],
           },
           chestRow: {
-            a: { ...seated, t: 170, W: [186, 122] },
-            b: { W: [142, 128] },
+            cam: [-42, 12],
+            path: 'hand',
+            a: { ...sit, t: 172, H: [192, 122, 20], pr: 4, ep: [-0.8, -0.5, 0.6] },
+            b: { H: [148, 128, 24], pr: -4 },
             gear: [
-              ...chair,
-              ['pad', [151, 122], [144, 160], 9],
-              ['frame', [150, 160], [166, 212]],
-              ['lever', [196, 206], 'hand'],
+              ...seat,
+              ['pad', [152, 112], [145, 154], 7, 22],
+              ['post', [152, 150], [168, 213], 2.4],
+              ['lever', [186, 206], 28],
+              ['grip'],
             ],
           },
           machineRow: {
-            a: { ...seated, t: 176, W: [181, 124] },
-            b: { W: [137, 130] },
-            gear: [...chair, ['pad', [147, 118], [145, 156], 9], ['lever', [188, 206], 'hand']],
+            cam: [-42, 12],
+            path: 'hand',
+            a: { ...sit, t: 176, H: [189, 126, 16], pr: 4, ep: [-0.9, -0.6, 0.2] },
+            b: { H: [144, 134, 18], pr: -4 },
+            gear: [
+              ...seat,
+              ['pad', [150, 112], [146, 152], 7, 22],
+              ['post', [152, 148], [166, 213], 2.4],
+              ['lever', [180, 208], 27],
+              ['grip'],
+            ],
           },
           cableRow: {
-            a: { h: [112, 176], t: 162, F: [178, 186], W: [181, 134], ft: 160 },
-            b: { t: 186, W: [129, 146] },
+            cam: [-34, 14],
+            a: { h: [112, 178], t: 168, F: [184, 190, 12], ft: 150, H: [184, 134, 5], pr: 5, ep: [-0.9, -0.6, 0.15] },
+            b: { t: 184, H: [131, 150, 5], pr: -4 },
             gear: [
-              ['pad', [92, 190], [142, 190]],
-              ['frame', [116, 194], [116, 212]],
-              ['frame', [190, 212], [196, 168], 7],
-              ['cable', [252, 142], 'hand'],
+              ['pad', [84, 192], [140, 192], 7, 28],
+              ['post', [96, 195], [96, 213], 2.4],
+              ['post', [130, 195], [130, 213], 2.4],
+              ['foot', 90, 196, 34],
+              ['pad', [186, 210], [204, 176], 4, 42],
+              ['cab', [246, 158, 0], 'bar'],
+              ['vgrip'],
             ],
+            see: [[256, 150, 0]],
           },
           wideCableRow: {
-            a: { h: [112, 176], t: 162, F: [178, 186], W: [181, 130], ft: 160 },
-            b: { t: 186, W: [131, 136], eb: -1 },
+            cam: [-34, 16],
+            a: { h: [112, 178], t: 168, F: [184, 190, 12], ft: 150, H: [180, 132, 33], pr: 5, ep: [-0.6, 0, 1] },
+            b: { t: 184, H: [134, 138, 35], pr: -4 },
             gear: [
-              ['pad', [92, 190], [142, 190]],
-              ['frame', [116, 194], [116, 212]],
-              ['frame', [190, 212], [196, 168], 7],
-              ['cable', [252, 142], 'hand'],
-              ['plate', 'hand', 5],
+              ['pad', [84, 192], [140, 192], 7, 28],
+              ['post', [96, 195], [96, 213], 2.4],
+              ['post', [130, 195], [130, 213], 2.4],
+              ['foot', 90, 196, 34],
+              ['pad', [186, 210], [204, 176], 4, 42],
+              ['cab', [246, 150, 0], 'bar'],
+              ['straight', 44],
             ],
+            see: [[256, 150, 0]],
           },
           barbellRow: {
-            a: { h: [126, 137], t: 118, F: [146, 208], A: [2, 0] },
-            b: { A: [-62, 28] },
-            gear: [['plate', 'hand', 14]],
+            cam: [-32, 14],
+            a: { ...bent, H: [162, 172, 23], pr: 4, ep: [-0.7, 0.3, 0.6] },
+            b: { H: [144, 137, 24], pr: -4 },
+            gear: [['bb', 17]],
           },
           tBarRow: {
-            a: { h: [126, 137], t: 124, F: [146, 208], W: [176, 166] },
-            b: { W: [158, 138] },
-            gear: [
-              ['lever', [60, 210], 'hand'],
-              ['plate', 'hand', 14, [10, 4]],
-            ],
+            cam: [-32, 14],
+            a: { ...bent, t: 124, H: [166, 166, 7], pr: 4, ep: [-0.8, 0.2, 0.4] },
+            b: { H: [152, 134, 7], pr: -4 },
+            gear: [['landmine', [52, 211, 0]], ['vgrip']],
+            see: [[60, 205, 0]],
           },
           dumbbellRow: {
-            a: { h: [118, 138], t: 106, F: [128, 208], A: [4, 2], W2: [196, 170], L2: [22, -84] },
-            b: { A: [-68, 10] },
+            cam: [22, 14],
+            path: 'hand',
+            a: {
+              h: [116, 134],
+              t: 100,
+              F: [126, 208, 18],
+              L2: [4, -86, 2, 0],
+              H: [164, 180, 18],
+              H2: [180, 171, 14],
+              pr: 4,
+              pr2: 0,
+              ep: [-0.8, 0.4, 0.2],
+            },
+            b: { H: [136, 142, 18], H2: [180, 171, 14], pr: -3 },
             gear: [
-              ['pad', [92, 182], [212, 182]],
-              ['frame', [104, 186], [104, 212]],
-              ['frame', [200, 186], [200, 212]],
-              ['db', 'h'],
+              ['pad', [84, 183, -8], [204, 183, -8], 7, 24],
+              ['post', [98, 186, -8], [98, 213, -8], 2.4],
+              ['post', [190, 186, -8], [190, 213, -8], 2.4],
+              ['dbs', 'x', 'one'],
             ],
           },
           invertedRow: {
-            a: { h: [148, 183], t: 258, F: [228, 203], W: [103, 119], ft: 160 },
-            b: { h: [154, 166], t: 243 },
-            gear: [
-              ['frame', [100, 212], [100, 116]],
-              ['plate', [103, 118], 5],
-            ],
+            cam: [30, 14],
+            path: 'chest',
+            a: { h: [152, 176], t: 254, F: [232, 206, 9], ft: 165, H: [108, 113, 25], pr: 4, ep: [0.6, -0.8, 0.6] },
+            b: { h: [155, 156], t: 240, H: [108, 113, 25], pr: -4 },
+            gear: [['overbar', 112, 108]],
           },
           pulldown: {
-            view: 'b',
-            a: { ...frontSeat, W: [44, 66], eb: -1 },
-            b: { W: [38, 106] },
-            gear: [...stool, ['cable', [150, 14], [150, 40]], ['bar', 66]],
+            cam: [-150, 12],
+            a: { ...sit, t: 184, H: [140, 58, 40], sh: 5, ep: [0.1, -1, 0.7] },
+            b: { t: 194, H: [137, 112, 38], sh: -3 },
+            gear: [
+              ...seat,
+              ['pad', [152, 146], [172, 146], 7, 34],
+              ['mast', [142, 14, 0], 'bar', 196],
+              ['straight', 52],
+            ],
+            see: [[142, 14, 0]],
+          },
+          widePulldown: {
+            cam: [-150, 12],
+            a: { ...sit, t: 184, H: [140, 64, 50], sh: 5, ep: [0.1, -1, 0.7] },
+            b: { t: 194, H: [137, 112, 46], sh: -3 },
+            gear: [
+              ...seat,
+              ['pad', [152, 146], [172, 146], 7, 34],
+              ['mast', [142, 14, 0], 'bar', 196],
+              ['straight', 58],
+            ],
+            see: [[142, 14, 0]],
           },
           closePulldown: {
-            a: { ...seated, t: 184, W: [140, 58] },
-            b: { t: 194, W: [140, 116] },
+            cam: [40, 10],
+            a: { ...sit, t: 184, H: [142, 56, 13], sh: 5, ep: [0.8, -1, 0.05] },
+            b: { t: 196, H: [136, 112, 13], sh: -3 },
             gear: [
-              ...chair,
-              ['pad', [146, 146], [164, 146], 9],
-              ...tower(212, 14),
-              ['frame', [212, 14], [142, 14]],
-              ['cable', [142, 18], 'hand'],
+              ...seat,
+              ['pad', [152, 146], [172, 146], 7, 34],
+              ['mast', [142, 14, 0], 'bar', 200],
+              ['straight', 24],
             ],
+            see: [[142, 14, 0]],
           },
           straightPulldown: {
-            a: { ...stand, t: 164, A: [128, 132] },
-            b: { t: 172, A: [18, 22] },
-            gear: [...tower(256, 20), ['cable', [252, 28], 'hand']],
+            cam: [30, 10],
+            a: { ...up, h: [136, 124], t: 152, F: [146, 208, 10], A: [124, 118, 2, 1], sh: 3 },
+            b: { t: 164, A: [22, 26, 2, 1], sh: -2 },
+            gear: [
+              ['cab', [228, 26, 0], 'bar'],
+              ['straight', 24],
+            ],
+            see: [[240, 20, 0]],
           },
           pullUp: {
-            view: 'b',
-            a: { h: [150, 144], W: [38, 40], L: [3, -14], shs: 0.6, eb: -1 },
-            b: { h: [150, 104] },
-            gear: [['fixedbar', [84, 36], [216, 36]]],
+            cam: [-140, 8],
+            path: 'head',
+            a: { h: [150, 138], t: 178, H: [150, 32, 33], L: [6, -30], fr: 1, fo: 35, sh: 5, ep: [0.2, -1, 0.8] },
+            b: { h: [141, 94], t: 190, H: [150, 32, 33], sh: -3 },
+            gear: [['overbar', 30]],
           },
           chinUp: {
-            view: 'f',
-            a: { h: [150, 146], W: [17, 40], L: [3, -14], shs: 0.6, eb: -1 },
-            b: { h: [150, 106] },
-            gear: [['fixedbar', [84, 36], [216, 36]]],
+            cam: [44, 8],
+            path: 'head',
+            a: { h: [150, 138], t: 178, H: [150, 32, 15], L: [6, -30], fr: 1, fo: 35, sh: 5, ep: [0.8, -1, 0.05] },
+            b: { h: [140, 93], t: 191, H: [150, 32, 15], sh: -3 },
+            gear: [['overbar', 30]],
           },
           assistedPullUp: {
-            view: 'b',
-            a: { h: [150, 144], W: [38, 40], L: [6, 2], ths: 1, shs: 0.35, eb: -1 },
-            b: { h: [150, 104] },
+            cam: [-140, 8],
+            path: 'head',
+            a: { h: [150, 138], t: 178, H: [150, 32, 33], L: [6, -84], fr: 1, fo: 60, sh: 5, ep: [0.2, -1, 0.8] },
+            b: { h: [142, 94], t: 189, H: [150, 32, 33], sh: -3 },
             gear: [
-              ['fixedbar', [84, 36], [216, 36]],
-              ['platform', 90, [-12, 12]],
+              ['overbar', 30],
+              ['roller', 'knee', [-8, 9], 5, 40, [96, 150]],
             ],
           },
-          pullover: { a: { ...lying, A: [184, 188] }, b: { A: [262, 268] }, gear: [...bench, ['db', 'v']] },
-          curl: { a: { ...stand, A: [2, 10] }, b: { A: [12, 146] }, gear: [['db', 'h']] },
-          barCurl: { a: { ...stand, A: [2, 10] }, b: { A: [12, 146] }, gear: [['plate', 'hand', 11]] },
-          hammerCurl: { a: { ...stand, A: [2, 10] }, b: { A: [12, 142] }, gear: [['db', 'x']] },
+          pullover: {
+            cam: lie34,
+            path: 'hand',
+            a: { ...flat, A: [256, 262, -14, -14] },
+            b: { A: [184, 186, -14, -14] },
+            gear: [...flatBench, ['db1', 'y']],
+          },
+          curl: {
+            cam: [44, 8],
+            path: 'hand',
+            a: { ...up, ...curlDown },
+            b: { A: [10, 146, 4, 2] },
+            gear: [['dbs', 'cross']],
+          },
+          barCurl: { cam: [44, 8], a: { ...up, A: [2, 12, 3, 2] }, b: { A: [10, 146, 3, 2] }, gear: [['bb', 13, 56]] },
+          ezCurl: { cam: [44, 8], a: { ...up, A: [2, 12, 1, 0] }, b: { A: [10, 146, 1, 0] }, gear: [['ez', 42]] },
+          hammerCurl: {
+            cam: [44, 8],
+            path: 'hand',
+            a: { ...up, ...curlDown },
+            b: { A: [10, 144, 4, 2] },
+            gear: [['dbs', 'front']],
+          },
           cableCurl: {
-            a: { ...stand, A: [2, 14] },
-            b: { A: [10, 142] },
-            gear: [...tower(232, 120), ['cable', [228, 206], 'hand']],
+            cam: [40, 8],
+            a: { ...up, t: 183, A: [6, 22, 1, 0] },
+            b: { A: [8, 142, 1, 0] },
+            gear: [
+              ['cab', [212, 204, 0], 'bar'],
+              ['straight', 24],
+            ],
+            see: [[222, 204, 0]],
           },
           bayesianCurl: {
-            a: { ...stand, t: 176, A: [-28, -22] },
-            b: { A: [-16, 122] },
-            gear: [...tower(66, 60), ['cable', [70, 200], 'hand']],
+            cam: [36, 8],
+            path: 'hand',
+            a: { ...up, t: 174, F: [136, 208, 9], F2: [164, 208, 9], A: [-34, -26, 4, 2], A2: [2, 8, 5, 3] },
+            b: { A: [-20, 118, 3, 2], A2: [2, 8, 5, 3] },
+            gear: [
+              ['cab', [72, 204, 17], 'hand'],
+              ['grip', 'one'],
+            ],
+            see: [[62, 204, 17]],
           },
           preacherCurl: {
-            a: { ...seated, t: 170, A: [44, 48] },
-            b: { A: [44, 168] },
-            gear: [
-              ...chair,
-              ['pad', [146, 132], [172, 160], 9],
-              ['frame', [160, 150], [160, 212]],
-              ['plate', 'hand', 9],
-            ],
+            cam: [40, 12],
+            a: { ...sit, t: 168, A: [46, 50, 0, 0] },
+            b: { A: [46, 166, 0, 0] },
+            gear: [...seat, ['pad', [150, 124], [180, 154], 6, 46], ['post', [168, 146], [168, 213], 2.6], ['ez', 40]],
           },
           inclineCurl: {
-            a: { h: [140, 160], t: 214, F: [182, 208], A: [0, 6] },
-            b: { A: [6, 134] },
+            cam: [38, 10],
+            path: 'hand',
+            a: { h: [148, 163], t: 213, F: [192, 208, 14], A: [-4, 4, 6, 4] },
+            b: { A: [2, 134, 4, 2] },
             gear: [
-              ['pad', [130, 170], [96, 118]],
-              ['pad', [136, 174], [160, 174]],
-              ['frame', [138, 176], [138, 212]],
-              ['db', 'h'],
+              ['pad', [135, 171], [98, 114], 7, 24],
+              ['pad', [138, 175], [168, 175], 7, 24],
+              ['post', [134, 176], [134, 213], 2.6],
+              ['foot', 112, 166, 34],
+              ['dbs', 'cross'],
             ],
           },
           concentrationCurl: {
-            a: { h: [120, 160], t: 142, F: [166, 208], A: [14, 6] },
-            b: { A: [14, 140] },
-            gear: [...chair, ['db', 'h']],
+            cam: [40, 12],
+            path: 'hand',
+            a: { h: [126, 163], t: 136, F: [170, 208, 26], A: [12, 4, -4, 0], H2: [172, 156, 25] },
+            b: { A: [12, 148, -4, -8] },
+            gear: [...seat, ['dbs', 'cross', 'one']],
           },
           spiderCurl: {
-            a: { h: [120, 158], t: 128, F: [88, 206], A: [0, 6] },
-            b: { A: [6, 134] },
+            cam: [30, 10],
+            a: { h: [128, 150], t: 128, F: [102, 206, 9], ft: 60, A: [2, 8, 0, 0] },
+            b: { A: [8, 136, 0, 0] },
             gear: [
-              ['pad', [126, 170], [170, 134]],
-              ['frame', [150, 154], [150, 212]],
-              ['plate', 'hand', 9],
+              ['pad', [120, 164], [176, 122], 7, 24],
+              ['post', [150, 144], [150, 213], 2.6],
+              ['foot', 120, 184, 34],
+              ['ez', 38],
             ],
           },
           wristCurl: {
-            a: { h: [112, 160], t: 152, F: [156, 208], W: [166, 150], w: -50 },
-            b: { w: 48 },
+            cam: [38, 20],
+            a: { h: [122, 163], t: 150, F: [168, 208, 14], H: [176, 153, 10], w: -52, ep: [-0.3, -1, 0.3] },
+            b: { w: 52 },
             gear: [
-              ['pad', [98, 173], [130, 173]],
-              ['frame', [114, 176], [114, 212]],
-              ['pad', [142, 160], [160, 160], 8],
-              ['plate', 'tip', 8],
+              ...seat,
+              ['pad', [150, 162], [172, 162], 7, 44],
+              ['post', [160, 166], [160, 213], 2.6],
+              ['bb', 9, 36],
             ],
+          },
+          cableWristCurl: {
+            cam: [38, 20],
+            a: { h: [122, 163], t: 150, F: [168, 208, 14], H: [176, 153, 10], w: -52, ep: [-0.3, -1, 0.3] },
+            b: { w: 52 },
+            gear: [
+              ...seat,
+              ['pad', [150, 162], [172, 162], 7, 44],
+              ['post', [160, 166], [160, 213], 2.6],
+              ['cab', [236, 204, 0], 'bar'],
+              ['straight', 20],
+            ],
+            see: [[244, 204, 0]],
           },
           wristExtension: {
-            a: { h: [112, 160], t: 152, F: [156, 208], W: [166, 150], w: -44 },
-            b: { w: 44 },
+            cam: [38, 20],
+            path: 'hand',
+            a: { h: [122, 163], t: 150, F: [168, 208, 14], H: [176, 153, 12], w: -46, ep: [-0.3, -1, 0.3] },
+            b: { w: 46 },
             gear: [
-              ['pad', [98, 173], [130, 173]],
-              ['frame', [114, 176], [114, 212]],
-              ['pad', [142, 160], [160, 160], 8],
-              ['plate', 'tip', 6],
+              ...seat,
+              ['pad', [150, 162], [172, 162], 7, 44],
+              ['post', [160, 166], [160, 213], 2.6],
+              ['dbs', 'cross'],
             ],
           },
-          reverseCurl: {
-            a: { ...stand, A: [2, 10], w: 0 },
-            b: { A: [10, 128], w: -10 },
-            gear: [['plate', 'hand', 10]],
-          },
+          reverseCurl: { cam: [44, 8], a: { ...up, A: [2, 12, 2, 1] }, b: { A: [8, 134, 2, 1] }, gear: [['ez', 42]] },
           walk: {
-            a: { h: [150, 129], t: 178, F: [172, 208], F2: [126, 205], A: [2, 4], A2: [2, 4] },
-            b: { F: [126, 205], F2: [172, 208] },
-            gear: [['db', 'h']],
+            cam: [44, 8],
+            path: 'hand',
+            a: { h: [150, 125], t: 178, F: [174, 208, 8], F2: [126, 204, 8], ft: 100, ft2: 66, A: [2, 4, 6, 4] },
+            b: { F: [126, 204, 8], F2: [174, 208, 8], ft: 66, ft2: 100 },
+            gear: [['dbs', 'front']],
           },
           deadHang: {
-            view: 'f',
-            a: { h: [150, 143], W: [22, 40], L: [3, 2], shs: 0.6, eb: -1 },
-            b: { h: [150, 141] },
-            gear: [['fixedbar', [84, 36], [216, 36]]],
+            cam: [40, 8],
+            path: 'head',
+            a: { h: [150, 137], t: 180, H: [150, 32, 22], L: [3, -8], fr: 1, fo: 40, sh: 6 },
+            b: { h: [150, 136], sh: 2 },
+            gear: [['overbar', 30]],
           },
           cableCrunch: {
-            a: { h: [128, 167], t: 164, L: [4, -88], S: [14, -14], fr: 1, fo: -80, eb: -1 },
-            b: { t: 108 },
-            gear: [...tower(232, 20), ['cable', [224, 28], 'hand']],
+            cam: [32, 12],
+            path: 'hand',
+            a: { h: [122, 166], t: 170, cv: 10, L: [2, -90], fr: 1, fo: 78, S: [15, -22, -9], ep: [0.8, -1, 0.1] },
+            b: { h: [118, 168], t: 122, cv: 78, L: [-6, -90] },
+            gear: [['mat', 130, 60], ['cab', [204, 24, 0], 'rope'], ['ropes']],
+            see: [[214, 20, 0]],
           },
           machineCrunch: {
-            a: { ...seated, t: 186, S: [15, -10] },
-            b: { t: 140 },
-            gear: [...chair, ['lever', [96, 150], 'hand']],
+            cam: [38, 10],
+            path: 'hand',
+            a: { ...sit, t: 184, S: [14, -14, 0], ep: [0.8, -1, 0.1] },
+            b: { t: 148, cv: 62 },
+            gear: [...seat, ['roller', 'ankle', [6, 6], 4, 36], ['lever', [104, 132], 28], ['grip']],
           },
           kneeRaise: {
-            a: { h: [150, 136], t: 180, W: [152, 32], L: [5, -38], fr: 1, fo: -50 },
-            b: { L: [98, 12] },
-            gear: [['plate', [152, 28], 5]],
+            cam: [36, 8],
+            path: 'knee',
+            a: { h: [150, 137], t: 180, H: [150, 32, 21], L: [4, -6], fr: 1, fo: 40, sh: 4 },
+            b: { h: [155, 134], t: 192, cv: 40, L: [124, 14] },
+            gear: [['overbar', 30]],
           },
           legRaiseHang: {
-            a: { h: [150, 136], t: 180, W: [152, 32], L: [5, -30], fr: 1, fo: -50 },
-            b: { L: [88, 92] },
-            gear: [['plate', [152, 28], 5]],
+            cam: [36, 8],
+            path: 'ankle',
+            a: { h: [150, 137], t: 180, H: [150, 32, 21], L: [3, 0], fr: 1, fo: 45, sh: 4 },
+            b: { h: [154, 135], t: 190, cv: 26, L: [98, 100] },
+            gear: [['overbar', 30]],
           },
           deadBug: {
-            a: { h: [165, 200], t: 270, A: [180, 180], A2: [180, 180], L: [180, 92], L2: [180, 92], fr: 1 },
-            b: { A: [262, 262], A2: [180, 180], L: [180, 92], L2: [98, 94] },
-            gear: [],
+            cam: [34, 24],
+            path: 'ankle',
+            a: { h: [164, 203], t: 270, A: [180, 180, 2, 0], A2: [180, 180, 2, 0], L: [180, 90], L2: [180, 90], fr: 1 },
+            b: { A: [180, 180, 2, 0], A2: [262, 264, 4, 2], L: [99, 96], L2: [180, 90] },
+            gear: [['mat', 150, 110]],
           },
           twist: {
-            view: 'f',
-            a: { h: [150, 170], both: [-40, 152], L: [38, 10], ths: 0.45, shs: 0.6, lean: -5 },
-            b: { both: [40, 152], lean: 5 },
-            gear: [['roll', 'hand', [0, 6], 9]],
+            cam: [60, 16],
+            path: 'mid',
+            a: {
+              h: [136, 198],
+              t: 206,
+              cv: 24,
+              F: [186, 200, 9],
+              ft: 120,
+              kp: [0.3, 1, 0.1],
+              S: [27, 12, -10],
+              tw: -42,
+            },
+            b: { tw: 42 },
+            gear: [['mat', 150, 80], ['ball']],
           },
           sitUp: {
-            a: { h: [146, 200], t: 268, F: [194, 206], S: [-14, -10], eb: 1 },
-            b: { t: 196, S: [2, -20] },
-            gear: [],
+            cam: [32, 18],
+            path: 'head',
+            a: { h: [142, 203], t: 270, F: [194, 208, 10], kp: [0.2, 1, 0.1], S: [6, 12, -8], ep: [0.2, 1, 0.8] },
+            b: { t: 196, cv: 46 },
+            gear: [['mat', 140, 90]],
           },
           crunch: {
-            a: { h: [146, 200], t: 268, F: [194, 206], S: [-14, -10], eb: 1 },
-            b: { t: 248, S: [-12, -14] },
-            gear: [],
+            cam: [32, 18],
+            path: 'head',
+            a: { h: [142, 203], t: 270, F: [194, 208, 10], kp: [0.2, 1, 0.1], S: [6, 12, -8], ep: [0.2, 1, 0.8] },
+            b: { t: 252, cv: 54 },
+            gear: [['mat', 140, 90]],
           },
           lyingLegRaise: {
-            a: { h: [150, 200], t: 270, A: [84, 88], L: [94, 94], fr: 1, fo: -40 },
-            b: { L: [176, 178] },
-            gear: [],
+            low: 1,
+            cam: [32, 18],
+            path: 'ankle',
+            a: { h: [150, 203], t: 270, A: [88, 90, 14, 6], L: [176, 178], fr: 1, fo: 40 },
+            b: { L: [98, 98] },
+            gear: [['mat', 150, 110]],
           },
           plankHold: {
-            a: { h: [128, 181], t: 101, F: [48, 203], A: [0, 88], ft: 40 },
-            b: { h: [128, 178.5], t: 102.5 },
-            gear: [],
+            cam: [32, 14],
+            path: 'hip',
+            a: { h: [128, 183], t: 101, F: [46, 203, 7], ft: 32, to: 0, A: [2, 88, 2, -8] },
+            b: { h: [128, 182], t: 101.5 },
+            gear: [['mat', 125, 105]],
           },
           sidePlank: {
-            view: 'f',
-            a: { h: [150, 130], A: [90, 178], A2: [8, 30], L: [2, 1], lean: 0 },
-            b: { lean: 2 },
-            turn: 74,
-            move: '51 4',
-            gear: [],
+            cam: [18, 14],
+            path: 'hip',
+            a: { ...up, roll: [14, -14], A: [0, 90, 88, 0], A2: [4, 10, 10, -14] },
+            b: { roll: [14, -14.8] },
+            gear: [['mat', 150, 105]],
           },
           abWheel: {
-            a: { h: [96, 166], t: 142, L: [-3, -88], W: [150, 200], fr: 1, fo: -80 },
-            b: { h: [122, 178], t: 106, L: [-46, -88], W: [214, 200] },
-            gear: [['plate', 'hand', 10]],
+            cam: [30, 12],
+            path: 'hand',
+            a: { h: [98, 168], t: 134, cv: 20, L: [-6, -90], fr: 1, fo: 78, H: [152, 204, 12], ep: [-0.4, -0.6, 0.6] },
+            b: { h: [118, 178], t: 108, cv: 10, L: [-48, -90], H: [206, 204, 12] },
+            gear: [['mat', 90, 70], ['wheel']],
           },
           climber: {
-            a: { ...plank, L: [118, -16], L2: [-73, -70], F: undefined, ft: 40 },
-            b: { L: [-73, -70], L2: [118, -16] },
-            gear: [],
+            cam: [32, 14],
+            path: 'knee',
+            a: { h: [130, 170], t: 112, H: [180, 211, 21], w: -70, L: [96, -8], L2: [-66, -64], fr: 1, fo: 0 },
+            b: { L: [-66, -64], L2: [96, -8] },
+            gear: [['mat', 125, 105]],
           },
           woodchop: {
-            view: 'f',
-            a: { ...front, both: [48, 48], lean: 4, L: [12, 4] },
-            b: { both: [-34, 138], lean: -6 },
-            gear: [['cable', [262, 24], 'hand']],
+            cam: [66, 10],
+            path: 'mid',
+            a: { ...up, F: [150, 208, 17], free: 1, H: [172, 66, 46], tw: 36, ep: [0, -1, 0.3] },
+            b: { h: [150, 130], F: [150, 208, 17], H: [178, 142, -34], tw: -36 },
+            gear: [['cab', [156, 26, 98], 'bar'], ['vgrip']],
+            see: [[156, 26, 100]],
           },
           sideBend: {
-            view: 'f',
-            a: { ...front, A2: [6, 10], lean: -4 },
-            b: { lean: 22, A2: [6, 10] },
-            gear: [['db', 'v']],
+            low: 1,
+            cam: [80, 8],
+            path: 'hand',
+            a: { ...up, A: [2, 4, 4, 2], A2: [4, 60, 30, -40] },
+            b: { lean: 26, A: [2, 4, -20, -22], A2: [4, 60, 30, -40] },
+            gear: [['dbs', 'front', 'one']],
           },
-          pallof: { a: { ...stand, W: [164, 92], t: 178 }, b: { W: [204, 92] }, gear: [['plate', 'hand', 4]] },
+          pallof: {
+            cam: [58, 12],
+            path: 'mid',
+            a: { ...up, h: [148, 126], F: [150, 208, 14], free: 1, H: [170, 96, 0], ep: [-0.3, -1, 0.7] },
+            b: { H: [202, 92, 0] },
+            gear: [['cab', [184, 92, 98], 'bar'], ['vgrip']],
+            see: [[184, 92, 98]],
+          },
           legPress: {
-            a: { h: [108, 180], t: 232, F: [165, 125], ft: 222, A: [30, 40] },
-            b: { F: [142, 150] },
+            low: 1,
+            cam: [34, 16],
+            path: 'ankle',
+            a: { h: [112, 184], t: 230, F: [172, 126, 13], ft: 226, kp: [-0.6, 1, 0.25], A: [40, 60, 10, 4] },
+            b: { h: [113, 184], F: [144, 154, 13] },
             gear: [
-              ['pad', [98, 190], [60, 160]],
-              ['pad', [102, 194], [128, 194]],
-              ['frame', [120, 212], [232, 100]],
-              ['platform', 225, [6, -6]],
+              ['pad', [106, 196], [62, 156], 7, 32],
+              ['pad', [106, 199], [130, 199], 7, 32],
+              ['posts', [118, 212, 26], [226, 104, 26], 2.4],
+              ['foot', 70, 220, 60],
+              ['sled', 134],
             ],
+            see: [[196, 110, 0]],
           },
           legPressCalf: {
-            a: { h: [108, 180], t: 232, F: [161, 121], ft: 236, A: [30, 40] },
-            b: { F: [167, 127], ft: 188 },
+            cam: [30, 14],
+            path: 'ankle',
+            a: { h: [112, 184], t: 230, F: [170, 126, 11], ft: 238, kp: [-0.6, 1, 0.1], A: [40, 60, 10, 4] },
+            b: { F: [175, 121, 11], ft: 190 },
             gear: [
-              ['pad', [98, 190], [60, 160]],
-              ['pad', [102, 194], [128, 194]],
-              ['frame', [120, 212], [232, 100]],
-              ['frame', [151, 96], [182, 126], 7],
+              ['pad', [106, 196], [62, 156], 7, 32],
+              ['pad', [106, 199], [130, 199], 7, 32],
+              ['posts', [118, 212, 26], [226, 104, 26], 2.4],
+              ['foot', 70, 220, 60],
+              ['sled', 134, 'ball'],
             ],
+            see: [[196, 110, 0]],
           },
           legExtension: {
-            a: { ...seated, t: 190, L: [90, 2], fr: 1, A: [14, 14] },
-            b: { L: [90, 82] },
-            gear: [...chairBack, ['lever', [170, 160], 'ankle'], ['roll', 'ankle', [6, -4]]],
+            cam: [34, 12],
+            path: 'ankle',
+            a: { ...sit, t: 190, L: [90, -8], fr: 1, A: [10, 24, 8, 2] },
+            b: { L: [90, 88] },
+            gear: [...backrest, ['roller', 'ankle', [5, 4], 4.6, 34, [174, 166]]],
           },
           lyingCurl: {
-            a: { h: [142, 152], t: 92, L: [-88, -86], fr: 1, W: [214, 176], eb: 1 },
-            b: { L: [-88, -188] },
+            cam: [28, 14],
+            path: 'ankle',
+            a: { h: [140, 151], t: 91, L: [-90, -86], fr: 1, fo: 10, H: [196, 178, 20], ep: [0.3, -0.4, 1] },
+            b: { L: [-88, -196] },
             gear: [
-              ['pad', [84, 167], [206, 167]],
-              ['frame', [100, 170], [100, 212]],
-              ['frame', [190, 170], [190, 212]],
-              ['roll', 'ankle', [0, -9]],
+              ['pad', [92, 164], [206, 164], 7, 28],
+              ['post', [110, 167], [110, 213], 2.4],
+              ['post', [190, 167], [190, 213], 2.4],
+              ['foot', 104, 196, 36],
+              ['roller', 'ankle', [2, -7], 4.6, 34, [96, 154]],
             ],
           },
           seatedCurl: {
-            a: { ...seated, t: 190, L: [90, 76], fr: 1, A: [14, 14] },
-            b: { L: [90, -28] },
+            cam: [34, 12],
+            path: 'ankle',
+            a: { ...sit, t: 192, L: [90, 82], fr: 1, A: [10, 24, 8, 2] },
+            b: { L: [90, -26] },
             gear: [
-              ...chairBack,
-              ['pad', [150, 144], [164, 144], 8],
-              ['lever', [170, 160], 'ankle'],
-              ['roll', 'ankle', [-4, 8]],
+              ...backrest,
+              ['roller', 'knee', [-10, -10], 4.6, 34],
+              ['roller', 'ankle', [-1, 8], 4.6, 34, [174, 166]],
             ],
           },
           standingCurl: {
-            a: { ...stand, t: 172, L: [4, 0], F2: [150, 208], W: [186, 116], fr: 1 },
-            b: { L: [2, -96] },
+            cam: [28, 10],
+            path: 'ankle',
+            a: { ...up, t: 170, L: [2, -4], F2: [150, 208, 10], fr: 1, H: [186, 108, 20] },
+            b: { L: [0, -108], F2: [150, 208, 10] },
             gear: [
-              ['frame', [190, 212], [190, 100]],
-              ['roll', 'ankle', [-8, 0]],
+              ['posts', [190, 100, 22], [190, 213, 22], 2.4],
+              ['pad', [176, 116], [172, 150], 6, 30],
+              ['cuff', 'ankle'],
+              ['cab', [206, 204, 10], 'ankle'],
             ],
+            see: [[214, 204, 10]],
           },
-          hinge: { a: { ...stand, A: [4, 2] }, b: { h: [124, 134], t: 108, A: [0, 0] }, gear: [['plate', 'hand', 14]] },
+          hinge: {
+            low: 1,
+            cam: [28, 10],
+            a: { ...up, H: [164, 131, 21] },
+            b: { h: [114, 133], t: 104, H: [158, 178, 21], F: [150, 208, 10] },
+            gear: [['bb', 17]],
+          },
           singleHinge: {
-            a: { ...stand, A: [4, 2], L2: [-4, -8] },
-            b: { h: [144, 132], t: 102, A: [0, 0], L2: [-78, -82] },
-            gear: [['db', 'h']],
+            low: 1,
+            cam: [28, 12],
+            path: 'hand',
+            a: { ...up, F: [150, 208, 6], L2: [-2, -10, 0, 0], A: [2, 6, 3, 2] },
+            b: { h: [138, 128], t: 98, L2: [-82, -84, 0, 0], A: [2, 4, 3, 2] },
+            gear: [['dbs', 'cross']],
           },
           goodMorning: {
-            a: { ...stand, S: [-4, 2] },
-            b: { h: [124, 134], t: 112, S: [-3, -4] },
-            gear: [['plate', 'shoulder', 14, [-4, -4], 'front']],
+            low: 1,
+            cam: [28, 10],
+            path: 'chest',
+            a: { ...up, S: [-7, 2, 12], ep: [-0.6, -1, 0.2] },
+            b: { h: [114, 134], t: 110, S: [-1, -8, 12], ep: [-0.9, 0, 0.2] },
+            gear: [['backbar', 17]],
           },
           deadlift: {
-            a: { h: [122, 160], t: 130, F: [146, 208], A: [0, 0] },
-            b: { h: [148, 127], t: 181, A: [4, 2] },
-            gear: [['plate', 'hand', 19]],
+            cam: [30, 10],
+            a: { h: [116, 151], t: 122, H: [156, 193, 21], F: [146, 208, 9] },
+            b: { h: [150, 123], t: 181, H: [163, 131, 21] },
+            gear: [['bb', 17]],
           },
           sumo: {
-            view: 'f',
-            a: { h: [150, 160], W: [12, 178], L: [58, 6], ths: 0.95, shs: 0.62, lean: 0 },
-            b: { h: [150, 134], W: [12, 138], L: [26, 14], shs: 0.9 },
-            gear: [['bar', 88, 4, 17]],
+            cam: [60, 8],
+            a: { h: [128, 162], t: 144, H: [154, 193, 13], F: [148, 208, 38], to: 38, kp: [0.8, 0.1, 0.9] },
+            b: { h: [150, 133], t: 181, H: [162, 141, 13] },
+            gear: [['bb', 17]],
           },
           pullThrough: {
-            a: { h: [122, 136], t: 112, F: [150, 208], A: [-28, -34] },
-            b: { h: [150, 127], t: 181, A: [8, 4] },
-            gear: [...tower(40, 120), ['cable', [44, 196], 'hand']],
+            cam: [32, 10],
+            path: 'mid',
+            a: { h: [112, 134], t: 110, F: [146, 208, 16], H: [128, 170, 4] },
+            b: { h: [148, 123], t: 181, H: [162, 134, 4] },
+            gear: [['cab', [48, 204, 0], 'rope'], ['ropes']],
+            see: [[38, 204, 0]],
           },
           swing: {
-            a: { h: [122, 138], t: 118, F: [150, 208], A: [-34, -40] },
-            b: { h: [150, 127], t: 182, A: [84, 86] },
-            gear: [['bell', 'hand']],
+            cam: [34, 10],
+            path: 'mid',
+            a: { h: [112, 136], t: 116, F: [148, 208, 17], A: [-34, -40, -12, -14] },
+            b: { h: [150, 123], t: 182, A: [84, 88, -12, -14] },
+            gear: [['bell']],
           },
           nordic: {
-            a: { h: [131, 165], t: 178, F: [90, 206], S: [16, 24], ft: -80 },
-            b: { h: [163, 180], t: 128, S: [22, 20] },
+            low: 1,
+            cam: [28, 12],
+            path: 'chest',
+            a: { h: [130, 165], t: 180, F: [88, 208, 9], fr: 1, fo: 78, kp: [1, -0.4, 0], S: [18, 26, -8] },
+            b: { h: [164, 182], t: 128, F: [88, 208, 9] },
             gear: [
-              ['roll', [88, 196], [0, 0], 7],
-              ['pad', [122, 213], [142, 213], 5],
+              ['mat', 140, 85],
+              ['roller', 'ankle', [-2, -8], 5, 40],
             ],
           },
           hipThrust: {
-            a: { h: [132, 180], t: 236, F: [184, 208], W: [130, 170] },
-            b: { h: [140, 151], t: 270, W: [138, 141] },
+            cam: [30, 12],
+            path: 'hipbar',
+            a: { h: [140, 188], t: 232, F: [190, 208, 13], H: [146, 173, 26], kp: [0.6, 1, 0.3] },
+            b: { h: [148, 154], t: 268, H: [148, 141, 26] },
             gear: [
-              ['box', 58, 162, 40, 52],
-              ['plate', 'hip', 16, [0, -14]],
+              ['block', 62, 163, 106, 215, 48],
+              ['hipbar', 17],
             ],
           },
           bridge: {
-            a: { h: [146, 201], t: 270, F: [186, 206], A: [84, 88] },
-            b: { h: [142, 179], t: 292, A: [84, 88] },
-            gear: [],
+            cam: [30, 14],
+            path: 'hip',
+            a: { h: [142, 203], t: 270, F: [188, 208, 11], kp: [0.6, 1, 0.2], A: [90, 92, 14, 4] },
+            b: { h: [140, 176], t: 298, A: [84, 86, 14, 4] },
+            gear: [['mat', 140, 90]],
           },
           kickback: {
-            a: { ...stand, t: 158, L: [8, 2], F2: [152, 208], W: [200, 118], fr: 1 },
-            b: { L: [-42, -46] },
+            cam: [-24, 10],
+            path: 'ankle',
+            a: { ...up, t: 158, L: [16, 4], F2: [152, 208, 9], fr: 1, H: [194, 104, 20] },
+            b: { t: 154, L: [-38, -44], F2: [152, 208, 9] },
             gear: [
-              ['frame', [212, 212], [212, 104]],
-              ['cable', [214, 206], 'ankle'],
+              ['posts', [198, 98, 22], [198, 213, 22], 2.2],
+              ['cab', [214, 204, 10], 'ankle'],
+              ['cuff', 'ankle'],
             ],
+            see: [[224, 204, 10]],
           },
           backExtension: {
-            a: { h: [142, 132], t: 134, F: [86, 192], S: [12, 14], ft: 110 },
-            b: { t: 62, S: [2, 14] },
+            low: 1,
+            cam: [30, 12],
+            path: 'head',
+            a: { h: [146, 128], t: 137, F: [90, 191, 10], ft: 112, S: [16, 20, -14] },
+            b: { h: [144, 129], t: 66, cv: 14, F: [90, 191, 10], S: [2, 22, -14] },
             gear: [
-              ['pad', [150, 144], [134, 158], 11],
-              ['frame', [140, 154], [140, 212]],
-              ['frame', [140, 206], [78, 206]],
-              ['roll', [80, 184]],
+              ['pad', [142, 150], [160, 134], 7, 32],
+              ['posts', [148, 146, 12], [122, 212, 12], 2.2],
+              ['foot', 78, 164, 40],
+              ['pad', [84, 206], [104, 196], 4, 34],
+              ['roller', 'ankle', [-7, -5], 4.4, 38, [100, 202]],
             ],
           },
           floorExtension: {
-            a: { h: [142, 203], t: 92, L: [-90, -90], A: [96, 96], fr: 1, fo: -60 },
-            b: { t: 106, L: [-100, -104], A: [108, 106] },
-            gear: [],
+            cam: [30, 16],
+            path: 'head',
+            a: { h: [142, 204], t: 91, L: [-90, -90], fr: 1, fo: 50, A: [92, 92, 16, 8] },
+            b: { t: 108, cv: -22, L: [-98, -100], A: [104, 104, 16, 8] },
+            gear: [['mat', 150, 118]],
           },
           birdDog: {
-            a: { h: [120, 160], t: 96, L: [0, -88], L2: [0, -88], A: [0, 0], A2: [0, 0], fr: 1, fo: -80 },
-            b: { L: [0, -88], L2: [-86, -88], A: [92, 94], A2: [0, 0] },
-            gear: [],
+            cam: [32, 14],
+            path: 'ankle',
+            a: { h: [116, 160], t: 94, L: [0, -90], L2: [0, -90], A: [0, 0, 0, 0], A2: [0, 0, 0, 0], fr: 1, fo: 76 },
+            b: { L: [-88, -90], L2: [0, -90], A: [0, 0, 0, 0], A2: [94, 96, 0, 0], fo: 40 },
+            gear: [['mat', 130, 80]],
           },
           adductor: {
-            view: 'f',
-            a: { ...frontSeat, L: [68, 4], ths: 0.8, A: [14, 6] },
-            b: { L: [18, 2] },
-            gear: [...stool, ['roll', 'knee', [-9, 0], 6], ['roll', 'knee2', [9, 0], 6]],
+            cam: [64, 16],
+            path: 'knee',
+            a: { ...sit, t: 188, L: [86, 0, 46, 8], A: [10, 24, 12, 4] },
+            b: { L: [88, 0, 4, 0] },
+            gear: [...backrest, ['sidepad', -1]],
           },
           abductor: {
-            view: 'f',
-            a: { ...frontSeat, L: [18, 2], ths: 0.8, A: [14, 6] },
-            b: { L: [68, 4] },
-            gear: [...stool, ['roll', 'knee', [9, 0], 6], ['roll', 'knee2', [-9, 0], 6]],
+            cam: [64, 16],
+            path: 'knee',
+            a: { ...sit, t: 188, L: [88, 0, 4, 0], A: [10, 24, 12, 4] },
+            b: { L: [86, 0, 46, 8] },
+            gear: [...backrest, ['sidepad', 1]],
           },
           cableAdduction: {
-            view: 'f',
-            a: { ...front, L: [30, 28], L2: [3, 2] },
-            b: { L: [-9, -9], L2: [3, 2] },
-            gear: [['cable', [268, 206], 'ankle']],
+            cam: [66, 10],
+            path: 'ankle',
+            a: { ...up, L: [4, 2, 30, 28], F2: [150, 208, 8], A2: [40, 60, 20, 4], A: [2, 10, 12, 6] },
+            b: { L: [12, 10, -13, -13], F2: [150, 208, 8] },
+            gear: [
+              ['cab', [152, 204, 84], 'ankle'],
+              ['cuff', 'ankle'],
+              ['post', [186, 100, -26], [186, 213, -26], 2.4],
+            ],
+            see: [[152, 204, 92]],
           },
           cableAbduction: {
-            view: 'f',
-            a: { ...front, L: [-6, -6], L2: [3, 2] },
-            b: { L: [34, 32], L2: [3, 2] },
-            gear: [['cable+', [34, 206], 'ankle']],
+            cam: [66, 10],
+            path: 'ankle',
+            a: { ...up, L: [10, 8, -8, -8], F2: [150, 208, 8], A2: [40, 60, 20, 4], A: [2, 10, 12, 6] },
+            b: { L: [2, 0, 34, 32], F2: [150, 208, 8] },
+            gear: [
+              ['cab', [160, 204, -70], 'ankle'],
+              ['cuff', 'ankle'],
+              ['post', [186, 100, -26], [186, 213, -26], 2.4],
+            ],
+            see: [[160, 204, -78]],
           },
           sideAdduction: {
-            view: 'f',
-            a: { h: [150, 130], A: [160, 172], A2: [10, 14], L: [0, 0], L2: [34, 4] },
-            b: { L: [-18, -18], L2: [34, 4] },
-            turn: 88,
-            move: '59 0',
-            gear: [],
+            cam: [18, 20],
+            path: 'ankle',
+            a: {
+              ...up,
+              roll: [16, 0],
+              L: [0, 0, 1, 1],
+              L2: [58, -24, -24, -6],
+              A: [172, 196, 4, 0],
+              A2: [44, 66, -48, -36],
+              fr: 1,
+            },
+            b: { L: [0, 0, -17, -17] },
+            gear: [['mat', 150, 110]],
           },
           sideAbduction: {
-            view: 'f',
-            a: { h: [150, 130], A: [160, 172], A2: [10, 14], L: [0, 0], L2: [2, 0] },
-            b: { L: [0, 0], L2: [36, 34] },
-            turn: 88,
-            move: '59 0',
-            gear: [],
+            cam: [18, 20],
+            path: 'ankle2',
+            a: {
+              ...up,
+              roll: [16, 0],
+              L: [6, -10, 1, 1],
+              L2: [0, 0, -2, -2],
+              A: [172, 196, 4, 0],
+              A2: [44, 66, -48, -36],
+              fr: 1,
+            },
+            b: { L2: [-3, -3, 38, 37] },
+            gear: [['mat', 150, 110]],
           },
           bandWalk: {
-            view: 'f',
-            a: { h: [142, 138], W: [4, 98], al: 0.7, L: [16, -6], ths: 0.9 },
-            b: { h: [158, 138], L: [30, 2] },
-            gear: [['band', 'knee', 'knee2']],
+            cam: [70, 10],
+            path: 'hip',
+            a: { h: [130, 144], hz: -10, t: 156, F: [150, 208, 14], fz: -10, S: [22, 6, -10], ep: [-0.2, -1, 0.4] },
+            b: { hz: 10, F: [150, 208, 24], fz: 10 },
+            gear: [['band']],
           },
           squat: {
-            a: { ...stand, S: [-4, 3] },
-            b: { h: [120, 170], t: 146, S: [-2, 0] },
-            gear: [['plate', 'shoulder', 16, [-7, -5], 'front']],
+            low: 1,
+            cam: [40, 10],
+            path: 'chest',
+            a: { ...up, t: 176, F: [150, 208, 14], to: 16, S: [-7, 2, 12], ep: [-0.6, -1, 0.2] },
+            b: { h: [112, 172], t: 142, S: [-6, -2, 12] },
+            gear: [['backbar', 17]],
           },
-          bodySquat: { a: { ...stand, A: [20, 30] }, b: { h: [120, 170], t: 146, A: [88, 92] }, gear: [] },
+          bodySquat: {
+            low: 1,
+            cam: [40, 10],
+            path: 'hip',
+            a: { ...up, F: [150, 208, 14], to: 16, A: [30, 34, 2, 0] },
+            b: { h: [112, 172], t: 142, A: [88, 90, 2, 0] },
+            gear: [],
+          },
           frontSquat: {
-            a: { ...stand, S: [15, -6] },
-            b: { h: [126, 172], t: 160, S: [15, -6] },
-            gear: [['plate', 'shoulder', 16, [11, -5], 'front']],
+            low: 1,
+            cam: [40, 10],
+            path: 'front',
+            a: { ...up, F: [150, 208, 14], to: 16, S: [13, -3, 2], ep: [1, 0.1, 0.1] },
+            b: { h: [120, 175], t: 158, S: [13, -4, 2] },
+            gear: [['frontbar', 17]],
           },
-          gobletSquat: { a: { ...stand, S: [16, 14] }, b: { h: [124, 172], t: 156, S: [16, 14] }, gear: [['db', 'v']] },
+          gobletSquat: {
+            low: 1,
+            cam: [44, 10],
+            path: 'mid',
+            a: { ...up, F: [150, 208, 16], to: 18, S: [20, 12, -12], ep: [0, -1, 0.3] },
+            b: { h: [118, 175], t: 154, S: [22, 10, -12] },
+            gear: [['db1', 'y']],
+          },
           hackSquat: {
-            a: { h: [146, 134], t: 206, F: [182, 202], S: [14, -4] },
-            b: { h: [162, 168], F: [182, 202] },
+            low: 1,
+            cam: [36, 12],
+            path: 'hip',
+            a: { h: [144, 131], t: 208, F: [186, 202, 14], ft: 102, S: [6, -6, 8], ep: [0.4, -1, 0.3] },
+            b: { h: [160, 163], F: [186, 202, 14] },
             gear: [
-              ['pad', [152, 156], [108, 66], 9],
-              ['frame', [184, 212], [116, 60]],
-              ['pad', [170, 211], [208, 211], 7],
+              ['posts', [186, 213, 30], [100, 50, 30], 2.4],
+              ['pad', [178, 214], [214, 206], 4, 56],
+              ['foot', 120, 210, 60],
+              ['hackpad'],
             ],
           },
           smithSquat: {
-            a: { ...stand, F: [162, 208], S: [-4, 3] },
-            b: { h: [138, 170], t: 164 },
+            low: 1,
+            cam: [40, 10],
+            path: 'chest',
+            a: { ...up, F: [164, 208, 14], to: 14, S: [-7, 2, 12], ep: [-0.6, -1, 0.2] },
+            b: { h: [134, 172], t: 166, S: [-7, 0, 12] },
             gear: [
-              ['frame', [140, 212], [140, 24]],
-              ['plate', 'shoulder', 14, [-7, -5], 'front'],
+              ['smith', 142],
+              ['backbar', 16],
             ],
           },
           splitSquat: {
-            a: { h: [146, 131], t: 176, F: [176, 208], F2: [92, 172], ft2: 40, A: [2, 4] },
-            b: { h: [146, 163], t: 168, A: [0, 2] },
+            low: 1,
+            cam: [36, 10],
+            path: 'hip',
+            a: {
+              h: [146, 126],
+              t: 172,
+              F: [176, 208, 8],
+              F2: [96, 172, 8],
+              ft2: -60,
+              to2: 0,
+              kp2: [1, -0.6, 0],
+              A: [2, 4, 5, 3],
+            },
+            b: { h: [142, 164], t: 160, F2: [96, 172, 8] },
             gear: [
-              ['box', 60, 180, 44, 34],
-              ['db', 'h'],
+              ['block', 64, 180, 108, 215, 30],
+              ['dbs', 'front'],
             ],
           },
           lunge: {
-            a: { h: [146, 130], t: 180, F: [178, 208], F2: [116, 202], ft2: 50, A: [2, 4] },
-            b: { h: [146, 164], t: 178 },
-            gear: [['db', 'h']],
+            low: 1,
+            cam: [36, 10],
+            path: 'hip',
+            a: { h: [148, 128], t: 180, F: [184, 208, 9], F2: [116, 202, 9], ft2: 45, to2: 0, A: [2, 4, 5, 3] },
+            b: { h: [146, 166], t: 176, F2: [112, 200, 9], ft2: 28 },
+            gear: [['dbs', 'front']],
           },
           stepUp: {
-            a: { h: [140, 131], t: 170, F: [178, 168], F2: [136, 208], A: [2, 4] },
-            b: { h: [178, 88], t: 180, F2: [170, 166] },
+            cam: [36, 10],
+            path: 'hip',
+            a: { h: [146, 130], t: 168, F: [182, 171, 8], F2: [138, 207, 9], ft2: 74, A: [2, 4, 5, 3] },
+            b: { h: [178, 86], t: 180, F2: [172, 171, 9], ft2: 90 },
             gear: [
-              ['box', 154, 176, 64, 38],
-              ['db', 'h'],
+              ['block', 160, 178, 218, 215, 30, 1],
+              ['dbs', 'front'],
             ],
           },
           wallSit: {
-            a: { h: [112, 168], t: 180, F: [154, 208], A: [6, 8] },
-            b: { h: [112, 166.5] },
-            gear: [['frame', [98, 212], [98, 60], 6]],
+            cam: [36, 10],
+            path: 'hip',
+            a: { h: [112, 166], t: 180, F: [156, 208, 11], A: [6, 14, 8, 4] },
+            b: { h: [112, 165] },
+            gear: [['wall', 100]],
           },
           standingCalf: {
-            a: { h: [150, 124], t: 180, F: [150, 204], ft: 104, A: [2, 6] },
-            b: { h: [153, 110], F: [155, 191], ft: 44 },
+            cam: [30, 8],
+            path: 'hip',
+            a: { h: [150, 121], t: 180, F: [150, 206, 8], ft: 112, to: 2, A: [2, 6, 6, 4] },
+            b: { h: [154, 103], F: [155, 188, 8], ft: 42 },
             gear: [
-              ['box', 156, 207, 34, 8],
-              ['db', 'h'],
+              ['block', 156, 204, 190, 215, 30, 1],
+              ['dbs', 'front'],
             ],
           },
           seatedCalf: {
-            a: { h: [118, 156], t: 180, F: [160, 199], ft: 104, W: [150, 146] },
-            b: { F: [161, 187], ft: 56 },
-            gear: [
-              ['pad', [104, 169], [134, 169]],
-              ['frame', [118, 172], [118, 212]],
-              ['box', 166, 206, 34, 9],
-              ['roll', 'knee', [-6, -13], 7],
-            ],
+            cam: [34, 10],
+            path: 'knee',
+            a: { ...sit, F: [172, 202, 9], ft: 108, to: 2, H: [160, 144, 14] },
+            b: { F: [175, 190, 9], ft: 46, H: [160, 130, 14] },
+            gear: [...seat, ['block', 178, 206, 212, 215, 32], ['roller', 'knee', [-9, -11], 5, 40, [214, 160]]],
           },
         };
+
+        for (const name of ['plankHold', 'sidePlank', 'wallSit', 'deadHang']) motions[name].hold = 1;
+        for (const name of ['walk', 'climber', 'bandWalk', 'twist', 'deadBug', 'birdDog']) motions[name].swap = 1;
         const list =
-          `ch|Bench Press|benchPress|Ligg med ögonen under stången. Sänk den till mitten av bröstet och pressa rakt upp.|Dra ihop skulderbladen och håll fötterna i golvet.
+          `ch|Bench Press|benchPress|Ligg med ögonen under stången. Sänk den till nedre delen av bröstet och pressa upp och lite bakåt mot axlarna.|Dra ihop skulderbladen och håll fötterna i golvet.
 ch|Incline Smith Machine Press|inclineSmith|Ställ bänken i 30–45°. Sänk stången till övre bröstet och pressa upp.|Placera bänken så att stången landar precis under nyckelbenen.
 ch|Incline Bench Press|inclineBar|Ligg på en lutad bänk. Sänk stången till övre bröstet och pressa upp.|Håll skulderbladen ihop genom hela lyftet.
 ch|Incline Dumbbell Press|inclineDumbbell|Håll hantlarna vid övre bröstet och pressa upp tills armarna är nästan raka.|Låt armbågarna peka snett nedåt, inte rakt ut.
@@ -4055,7 +4750,7 @@ ch|Low-To-High Cable Fly|lowCableFly|Börja med händerna lågt. För dem uppåt
 ch|Push-Up|pushUp|Håll kroppen rak. Sänk bröstet mot golvet och tryck upp.|Spänn magen så att höften inte sjunker.
 ch|Incline Push-Up|inclinePushUp|Sätt händerna på en bänk. Sänk bröstet mot kanten och tryck upp.|Högre bänk gör övningen lättare.
 ch|Chest Dip|dip|Luta dig framåt. Sänk dig tills överarmarna är ungefär vågräta och tryck upp.|Gå inte djupare än axlarna klarar utan obehag.
-sh|Cable Cuff Lateral Raise|cableLateral|Fäst manschetten vid handleden. Lyft armen åt sidan till axelhöjd.|Led rörelsen med armbågen och sänk långsamt.
+sh|Cable Cuff Lateral Raise|cuffLateral|Fäst manschetten vid handleden. Lyft armen åt sidan till axelhöjd.|Led rörelsen med armbågen och sänk långsamt.
 sh|Lateral Raise|lateral|Lyft hantlarna åt sidorna till axelhöjd och sänk långsamt.|Böj armbågarna lite och undvik att gunga.
 sh|Cable Lateral Raise|cableLateral|Dra kabeln åt sidan med nästan rak arm tills handen är i axelhöjd.|Håll axeln nere hela vägen.
 sh|Shoulder Press|shoulderPress|Börja med hantlarna vid öronen. Pressa upp över huvudet.|Spänn magen så att du inte svankar.
@@ -4068,14 +4763,14 @@ sh|Reverse Pec Deck|rearDeck|Sitt vänd mot stödet. För armarna utåt och bak�
 sh|Rear Delt Fly|rearFly|Fäll dig framåt med rak rygg. Lyft hantlarna ut åt sidorna.|Välj lätt vikt och tänk att armbågarna leder.
 sh|Face Pull|facePull|Dra repet mot ansiktet och låt händerna hamna vid öronen.|Håll armbågarna högt och kläm ihop skulderbladen.
 tri|Overhead Cable Triceps Extension|overheadExtension|Stå med ryggen mot kabeln. Sträck armarna framåt och uppåt från bakom huvudet.|Håll överarmarna stilla.
-tri|Single-Arm Cuff Triceps Pushdown|cablePushdownFront|Fäst manschetten vid handleden. Sträck armen nedåt tills den är rak.|Håll armbågen intill kroppen.
+tri|Single-Arm Cuff Triceps Pushdown|cuffPushdown|Fäst manschetten vid handleden. Sträck armen nedåt tills den är rak.|Håll armbågen intill kroppen.
 tri|Triceps Pushdown|pushdown|Pressa handtaget nedåt tills armarna är raka och släpp upp långsamt.|Lås armbågarna intill sidorna.
-tri|Rope Pushdown|pushdown|Pressa ner repet och dra isär ändarna längst ner.|Håll överkroppen stilla.
+tri|Rope Pushdown|ropeDown|Pressa ner repet och dra isär ändarna längst ner.|Håll överkroppen stilla.
 tri|Skull Crusher|skullCrusher|Ligg på rygg. Böj armbågarna så att stången går mot eller bakom huvudet och sträck upp.|Håll överarmarna stilla och vikten under kontroll.
 tri|Dumbbell Overhead Triceps Extension|dumbbellOverhead|Sänk hanteln bakom huvudet och sträck armarna uppåt.|Låt armbågarna peka framåt.
 tri|Triceps Kickback|tricepsKickback|Fäll dig framåt med överarmen längs kroppen. Sträck armen bakåt.|Rör bara underarmen.
 tri|Close-Grip Bench Press|closeBench|Greppa ungefär axelbrett. Sänk stången till nedre bröstet och pressa upp.|Håll armbågarna nära kroppen.
-tri|Triceps Dip|dip|Håll överkroppen upprätt. Sänk dig och tryck upp till raka armar.|Låt armbågarna peka bakåt.
+tri|Triceps Dip|uprightDip|Håll överkroppen upprätt. Sänk dig och tryck upp till raka armar.|Låt armbågarna peka bakåt.
 tri|Bench Dip|benchDip|Håll händerna på bänkkanten. Sänk höften mot golvet och tryck upp.|Håll ryggen nära bänken och gå inte för djupt.
 tr|Chest-Supported Machine Row|chestRow|Luta bröstet mot stödet. Dra handtagen mot dig och kläm ihop skulderbladen.|Släpp inte bröstet från stödet.
 tr|Machine Row|machineRow|Dra handtagen mot magen och släpp fram långsamt.|Börja draget med skulderbladen.
@@ -4087,7 +4782,7 @@ tr|Dumbbell Row|dumbbellRow|Stöd ena handen och knäet på bänken. Dra hanteln
 tr|Inverted Row|invertedRow|Häng under en stång med rak kropp. Dra bröstet mot stången.|Spänn sätet så att höften inte sjunker.
 tr|Dumbbell Shrug|shrug|Lyft axlarna rakt upp mot öronen och sänk långsamt.|Rulla inte axlarna.
 tr|Barbell Shrug|barShrug|Håll stången framför dig med raka armar. Lyft axlarna rakt upp.|Håll kvar en sekund i toppen.
-lat|Wide-Grip Lat Pulldown|pulldown|Greppa brett. Dra stången till övre bröstet och släpp upp långsamt.|Dra armbågarna ner mot sidorna.
+lat|Wide-Grip Lat Pulldown|widePulldown|Greppa brett. Dra stången till övre bröstet och släpp upp långsamt.|Dra armbågarna ner mot sidorna.
 lat|Close-Grip Underhand Pulldown|closePulldown|Greppa smalt med handflatorna mot dig. Dra stången till övre bröstet.|Luta dig bara lite bakåt.
 lat|Lat Pulldown|pulldown|Dra stången mot övre bröstet och låt armarna sträckas helt uppåt.|Börja med att dra ner axlarna.
 lat|Pull-Up|pullUp|Häng med handflatorna från dig. Dra upp dig tills hakan är över stången.|Sänk dig kontrollerat till nästan raka armar.
@@ -4101,11 +4796,11 @@ bi|Preacher Curl|preacherCurl|Vila överarmarna mot kudden. Böj upp vikten och 
 bi|Cable Curl|cableCurl|Stå vänd mot kabeln. Böj armarna mot axlarna.|Kabeln ger motstånd hela vägen, så sänk långsamt.
 bi|Dumbbell Curl|curl|Håll handflatorna framåt. Böj armarna och sänk under kontroll.|Undvik att gunga med ryggen.
 bi|Barbell Curl|barCurl|Greppa stången axelbrett. Böj armarna mot axlarna.|Håll armbågarna stilla.
-bi|EZ-Bar Curl|barCurl|Greppa de vinklade delarna. Böj stången mot axlarna.|Välj den här om handlederna ogillar rak stång.
+bi|EZ-Bar Curl|ezCurl|Greppa de vinklade delarna. Böj stången mot axlarna.|Välj den här om handlederna ogillar rak stång.
 bi|Incline Dumbbell Curl|inclineCurl|Sitt lutad bakåt med hängande armar. Böj upp hantlarna.|Låt överarmarna hänga rakt ner.
 bi|Concentration Curl|concentrationCurl|Sitt med armbågen mot insidan av låret. Böj upp hanteln.|Rör bara underarmen.
 bi|Spider Curl|spiderCurl|Ligg med bröstet mot en lutad bänk. Böj upp vikten med hängande överarmar.|Kläm till i toppen.
-fo|Cable Wrist Curl|wristCurl|Vila underarmen med handflatan uppåt. Böj handleden uppåt.|Gör små och långsamma rörelser.
+fo|Cable Wrist Curl|cableWristCurl|Vila underarmen med handflatan uppåt. Böj handleden uppåt.|Gör små och långsamma rörelser.
 fo|Wrist Curl|wristCurl|Vila underarmarna med handflatorna uppåt. Böj upp handlederna.|Låt vikten rulla ner mot fingrarna för längre rörelse.
 fo|Wrist Extension|wristExtension|Vila underarmen med handflatan nedåt. Lyft handryggen uppåt.|Använd lättare vikt än i wrist curl.
 fo|Reverse Curl|reverseCurl|Greppa med handflatorna nedåt. Böj armarna med raka handleder.|Börja lätt, underarmarna tröttnar snabbt.
@@ -4171,7 +4866,7 @@ calf|Standing Calf Raise|standingCalf|Stå med främre foten på en kant. Res di
               const [g, name, motion, how, tip] = line.split('|');
               return { g, name, motion: motions[motion], how, tip };
             });
-        return { list, draw: drawMove };
+        return { list, stage, build, cameraFor, scene };
       })();
       const catalog = moves.list.map(({ name, g }) => ({ name, g }));
       const matchers = [
@@ -4240,6 +4935,10 @@ calf|Standing Calf Raise|standingCalf|Stå med främre foten på en kant. Res di
         targets(d)
           .map((k) => labels[k])
           .join(' · ');
+      const lightShape = (svg) =>
+        svg
+          .replaceAll('#103f3b', '#ffffff')
+          .replace(/#(51877e|40736d|72a097|69948c|779f98|67928b|668f89|6c948e|79a59a)/g, '#cfd5d8');
       function shape(paint, clickable = true) {
         const outline = '#103f3b';
         function piece(group, path, defaultColor = '#51877e') {
@@ -5000,72 +5699,155 @@ calf|Standing Calf Raise|standingCalf|Stå med främre foten på en kant. Res di
           .filter((x) => x.fits)
           .sort((a, b) => b.shared - a.shared || a.extra - b.extra)[0]?.m;
       }
-      let demo = null;
+      let demo = null,
+        film = null;
+      const effortColors = [
+        ['Huvudmuskel', '#e03333', [0.88, 0.2, 0.2]],
+        ['Jobbar mycket', '#f78c26', [0.97, 0.55, 0.15]],
+        ['Hjälper till', '#f5cf45', [0.98, 0.82, 0.27]],
+      ];
+      const effortOf = (share) => effortColors[share >= 0.95 ? 0 : share >= 0.5 ? 1 : 2];
       function showMove(name, { e = { name }, lead = '', more = '', back = '' } = {}) {
         const move = moveFor(name),
-          used = groups(e),
-          main = used.includes(move?.g) ? move.g : used[0],
-          help = used.filter((g) => g !== main);
-        const paint = Object.fromEntries(
-          Object.keys(labels).map((g) => [g, g === main ? '#ff9a83' : help.includes(g) ? '#ffd27e' : '#51877e']),
-        );
+          used = groups(e)
+            .filter((g) => labels[g])
+            .map((g) => ({ g, tone: effortOf(shareOf(e, g)) }))
+            .sort((a, b) => effortColors.indexOf(a.tone) - effortColors.indexOf(b.tone));
+        const paint = Object.fromEntries(Object.keys(labels).map((g) => [g, '#cfd5d8']));
+        for (const { g, tone } of used) paint[g] = tone[1];
+        const key = effortColors
+          .map((tone) => ({ tone, names: used.filter((u) => u.tone === tone).map((u) => labels[u.g]) }))
+          .filter((k) => k.names.length);
         pop(
           name,
           `${back ? `<button class="link row" onclick="${back}">${icon('back', 16)} Tillbaka</button>` : ''}
- ${move ? `<button class="demo" id="demoButton" aria-label="Pausa animationen" onclick="toggleDemo()"><svg id="demo" viewBox="20 0 260 224" aria-hidden="true"></svg><span id="demoState">Paus</span></button>` : ''}
+ ${
+   move
+     ? `<div class="demo" id="demo"><b id="demoPhase"></b><button id="demoButton" aria-label="Pausa animationen" onclick="toggleDemo()">${icon('pause', 18)}</button></div>
+ <div class="views" id="demoViews">${[
+   ['', 'Bästa vy'],
+   ['0', 'Sida'],
+   ['90', 'Framifrån'],
+   ['-90', 'Bakifrån'],
+ ]
+   .map(([yaw, label]) => `<button aria-pressed="${!yaw}" onclick="turnDemo('${yaw}',this)">${label}</button>`)
+   .join('')}</div><p class="restNote center">Dra för att vrida. Blå linje visar banan.</p>`
+     : ''
+ }
  ${move && move.name.toLowerCase() !== name.trim().toLowerCase() ? `<p class="restNote">Visar ${esc(move.name)}, som liknar din övning.</p>` : ''}
- ${move ? `<p class="how">${esc(move.how)}</p><p class="tipLine"><b>Tänk på:</b> ${esc(move.tip)}</p>` : '<p>Det finns ingen animation för den här egna övningen.</p>'}
- ${lead}
- <div class="muscleCard">${shape(paint, false)}<div><p><i style="background:#ff9a83"></i><b>${labels[main] || 'Ingen muskel vald'}</b></p>${help.map((g) => `<p><i style="background:#ffd27e"></i>${labels[g]}</p>`).join('')}</div></div>${more}`,
+ <div class="muscleCard">${lightShape(shape(paint, false))}<div>${key.map((k) => `<p><i style="background:${k.tone[1]}"></i><span><b>${k.names.join(', ')}</b><small>${k.tone[0]}</small></span></p>`).join('') || '<p>Ingen muskel vald</p>'}</div></div>
+ ${move ? `<p class="how">${esc(move.how)}</p><p class="tipLine"><b>Tänk på:</b> ${esc(move.tip)}</p>` : '<p class="topspace">Det finns ingen animation för den här egna övningen.</p>'}
+ ${lead}${more}`,
         );
-        if (move) startDemo({ main, help, motion: move.motion });
+        if (move) startDemo(move.motion, Object.fromEntries(used.map(({ g, tone }) => [g, tone[2]])), move.g);
       }
-      function startDemo(look) {
-        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        demo = { look, at: 0, last: 0, on: !still };
-        fitDemo();
-        paintDemo();
-        requestAnimationFrame(runDemo);
-        if (still) $('demoState').textContent = 'Spela';
+      function getFilm() {
+        if (film && !film.stage.gl.isContextLost()) return film;
+        const canvas = document.createElement('canvas'),
+          stage = moves.stage(canvas);
+        return (film = stage && { canvas, stage });
       }
-      function fitDemo() {
-        if (demo.look.motion.turn) return;
-        let left = 300,
-          right = 0,
-          top = 220;
-        for (const t of [0, 0.5, 1]) {
-          $('demo').innerHTML = moves.draw(demo.look, t);
-          const box = $('demo').querySelector('g').getBBox();
-          left = Math.min(left, box.x);
-          right = Math.max(right, box.x + box.width);
-          top = Math.min(top, box.y);
+      function startDemo(motion, tint, group) {
+        const box = $('demo'),
+          view = getFilm();
+        if (!view) {
+          box.innerHTML = '<p>3D-vyn stöds inte på den här enheten.</p>';
+          $('demoViews').remove();
+          return;
         }
-        const width = Math.max(150, right - left + 24, (236 - top) * 1.18),
-          height = width / 1.18;
-        $('demo').setAttribute(
-          'viewBox',
-          [(left + right - width) / 2, 224 - height, width, height].map(Math.round).join(' '),
-        );
+        box.prepend(view.canvas);
+        const wide = box.clientWidth || 320,
+          sharp = Math.min(2, window.devicePixelRatio || 1);
+        view.canvas.width = Math.round(wide * sharp);
+        view.canvas.height = Math.round(wide * 0.96 * sharp);
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        demo = {
+          motion,
+          tint,
+          verb: { lat: 'Dra', tr: 'Dra', ch: 'Pressa', tri: 'Pressa' }[group] || 'Lyft',
+          ...moves.build(motion),
+          yaw: motion.cam[0],
+          tilt: motion.cam[1],
+          goal: null,
+          at: 0,
+          last: 0,
+          on: !still,
+        };
+        view.canvas.onpointerdown = (e) => {
+          demo.drag = { x: e.clientX, yaw: demo.yaw };
+          demo.goal = null;
+          view.canvas.setPointerCapture(e.pointerId);
+        };
+        view.canvas.onpointermove = (e) => {
+          if (!demo?.drag) return;
+          demo.yaw = demo.drag.yaw - (e.clientX - demo.drag.x) * 0.7;
+          for (const b of $('demoViews').children) b.setAttribute('aria-pressed', 'false');
+          paintDemo();
+        };
+        view.canvas.onpointerup = view.canvas.onpointercancel = () => {
+          if (demo) demo.drag = null;
+        };
+        paintDemo();
+        if (still) markDemo();
+        requestAnimationFrame(runDemo);
+      }
+      function demoPhase(ms, motion, verb = 'Lyft') {
+        if (motion.hold) return { t: (1 - Math.cos((ms / 3600) * Math.PI * 2)) / 2, text: 'Håll' };
+        const smoothStep = (x) => x * x * (3 - 2 * x);
+        const [first, second] = motion.swap ? [1300, 1300] : motion.low ? [2000, 1200] : [1200, 2000],
+          rest = motion.swap ? 150 : 400,
+          now = ms % (first + second + rest * 2);
+        const words = motion.swap
+          ? ['Växla sida', 'Växla sida']
+          : motion.low
+            ? ['Sänk långsamt', 'Upp med kraft']
+            : [verb, 'Tillbaka långsamt'];
+        if (now < first) return { t: smoothStep(now / first), text: words[0] };
+        if (now < first + rest) return { t: 1, text: words[0] };
+        if (now < first + rest + second) return { t: 1 - smoothStep((now - first - rest) / second), text: words[1] };
+        return { t: 0, text: words[1] };
       }
       function paintDemo() {
-        $('demo').innerHTML = moves.draw(demo.look, (1 - Math.cos(demo.at)) / 2);
+        const { canvas, stage } = film,
+          { t, text } = demoPhase(demo.at, demo.motion, demo.verb);
+        demo.t = t;
+        stage.draw(
+          moves.scene(demo.motion, t, demo.tint, demo.trail),
+          moves.cameraFor(demo.points, demo.yaw, demo.tilt, canvas.width / canvas.height),
+        );
+        if ($('demoPhase').textContent !== text) $('demoPhase').textContent = text;
       }
       function runDemo(now) {
         if (!demo || !$('demo') || !$('modal').open) return (demo = null);
-        const step = demo.last ? Math.min(60, now - demo.last) : 0;
-        if (step >= 30 || !demo.last) {
+        const gap = demo.last ? now - demo.last : 0,
+          step = Math.min(60, gap);
+        if (step >= 28 || !demo.last) {
           demo.last = now;
-          if (demo.on && step) {
-            demo.at += (step / 2800) * Math.PI * 2;
-            paintDemo();
+          const turning = demo.goal !== null;
+          if (turning) {
+            demo.yaw += (demo.goal - demo.yaw) * (1 - Math.exp(-gap / 140));
+            if (Math.abs(demo.goal - demo.yaw) < 0.5) {
+              demo.yaw = demo.goal;
+              demo.goal = null;
+            }
           }
+          if (demo.on) demo.at += step;
+          if (demo.on || turning) paintDemo();
         }
         requestAnimationFrame(runDemo);
       }
+      function turnDemo(yaw, button) {
+        const goal = yaw === '' ? demo.motion.cam[0] : Number(yaw);
+        demo.goal = goal + Math.round((demo.yaw - goal) / 360) * 360;
+        for (const b of button.parentNode.children) b.setAttribute('aria-pressed', String(b === button));
+      }
+      function markDemo() {
+        $('demoButton').innerHTML = icon(demo.on ? 'pause' : 'play', 18);
+        $('demoButton').setAttribute('aria-label', demo.on ? 'Pausa animationen' : 'Spela animationen');
+      }
       function toggleDemo() {
         demo.on = !demo.on;
-        $('demoState').textContent = demo.on ? 'Paus' : 'Spela';
-        $('demoButton').setAttribute('aria-label', demo.on ? 'Pausa animationen' : 'Spela animationen');
+        markDemo();
       }
       let lastSearch = '';
       function moveGuide(i) {

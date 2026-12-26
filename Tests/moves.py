@@ -12,7 +12,7 @@ def click(t):page.get_by_text(t,exact=True).first.click()
 assert ev("moves.list.length")>=120
 assert ev("new Set(moves.list.map(m=>m.name.toLowerCase())).size===moves.list.length")
 assert ev("""moves.list.filter(m=>!m.motion||!labels[m.g]||m.how.length<15||m.tip.length<10||infer(m.name)[0]!==m.g||
- [0,.25,.5,.75,1].some(t=>/NaN|undefined|Infinity/.test(moves.draw({main:m.g,help:[],motion:m.motion},t)))).map(m=>m.name)""")==[]
+ [0,.25,.5,.75,1].some(t=>moves.scene(m.motion,t,{},moves.build(m.motion).trail).some(p=>p.slice(1,6).flat().some(n=>!Number.isFinite(n))))).map(m=>m.name)""")==[]
 assert ev("[preset].flatMap(()=>db.plan.flatMap(d=>d?.ex||[])).every(e=>moveFor(e.name))")
 assert ev("db.extra.flatMap(d=>d.ex).filter(e=>!moveFor(e.name)).map(e=>e.name)")==[]
 assert ev("moveFor('Leg press').name")=='45° Leg Press'
@@ -22,13 +22,24 @@ assert ev("[...shares('Triceps Kickback').keys()].join()==='tri' && shares('Upri
 ev('pick(0)')
 page.locator('.sortRow .item').first.click()
 assert page.locator('#sheetTitle').inner_text()=='Incline Smith Machine Press'
-first=page.locator('#demo').inner_html()
+ink="(()=>{paintDemo();const c=document.createElement('canvas');c.width=c.height=60;const g=c.getContext('2d');g.drawImage(film.canvas,0,0,60,60);const d=g.getImageData(0,0,60,60).data;let white=0,red=0;for(let i=0;i<d.length;i+=4){if(d[i]>250&&d[i+1]>250&&d[i+2]>250)white++;if(d[i]>150&&d[i+1]<100&&d[i+2]<100)red++}return [white,red]})()"
+white,red=ev(ink)
+assert 1000<white<3500 and red>3,(white,red)
+before=ev('demo.at')
 page.wait_for_timeout(500)
-assert page.locator('#demo').inner_html()!=first
+assert ev('demo.at')>before
 page.locator('#demoButton').click()
-still=page.locator('#demo').inner_html()
+still=ev('demo.at')
 page.wait_for_timeout(200)
-assert page.locator('#demo').inner_html()==still
+assert ev('demo.at')==still
+click('Bakifrån')
+page.wait_for_timeout(1500)
+assert ev('demo.yaw')==-90
+box=page.locator('#demo canvas').bounding_box()
+page.mouse.move(box['x']+100,box['y']+100);page.mouse.down();page.mouse.move(box['x']+200,box['y']+100,steps=4);page.mouse.up()
+assert abs(ev('demo.yaw')+160)<1
+assert ev("demoPhase(100,{}).text")=='Lyft' and ev("demoPhase(100,{low:1}).text")=='Sänk långsamt'
+assert 'Huvudmuskel' in page.locator('.muscleCard').inner_text() and 'Bröst' in page.locator('.muscleCard').inner_text()
 page.get_by_role('button',name='Stäng').click()
 page.wait_for_timeout(100)
 assert ev('demo===null')
