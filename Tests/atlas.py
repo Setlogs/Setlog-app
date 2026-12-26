@@ -12,7 +12,7 @@ ev=page.evaluate
 ev("""()=>{
   for(let i=0;i<24;i++){
    let start=Date.now()-i*7*86400000-3600000;
-   const ex=Object.keys(labels).filter((k,j)=>i<([16,6,3,10,1,6,10,3,1,3,6,3,1,1,1][j])).map(k=>({name:'Test',groups:[k],sets:[{kg:'10',reps:'7',ok:true}]}))
+   const ex=Object.keys(labels).filter((k,j)=>i<([16,6,3,10,1,6,10,3,1,3,6,3,1,1,1][j])).map(k=>({name:'Test',groups:[k],sets:Array.from({length:7},()=>({kg:'10',reps:'1',ok:true}))}))
    db.log.push({day:keyDay(start),name:'Push A',start,end:start,ex,effort:'Lagom'})
   }
   db.log[0].ex=db.log[0].ex.slice(0,5)
@@ -41,7 +41,7 @@ assert not page.locator('select').count()
 assert ev("muscleStats().ch.xp") == 210
 assert ev("muscleStats().ch.volume") == 1050
 assert ev("muscleStats().ch.reps") == 105
-assert ev("muscleStats().ch.sets") == 15
+assert ev("muscleStats().ch.sets") == 105
 assert ev("Object.keys(labels).every(k=>[48,60,72].includes(muscleHours[k]))")
 click('Så räknas vilan')
 assert page.locator('dialog button').count()==1
@@ -59,7 +59,7 @@ assert ev("muscleStats().abs.until===db.log[1].end+48*hour")
 page.get_by_role('button',name='Stäng').click()
 assert ev('''()=>{
  const start=Date.now()-hour*160;
- const logs=[0,48,120].map(t=>({name:'Test',start:start+t*hour,end:start+(t+1)*hour,ex:[{groups:['bi'],name:'Test',sets:[]}]}));
+ const logs=[0,48,120].map(t=>({name:'Test',start:start+t*hour,end:start+(t+1)*hour,ex:[{groups:['bi'],name:'Test',n:8,sets:[]}]}));
  logs.push({name:'Simning',start:Date.now(),ex:[],regions:['bi'],quick:true});
  const s=muscleStats(Date.now(),logs).bi;
  return averageGap(s.history).hours===59 && s.last===start+121*hour && s.break[0]===2

@@ -34,7 +34,9 @@ Vila visar tiden per muskelgrupp. På startsidan visas återstående tid för de
 
 Övningar kan bara flyttas och bytas efter att du tryckt på **Redigera**. Dra i de sex prickarna eller tryck på dem och välj plats. Veckodagar och mallar flyttas på samma sätt under Schema. **Byt** visar alternativ för samma primära muskelgrupp. Under pågående pass ligger ifyllda set kvar på den gamla övningen och tomma set går till den nya. Ändringar i ett pågående pass påverkar bara det passet. Ändringar i ett sparat pass gäller när du trycker på Spara.
 
-De fasta tiderna 48, 60 och 72 timmar är appens planeringsvärden. [ACSM:s vägledning för unga](https://acsm.org/wp-content/uploads/2025/02/NYSHSI-Youth-Resistance-Training-PDF.pdf#page=2) ger ett allmänt intervall. [Översikten om återhämtning mellan styrkepass](https://pubmed.ncbi.nlm.nih.gov/38689583/) beskriver hur träningsvolym och val av övningar kan påverka tiden. Fördelningen per muskel är en uppskattning. Under en muskel visas också ditt eget genomsnitt från slutet av ett styrkepass till början av nästa med samma muskel. Pass utan känd start- och sluttid utelämnas från snittet.
+Vilan beror på hur mycket muskeln har tränats. Den primära muskeln i en övning får hela set och hjälpande muskler en andel, till exempel 20 % för baksida lår i 45° Back Extension. Lätt pass räknas som 0,75, lagom som 1 och tungt som 1,25. Vid sex hela set eller mer gäller full vila, annars full vila × (set ÷ 6)^0,8. Den längsta kvarvarande vilan gäller, så ett lätt pass förkortar inte vilan från ett hårt. Snabbloggar räknar med antalet planerade set, eller tre om det saknas. Andelarna och formeln är Setlogs egna uppskattningar.
+
+De fulla vilotiderna 48, 60 och 72 timmar är appens planeringsvärden. [ACSM:s vägledning för unga](https://acsm.org/wp-content/uploads/2025/02/NYSHSI-Youth-Resistance-Training-PDF.pdf#page=2) ger ett allmänt intervall. [Översikten om återhämtning mellan styrkepass](https://pubmed.ncbi.nlm.nih.gov/38689583/) beskriver hur träningsvolym och val av övningar kan påverka tiden. Fördelningen per muskel är en uppskattning. Under en muskel visas också ditt eget genomsnitt från slutet av ett styrkepass till början av nästa med samma muskel. Pass utan känd start- och sluttid utelämnas från snittet.
 
 Kalendern visar enbart aktuell månad med måndag i vänstra kolumnen. Ljusgrönt är en dag med minst ett sparat pass. Alla andra dagar är grågröna. Ingen vilologg krävs. Veckor räknas måndag–söndag. Pågående vecka utan pass bryter inte följden förrän veckan har tagit slut. Lågans storlek och färg styrs av veckor. Historiken, vikterna och anteckningarna lagras i själva appen. Widgeten får månadens bitmönster, uppgifter för veckoräkningen och antalet PR.
 
@@ -42,7 +44,7 @@ Ett PR räknas när den högsta vikten i en övning är högre än i alla tidiga
 
 ## Underlag per muskelgrupp
 
-Timmarna är avrundade planeringsvärden som Setlog använder, inte genomsnitt från studierna. 60 timmar är mitten av det allmänna intervallet. Flera av studierna gäller vuxna och ovanligt krävande träningspass. En enskild mätning av muskelstyrka, ömhet eller svullnad kan inte avgöra när du är återhämtad. Riktmärkena är fasta och förblir desamma oavsett spelnivå eller hur snabbt du återkommer till gymmet.
+Timmarna är avrundade planeringsvärden som Setlog använder, inte genomsnitt från studierna. 60 timmar är mitten av det allmänna intervallet. Flera av studierna gäller vuxna och ovanligt krävande träningspass. En enskild mätning av muskelstyrka, ömhet eller svullnad kan inte avgöra när du är återhämtad. Tabellen visar full vila efter hård träning.
 
 | Muskelgrupp | Setlog | Vad forskarna undersökte |
 |---|---|---|
@@ -65,6 +67,6 @@ Timmarna är avrundade planeringsvärden som Setlog använder, inte genomsnitt f
 ## Tester
 
 - `swiftc -parse-as-library Shared/Month.swift Tests/MonthTests.swift -o /tmp/setlog-check && /tmp/setlog-check`
-- Med Python, Playwright och WebKit installerade, kör `python3 Tests/test.py`, `python3 Tests/flows.py`, `python3 Tests/atlas.py`, `python3 Tests/reorder.py`, `python3 Tests/past.py`, `python3 Tests/records.py` och `python3 Tests/today.py`.
+- Med Python, Playwright och WebKit installerade, kör `python3 Tests/test.py`, `python3 Tests/flows.py`, `python3 Tests/atlas.py`, `python3 Tests/reorder.py`, `python3 Tests/past.py`, `python3 Tests/records.py`, `python3 Tests/rest.py` och `python3 Tests/today.py`.
 - Byggskriptet kör även kalenderproven på macOS, verifierar appens tillägg, plattform, appgruppsinställning, binärformat, paketering och lokala signaturer. De kontrollerna ersätter inte en fysisk installation.
 

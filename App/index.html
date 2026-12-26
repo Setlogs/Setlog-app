@@ -2061,35 +2061,46 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
       const catalog = catalogGroups.flatMap(([g, s]) => s.split('|').map((name) => ({ name, g })));
       const matchers = [
         [/calf|vadpress|tåhäv/, 'calf'],
-        [/abduc|abduk/, 'hip gl'],
+        [/abduc|abduk/, 'hip gl:.4'],
         [/adduc|adduk/, 'inner'],
         [/leg curl|lårcurl|nordic curl/, 'ham'],
         [/leg extension|benspark/, 'q'],
-        [/romanian|rdl|rumänska/, 'ham gl low'],
-        [/deadlift|marklyft/, 'gl ham low tr'],
-        [/squat|lunge|leg press|benpress|knäböj|utfall|step.up/, 'q gl'],
+        [/romanian|rdl|rumänska/, 'ham gl:.8 low:.5'],
+        [/deadlift|marklyft/, 'gl ham:.7 low:.9 tr:.4'],
+        [/squat|lunge|leg press|benpress|knäböj|utfall|step.up/, 'q gl:.7'],
         [/hip thrust|glute|kickback/, 'gl'],
-        [/back extension|ryggres/, 'low gl ham'],
+        [/back extension|ryggres/, 'low gl:.4 ham:.2'],
         [/wrist|handled|reverse curl|farmer/, 'fo'],
-        [/hammer/, 'bi fo'],
+        [/hammer/, 'bi fo:.5'],
         [/curl|biceps/, 'bi'],
         [/shrug/, 'tr'],
-        [/row\b|rodd/, 'tr lat bi'],
+        [/row\b|rodd/, 'tr lat:.8 bi:.4'],
         [/straight.arm/, 'lat'],
-        [/lat pull|pulldown|pull.up|chin.up|latsdrag/, 'lat bi'],
-        [/reverse pec|rear delt|face pull/, 'sh tr'],
-        [/shoulder press|military|arnold|axelpress|overhead press/, 'sh tri'],
+        [/lat pull|pulldown|pull.up|chin.up|latsdrag/, 'lat bi:.5'],
+        [/reverse pec|rear delt|face pull/, 'sh tr:.5'],
+        [/shoulder press|military|arnold|axelpress|overhead press/, 'sh tri:.5'],
         [/lateral raise|cuff lateral|front raise|sidolyft/, 'sh'],
         [/tricep|pushdown|skull/, 'tri'],
         [/pec deck|fly|flyes/, 'ch'],
-        [/press|push.up|armhäv|dip|bänk|incline db|incline dumbbell/, 'ch tri sh'],
+        [/press|push.up|armhäv|dip|bänk|incline db|incline dumbbell/, 'ch tri:.5 sh:.4'],
         [/sit.up|knee raise|crunch|dead bug|twist|plank|mage/, 'abs'],
       ];
-      function infer(name) {
+      function shares(name) {
         const key = name.toLowerCase(),
           first = catalog.find((c) => c.name.toLowerCase() === key)?.g;
         const guess = matchers.find(([r]) => r.test(key))?.[1] || '';
-        return [...new Set([first, ...guess.split(' ')].filter(Boolean))];
+        const found = new Map(first ? [[first, 1]] : []);
+        for (const part of guess.split(' ').filter(Boolean)) {
+          const [g, share = 1] = part.split(':');
+          if (!found.has(g)) found.set(g, Number(share));
+        }
+        return found;
+      }
+      const infer = (name) => [...shares(name).keys()];
+      function shareOf(e, g) {
+        const known = shares(e.name),
+          main = known.keys().next().value;
+        return known.get(g) ?? (groups(e).includes(main) ? 0.5 : 1);
       }
       const groups = (e) => e.groups ?? infer(e.name);
       const targets = (d) => [...new Set(d?.regions ?? (d?.ex || []).flatMap(groups))].filter((k) => labels[k]);
@@ -2372,7 +2383,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           strength: strengthTypes.includes(d.name),
           regions: d.regions,
           note: '',
-          ex: d.ex.filter((e) => !e.off).map((e) => ({ name: e.name, groups: groups(e), sets: [] })),
+          ex: d.ex.filter((e) => !e.off).map((e) => ({ name: e.name, groups: groups(e), n: e.n, sets: [] })),
         };
         db.log.push(entry);
         db.log.sort((a, b) => b.start - a.start);
@@ -3070,9 +3081,22 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
       function logTime(l) {
         return l.finishedAt ?? (l.quick ? l.start : l.end || l.start);
       }
+      const fullDose = 6,
+        guessedSets = 3,
+        effortFactor = { Lätt: 0.75, Lagom: 1, Tungt: 1.25 };
+      function doseOf(l, ex, g) {
+        const sets = ex.length
+          ? ex.reduce((sum, e) => sum + (e.sets.length ? loadOf([e]).sets : e.n || guessedSets) * shareOf(e, g), 0)
+          : guessedSets;
+        return sets * (effortFactor[l.effort] || 1);
+      }
+      const restHours = (g, dose) => Math.round(muscleHours[g] * Math.min(1, (dose / fullDose) ** 0.8));
       function muscleStats(now = Date.now(), logs = db.log) {
         const out = Object.fromEntries(
-          Object.keys(labels).map((g) => [g, { g, history: [], sets: 0, reps: 0, volume: 0, units: 0, last: 0 }]),
+          Object.keys(labels).map((g) => [
+            g,
+            { g, history: [], sets: 0, reps: 0, volume: 0, units: 0, last: 0, until: 0, hours: 0, dose: 0 },
+          ]),
         );
         const todayKey = keyDay(now);
         for (const l of logs) {
@@ -3085,6 +3109,8 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             const load = loadOf(ex);
             const at = logTime(l);
             const strength = !!ex.length || l.strength === true;
+            const dose = doseOf(l, ex, g),
+              hours = restHours(g, dose);
             stat.history.push({
               name: l.name,
               day,
@@ -3094,14 +3120,18 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
               estimated: l.past || (l.quick && (!l.finishedAt || !l.minutes)),
               quick: l.quick,
               strength,
+              rest: strength ? hours : 0,
               effort: l.effort || '',
             });
             stat.sets += load.sets;
             stat.reps += load.reps;
             stat.volume += load.volume;
             stat.units += load.units;
-            if (strength && Number.isFinite(at) && at > stat.last) {
-              stat.last = at;
+            if (!strength || !Number.isFinite(at)) continue;
+            stat.last = Math.max(stat.last, at);
+            const until = at + hours * hour;
+            if (until > stat.until) {
+              Object.assign(stat, { until, hours, dose, source: l.name });
               stat.estimated = l.past || (l.quick && !l.finishedAt);
             }
           }
@@ -3111,8 +3141,6 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           s.xp = Math.floor(s.units / 10000);
           s.tier = tiers.filter((t) => s.xp >= t[0]).at(-1);
           s.next = tiers.find((t) => s.xp < t[0]);
-          s.hours = muscleHours[s.g];
-          s.until = s.last ? s.last + s.hours * hour : 0;
           s.left = Math.max(0, s.until - now);
           s.break = breaks[!s.last ? 0 : s.left > 24 * hour ? 1 : s.left > 0 ? 2 : 3];
         }
@@ -3157,7 +3185,8 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         } else
           pop(
             'Så räknas vilan',
-            `<p>Tiden räknas från senaste styrkepasset per muskel.</p>
+            `<p>Ju fler set muskeln får, desto längre vila. En muskel som bara hjälper till räknas som en del av ett set. Lätt pass ger kortare vila och tungt pass längre.</p>
+ <p class="restNote">Full vila från ungefär sex hela set:</p>
  ${[48, 60, 72]
    .map(
      (t) =>
@@ -3183,7 +3212,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           `<div class="segments">${['levels', 'rest'].map((m, i) => `<button aria-pressed="${mapMode === m}" onclick="mapMode='${m}';render();scrollTo(0,0)">${['Nivåer', 'Vila'][i]}</button>`).join('')}</div>
  <div class="atlas"><div class="mapSides"><span>Fram</span><span>Bak</span></div>${shape(paint)}${legend(rank ? tiers.slice(1) : breaks)}</div>
  <div class="bar sub"><h2>Alla muskler</h2><button class="link" onclick="mapHelp()">${rank ? 'Nivågränser' : 'Så räknas vilan'}</button></div>
- <div class="parts">${rows.map((s) => `<button class="item" onclick="muscleDetail('${s.g}')"><i class="swatch" style="background:${paint[s.g]}"></i><span class="grow">${labels[s.g]}<small>${rank ? (s.sets ? fmt(s.xp) + ' XP · ' + fmt(s.sets) + ' set' : '–') : s.hours + ' h' + (s.last ? ' · ' + date(s.last) : '')}</small></span><span class="levelName">${rank ? s.tier[1] : remaining(s)}</span>${icon('next', 15)}</button>`).join('')}</div>` +
+ <div class="parts">${rows.map((s) => `<button class="item" onclick="muscleDetail('${s.g}')"><i class="swatch" style="background:${paint[s.g]}"></i><span class="grow">${labels[s.g]}<small>${rank ? (s.sets ? fmt(s.xp) + ' XP · ' + fmt(s.sets) + ' set' : '–') : s.last ? s.hours + ' h vila · ' + date(s.last) : '–'}</small></span><span class="levelName">${rank ? s.tier[1] : remaining(s)}</span>${icon('next', 15)}</button>`).join('')}</div>` +
           nav()
         );
       }
@@ -3202,7 +3231,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             .slice(0, 8)
             .map(
               (h) =>
-                `<div class="item"><span class="grow">${esc(h.name)}<small>${date(atNoon(h.day))} · ${h.quick ? 'Snabblogg' : h.sets + ' set · ' + fmt(h.reps) + ' reps · ' + fmt(h.volume) + ' kg'}${h.effort ? ' · ' + esc(h.effort) : ''}</small></span></div>`,
+                `<div class="item"><span class="grow">${esc(h.name)}<small>${date(atNoon(h.day))} · ${h.quick ? 'Snabblogg' : h.sets + ' set · ' + fmt(h.reps) + ' reps · ' + fmt(h.volume) + ' kg'}${h.effort ? ' · ' + esc(h.effort) : ''}${!rank && h.rest ? ' · ' + h.rest + ' h vila' : ''}</small></span></div>`,
             )
             .join('') || '<p class="restNote">Inget pass har registrerats för den här muskelgruppen.</p>'
         }`;
@@ -3214,10 +3243,10 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
      ? `<div class="earned"><b>${fmt(s.xp)} XP</b><span>${s.next ? s.next[1] + ' · ' + fmt(s.next[0]) + ' XP' : ''}</span></div>
  <div class="rankMeter"><i style="width:${s.next ? (100 * (s.xp - s.tier[0])) / (s.next[0] - s.tier[0]) : 100}%"></i></div>
  <p>${fmt(s.sets)} set · ${fmt(s.reps)} reps · ${fmt(s.volume)} kg totalt</p><h3 class="topspace">XP per vecka</h3><div class="bars8">${points.map((v, i) => `<div><b>${v >= 1000 ? fmt(Math.floor(v / 100) / 10) + 'k' : Math.floor(v)}</b><i style="height:${v ? Math.max(4, (70 * v) / max) : 2}px"></i><small>${i === 7 ? 'Nu' : +windows[i].slice(-2) + '/' + Number(windows[i].slice(5, 7))}</small></div>`).join('')}</div>`
-     : `<div class="item">Fast riktmärke<strong class="right">${s.hours} h</strong></div>
+     : `${s.last ? `<div class="item"><span class="grow">Vila efter passet<small>${esc(s.source)} · motsvarar ${fmt(Math.round(s.dose * 10) / 10)} hela set</small></span><strong>${s.hours} h</strong></div>` : ''}<div class="item">Vila efter hård träning<strong class="right">${muscleHours[g]} h</strong></div>
  ${s.last ? `<p class="topspace">Senast · ${date(s.last)}, ${timestamp(s.last)}</p><p>${s.left ? 'Vilotiden går ut' : 'Vilotiden gick ut'} ${date(s.until)}, ${timestamp(s.until)}.</p>` : '<p>Ingen styrkelogg ännu.</p>'}
  <div class="item">Ditt snitt mellan pass<strong class="right">${avg ? (avg.hours || '&lt;1') + ' h' : '–'}</strong></div>
- <details class="evidence"><summary>Vad säger forskningen?</summary><p>${esc(evidence[g][0])}</p><p class="restNote">${s.hours} h är en uppskattning.</p><a rel="noreferrer" href="${evidence[g][1]}">Öppna studien ↗</a></details>`
+ <details class="evidence"><summary>Vad säger forskningen?</summary><p>${esc(evidence[g][0])}</p><p class="restNote">${muscleHours[g]} h är en uppskattning.</p><a rel="noreferrer" href="${evidence[g][1]}">Öppna studien ↗</a></details>`
  }${more}`,
         );
       }
