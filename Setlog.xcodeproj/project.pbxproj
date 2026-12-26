@@ -1,0 +1,347 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {
+  };
+  objectVersion = 56;
+  objects = {
+    AC0000000000000000000004 = {
+      isa = "PBXFileReference";
+      explicitFileType = "wrapper.application";
+      includeInIndex = 0;
+      path = "Setlog.app";
+      sourceTree = "BUILT_PRODUCTS_DIR";
+    };
+    AC0000000000000000000005 = {
+      isa = "PBXFileReference";
+      explicitFileType = "wrapper.app-extension";
+      includeInIndex = 0;
+      path = "SetlogWidget.appex";
+      sourceTree = "BUILT_PRODUCTS_DIR";
+    };
+    AC0000000000000000000006 = {
+      isa = "PBXFileReference";
+      lastKnownFileType = "sourcecode.swift";
+      path = "App/Setlog.swift";
+      sourceTree = "<group>";
+    };
+    AC0000000000000000000007 = {
+      isa = "PBXFileReference";
+      lastKnownFileType = "sourcecode.swift";
+      path = "Shared/Month.swift";
+      sourceTree = "<group>";
+    };
+    AC0000000000000000000008 = {
+      isa = "PBXFileReference";
+      lastKnownFileType = "sourcecode.swift";
+      path = "Widget/SetlogWidget.swift";
+      sourceTree = "<group>";
+    };
+    AC0000000000000000000009 = {
+      isa = "PBXFileReference";
+      lastKnownFileType = "text.html";
+      path = "App/index.html";
+      sourceTree = "<group>";
+    };
+    AC000000000000000000000A = {
+      isa = "PBXFileReference";
+      lastKnownFileType = "image.png";
+      path = "App/Icon60@2x.png";
+      sourceTree = "<group>";
+    };
+    AC000000000000000000000B = {
+      isa = "PBXFileReference";
+      lastKnownFileType = "image.png";
+      path = "App/Icon60@3x.png";
+      sourceTree = "<group>";
+    };
+    AC000000000000000000000C = {
+      isa = "PBXFileReference";
+      lastKnownFileType = "text.plist.xml";
+      path = "App/Info.plist";
+      sourceTree = "<group>";
+    };
+    AC000000000000000000000D = {
+      isa = "PBXFileReference";
+      lastKnownFileType = "text.plist.xml";
+      path = "Widget/Info.plist";
+      sourceTree = "<group>";
+    };
+    AC000000000000000000000E = {
+      isa = "PBXFileReference";
+      lastKnownFileType = "text.plist.entitlements";
+      path = "Shared/Setlog.entitlements";
+      sourceTree = "<group>";
+    };
+    AC000000000000000000000F = {
+      isa = "PBXGroup";
+      children = ("AC0000000000000000000004","AC0000000000000000000005",);
+      name = "Products";
+      sourceTree = "<group>";
+    };
+    AC0000000000000000000010 = {
+      isa = "PBXGroup";
+      children = ("AC0000000000000000000006","AC0000000000000000000007","AC0000000000000000000008","AC0000000000000000000009","AC000000000000000000000A","AC000000000000000000000B","AC000000000000000000000C","AC000000000000000000000D","AC000000000000000000000E","AC000000000000000000000F",);
+      sourceTree = "<group>";
+    };
+    AC0000000000000000000011 = {
+      isa = "PBXContainerItemProxy";
+      containerPortal = "AC0000000000000000000001";
+      proxyType = 1;
+      remoteGlobalIDString = "AC0000000000000000000002";
+      remoteInfo = "SetlogWidget";
+    };
+    AC0000000000000000000012 = {
+      isa = "PBXTargetDependency";
+      target = "AC0000000000000000000002";
+      targetProxy = "AC0000000000000000000011";
+    };
+    AC0000000000000000000013 = {
+      isa = "PBXBuildFile";
+      fileRef = "AC0000000000000000000008";
+    };
+    AC0000000000000000000014 = {
+      isa = "PBXBuildFile";
+      fileRef = "AC0000000000000000000007";
+    };
+    AC0000000000000000000015 = {
+      isa = "PBXSourcesBuildPhase";
+      buildActionMask = 2147483647;
+      files = ("AC0000000000000000000013","AC0000000000000000000014",);
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    AC0000000000000000000016 = {
+      isa = "PBXFrameworksBuildPhase";
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    AC0000000000000000000017 = {
+      isa = "PBXResourcesBuildPhase";
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    AC0000000000000000000018 = {
+      isa = "XCBuildConfiguration";
+      buildSettings = {
+        INFOPLIST_FILE = "Widget/Info.plist";
+        PRODUCT_NAME = "SetlogWidget";
+        PRODUCT_BUNDLE_IDENTIFIER = "$(SETLOG_ID).widget";
+        CODE_SIGN_ENTITLEMENTS = "Shared/Setlog.entitlements";
+        CODE_SIGN_STYLE = "Automatic";
+        SKIP_INSTALL = "YES";
+        APPLICATION_EXTENSION_API_ONLY = "YES";
+        LD_RUNPATH_SEARCH_PATHS = ("$(inherited)","@executable_path/Frameworks","@executable_path/../../Frameworks",);
+      };
+      name = "Debug";
+    };
+    AC0000000000000000000019 = {
+      isa = "XCBuildConfiguration";
+      buildSettings = {
+        INFOPLIST_FILE = "Widget/Info.plist";
+        PRODUCT_NAME = "SetlogWidget";
+        PRODUCT_BUNDLE_IDENTIFIER = "$(SETLOG_ID).widget";
+        CODE_SIGN_ENTITLEMENTS = "Shared/Setlog.entitlements";
+        CODE_SIGN_STYLE = "Automatic";
+        SKIP_INSTALL = "YES";
+        APPLICATION_EXTENSION_API_ONLY = "YES";
+        LD_RUNPATH_SEARCH_PATHS = ("$(inherited)","@executable_path/Frameworks","@executable_path/../../Frameworks",);
+      };
+      name = "Release";
+    };
+    AC000000000000000000001A = {
+      isa = "XCConfigurationList";
+      buildConfigurations = ("AC0000000000000000000018","AC0000000000000000000019",);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = "Release";
+    };
+    AC0000000000000000000002 = {
+      isa = "PBXNativeTarget";
+      buildConfigurationList = "AC000000000000000000001A";
+      buildPhases = ("AC0000000000000000000015","AC0000000000000000000016","AC0000000000000000000017",);
+      buildRules = ();
+      dependencies = ();
+      name = "SetlogWidget";
+      productName = "SetlogWidget";
+      productReference = "AC0000000000000000000005";
+      productType = "com.apple.product-type.app-extension";
+    };
+    AC000000000000000000001B = {
+      isa = "PBXBuildFile";
+      fileRef = "AC0000000000000000000006";
+    };
+    AC000000000000000000001C = {
+      isa = "PBXBuildFile";
+      fileRef = "AC0000000000000000000007";
+    };
+    AC000000000000000000001D = {
+      isa = "PBXBuildFile";
+      fileRef = "AC0000000000000000000009";
+    };
+    AC000000000000000000001E = {
+      isa = "PBXBuildFile";
+      fileRef = "AC000000000000000000000A";
+    };
+    AC000000000000000000001F = {
+      isa = "PBXBuildFile";
+      fileRef = "AC000000000000000000000B";
+    };
+    AC0000000000000000000020 = {
+      isa = "PBXSourcesBuildPhase";
+      buildActionMask = 2147483647;
+      files = ("AC000000000000000000001B","AC000000000000000000001C",);
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    AC0000000000000000000021 = {
+      isa = "PBXFrameworksBuildPhase";
+      buildActionMask = 2147483647;
+      files = ();
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    AC0000000000000000000022 = {
+      isa = "PBXResourcesBuildPhase";
+      buildActionMask = 2147483647;
+      files = ("AC000000000000000000001D","AC000000000000000000001E","AC000000000000000000001F",);
+      runOnlyForDeploymentPostprocessing = 0;
+    };
+    AC0000000000000000000023 = {
+      isa = "PBXBuildFile";
+      fileRef = "AC0000000000000000000005";
+      settings = {
+        ATTRIBUTES = ("RemoveHeadersOnCopy",);
+      };
+    };
+    AC0000000000000000000024 = {
+      isa = "PBXCopyFilesBuildPhase";
+      buildActionMask = 2147483647;
+      files = ("AC0000000000000000000023",);
+      runOnlyForDeploymentPostprocessing = 0;
+      name = "Embed App Extensions";
+      dstPath = "";
+      dstSubfolderSpec = 13;
+    };
+    AC0000000000000000000025 = {
+      isa = "XCBuildConfiguration";
+      buildSettings = {
+        INFOPLIST_FILE = "App/Info.plist";
+        PRODUCT_NAME = "Setlog";
+        PRODUCT_BUNDLE_IDENTIFIER = "$(SETLOG_ID)";
+        CODE_SIGN_ENTITLEMENTS = "Shared/Setlog.entitlements";
+        CODE_SIGN_STYLE = "Automatic";
+        SKIP_INSTALL = "NO";
+        APPLICATION_EXTENSION_API_ONLY = "NO";
+        LD_RUNPATH_SEARCH_PATHS = ("$(inherited)","@executable_path/Frameworks",);
+      };
+      name = "Debug";
+    };
+    AC0000000000000000000026 = {
+      isa = "XCBuildConfiguration";
+      buildSettings = {
+        INFOPLIST_FILE = "App/Info.plist";
+        PRODUCT_NAME = "Setlog";
+        PRODUCT_BUNDLE_IDENTIFIER = "$(SETLOG_ID)";
+        CODE_SIGN_ENTITLEMENTS = "Shared/Setlog.entitlements";
+        CODE_SIGN_STYLE = "Automatic";
+        SKIP_INSTALL = "NO";
+        APPLICATION_EXTENSION_API_ONLY = "NO";
+        LD_RUNPATH_SEARCH_PATHS = ("$(inherited)","@executable_path/Frameworks",);
+      };
+      name = "Release";
+    };
+    AC0000000000000000000027 = {
+      isa = "XCConfigurationList";
+      buildConfigurations = ("AC0000000000000000000025","AC0000000000000000000026",);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = "Release";
+    };
+    AC0000000000000000000003 = {
+      isa = "PBXNativeTarget";
+      buildConfigurationList = "AC0000000000000000000027";
+      buildPhases = ("AC0000000000000000000020","AC0000000000000000000021","AC0000000000000000000022","AC0000000000000000000024",);
+      buildRules = ();
+      dependencies = ("AC0000000000000000000012",);
+      name = "Setlog";
+      productName = "Setlog";
+      productReference = "AC0000000000000000000004";
+      productType = "com.apple.product-type.application";
+    };
+    AC0000000000000000000028 = {
+      isa = "XCBuildConfiguration";
+      buildSettings = {
+        SDKROOT = "iphoneos";
+        SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+        IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+        TARGETED_DEVICE_FAMILY = "1";
+        SWIFT_VERSION = "5.0";
+        CLANG_ENABLE_MODULES = "YES";
+        GENERATE_INFOPLIST_FILE = "NO";
+        MARKETING_VERSION = "3.0";
+        CURRENT_PROJECT_VERSION = "3";
+        SWIFT_OPTIMIZATION_LEVEL = "-O";
+        SETLOG_ID = "se.setlog.diary";
+        SETLOG_GROUP = "group.$(SETLOG_ID)";
+        ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+      };
+      name = "Debug";
+    };
+    AC0000000000000000000029 = {
+      isa = "XCBuildConfiguration";
+      buildSettings = {
+        SDKROOT = "iphoneos";
+        SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+        IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+        TARGETED_DEVICE_FAMILY = "1";
+        SWIFT_VERSION = "5.0";
+        CLANG_ENABLE_MODULES = "YES";
+        GENERATE_INFOPLIST_FILE = "NO";
+        MARKETING_VERSION = "3.0";
+        CURRENT_PROJECT_VERSION = "3";
+        SWIFT_OPTIMIZATION_LEVEL = "-O";
+        SETLOG_ID = "se.setlog.diary";
+        SETLOG_GROUP = "group.$(SETLOG_ID)";
+        ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+      };
+      name = "Release";
+    };
+    AC000000000000000000002A = {
+      isa = "XCConfigurationList";
+      buildConfigurations = ("AC0000000000000000000028","AC0000000000000000000029",);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = "Release";
+    };
+    AC0000000000000000000001 = {
+      isa = "PBXProject";
+      attributes = {
+        BuildIndependentTargetsInParallel = "YES";
+        TargetAttributes = {
+          AC0000000000000000000002 = {
+            SystemCapabilities = {
+              com.apple.ApplicationGroups.iOS = {
+                enabled = 1;
+              };
+            };
+          };
+          AC0000000000000000000003 = {
+            SystemCapabilities = {
+              com.apple.ApplicationGroups.iOS = {
+                enabled = 1;
+              };
+            };
+          };
+        };
+      };
+      buildConfigurationList = "AC000000000000000000002A";
+      compatibilityVersion = "Xcode 14.0";
+      developmentRegion = "sv";
+      hasScannedForEncodings = 0;
+      knownRegions = ("sv","Base",);
+      mainGroup = "AC0000000000000000000010";
+      productRefGroup = "AC000000000000000000000F";
+      projectDirPath = "";
+      projectRoot = "";
+      targets = ("AC0000000000000000000003","AC0000000000000000000002",);
+    };
+  };
+  rootObject = "AC0000000000000000000001";
+}

@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="sv"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Setlog</title>
+<style>
+:root{--ink:#171f1d;--green:#084f47;--mint:#c7f4e0;--paper:#f7f6f1;--faint:#e8e9e1;--muted:#606d67;--line:#dedfd6;--surface:#fffefa;--safe:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px);font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,h1,h2,h3,p{margin:0}body{padding:calc(var(--top) + 12px) 18px calc(var(--safe) + 106px);max-width:620px;margin:auto}svg{display:block;flex-shrink:0}button,input,textarea,select{font:inherit;color:inherit;min-width:0}button{background:none;border:0;cursor:pointer;padding:0;touch-action:manipulation;font-weight:600;transition:opacity .15s,transform .15s}button:active{opacity:.7;transform:scale(.975)}.bar,.row,.logo,.btn,.round,.tool,.item,.tabs button{display:flex;align-items:center;gap:10px}.bar{justify-content:space-between;min-height:44px}.bar>*{min-width:0}.logo{font-size:24px;letter-spacing:-1.3px;font-weight:750;gap:8px}.logo i{color:var(--green);transform:rotate(-32deg)}
+h1,h2,.hero strong{font:500 36px/1.1 Georgia,'Times New Roman',serif;letter-spacing:-1.4px;overflow-wrap:anywhere}h2{font-size:26px;letter-spacing:-.7px}h3{font-size:16px;letter-spacing:-.3px;line-height:1.28;overflow-wrap:anywhere}p,.muted,small{font-size:14px;line-height:1.45;color:var(--muted);font-weight:400}small{font-size:13px}.caps,.num{font:600 11px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.1px}.caps{color:var(--muted)}.num{font-size:13px;letter-spacing:-.3px;text-transform:none;color:var(--green);white-space:nowrap}.round,.tool{width:42px;height:42px;justify-content:center;border-radius:50%;background:var(--faint);color:var(--green);flex-shrink:0}.tool{border-radius:13px;background:#e8f0ea}.right{margin-left:auto}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:17px 0 18px}.week button{display:grid;place-items:center;gap:5px;border-radius:16px;padding:8px 0 6px;font-size:17px;border:1px solid transparent}.week small{font-size:11px;font-weight:500}.week b{height:5px;width:5px;border-radius:50%;background:transparent}.week .today{border-color:#9bb8ac}.week .sel{background:var(--green);color:white}.sel small{color:var(--mint)}.week .logged{background:#54be95}
+.hero{background:var(--green);position:relative;overflow:hidden;border-radius:24px;padding:21px;color:white;isolation:isolate}.hero .caps{color:var(--mint)}.hero strong{display:block;font-size:46px;margin:12px 0 5px;max-width:96%}.hero p{color:#e1f3eb}.hero>svg{position:absolute;right:-58px;top:-28px;z-index:-1;opacity:.5}.btn{padding:0 16px;justify-content:center;min-height:50px;background:var(--green);color:white;border-radius:15px;width:100%;font-size:15px}.hero .btn{margin-top:22px;background:var(--mint);color:#093e38}.soft{background:#e3efe8;color:var(--green)}.sub{margin:22px 0 7px}.link{color:var(--green);font-size:14px;padding:10px 0}.item{width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35;letter-spacing:-.25px}.item span{overflow-wrap:anywhere}.grow{flex:1;min-width:0}.item small{display:block;margin-top:3px}.item .tool{width:38px;height:38px}.tabs,.foot{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;max-width:620px;margin:auto;background:#fffefaef;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 14px calc(9px + var(--safe))}.tabs button{flex-direction:column;gap:4px;font-size:11px;color:var(--muted);width:25%;padding:5px;border-radius:14px}.tabs .on{color:var(--green);background:#e5f2ea}.foot{gap:12px;align-items:center}.foot .btn{flex:1}.foot .link{min-width:70px}.panel{margin:14px 0;background:var(--surface);padding:16px;border:1px solid var(--line);border-radius:20px}.space{display:grid;gap:12px;margin-top:18px}.empty{padding:34px 14px;text-align:center}.empty p{margin:12px 0}.field,textarea,select,input{border-radius:12px;background:var(--surface);border:1px solid #d5dad3;padding:12px;font-size:16px;outline-color:var(--green);width:100%}textarea{resize:vertical;min-height:150px;line-height:1.45}select{color:var(--green)}.sets{display:grid;grid-template-columns:22px minmax(61px,1fr) 1fr 1fr 40px;gap:7px;align-items:center;text-align:center;margin-top:9px}.sets input{text-align:center;padding:11px 1px;background:var(--paper)}.sets .caps{letter-spacing:0;font-size:10px}.sets button{min-height:42px;font-size:12px;color:var(--green);letter-spacing:-.35px}.sets .tick{display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:#889890}.done .tick{background:var(--green);color:white}.done input{background:#e6f5eb;border-color:#cfeadc}.danger{color:#944332}.small{font-size:13px}.progress{height:5px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:#14886e}.sticky{position:sticky;top:var(--top);z-index:4;background:var(--paper);box-shadow:0 calc(-1 * var(--top)) var(--paper);padding:6px 0 1px}#toast{display:none;position:fixed;bottom:calc(94px + var(--safe));left:50%;transform:translateX(-50%);border-radius:15px;background:#153e37;color:white;padding:13px 18px;font-size:14px;z-index:20;width:max-content;max-width:90%}dialog{border:none;background:var(--surface);color:var(--ink);padding:22px;border-radius:24px;width:min(90%,420px);max-height:80dvh}dialog::backdrop{background:#042c2455}dialog h2{margin-bottom:14px}.break{overflow-wrap:anywhere;white-space:pre-wrap}.metric{font-size:32px;letter-spacing:-1px}.plot{height:124px;display:flex;align-items:end;gap:6px}.plot>div{flex:1;text-align:center;min-width:0;font-size:11px}.plot i{display:block;background:var(--green);margin:5px auto;width:75%;border-radius:5px;max-width:32px}.plot small{font-size:10px}#notice{color:#95432d;font-size:14px}.item:last-child{border:0}.topspace{margin-top:22px}@media(max-width:360px){body{padding-left:12px;padding-right:12px}.panel{padding:11px}.sets{gap:4px}.num{font-size:12px}.hero strong{font-size:39px}}
+
+.todayline{margin:8px 0 12px;color:var(--muted);font-size:14px}.streak{display:inline-flex;align-items:center;gap:6px;border-radius:22px;padding:8px 11px;background:#e1eee6;color:var(--green);font-size:13px;font-weight:600}.todayHero{padding:18px}.todayHero .btn{margin-top:16px}.todayHero strong{font-size:clamp(32px,9vw,44px);line-height:1.04}.todayHero .bar{gap:4px}.todayHero p{font-size:13px}.heroLink{display:flex;align-items:center;gap:5px;border-bottom:1px solid #94b5ac;color:var(--mint);font-size:14px;padding:6px 0;margin-top:8px}.mapBtn{width:48%;max-width:205px}.bodymap{width:100%;height:auto}.muscles{line-height:1.55;border-top:1px solid #387269;padding-top:10px;margin-top:10px;font-size:13px;color:#dcf6e8}.mapFull{background:#084f47;border-radius:18px;padding:13px;margin:12px auto;width:100%}.mapFull svg{max-height:250px}.mapFull .bar{min-height:20px;justify-content:space-around}.mapFull small{color:#c7f4e0}.pair{display:grid;grid-template-columns:1.85fr 1fr;gap:10px;margin:12px 0}.pair .btn{padding:0 6px;font-size:14px;gap:6px}.neutral{background:var(--surface);border:1px solid var(--line);color:var(--green)}.pair+.sub{margin-top:16px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}.chips button{font-size:13px;border-radius:30px;background:var(--faint);padding:11px 13px}.chips .on{background:var(--green);color:white}.scroll{overflow:auto;flex-wrap:nowrap}.scroll button{white-space:nowrap;flex-shrink:0}.tool.off{background:var(--faint);color:var(--muted)}dialog{max-height:84dvh}dialog .item{text-align:left}.panel select{padding:10px}.liveRow{margin-top:8px}.liveRow button{padding:7px;font-size:13px}.liveRow .round{height:36px;width:36px}.hero .bar>.grow{flex:1}.todayHero .caps{font-size:10px}.bar .grow h3{overflow-wrap:anywhere}#timer{white-space:nowrap}.panel .num{white-space:normal;overflow-wrap:anywhere}.sub h2{flex:1}.caps{font-family:ui-monospace,Menlo,monospace}.btn:disabled{opacity:.4}
+@media(max-width:370px){.hero{padding:14px}.mapBtn{width:45%}.todayHero .caps{font-size:9px}.todayHero p{font-size:12px}.cal{padding:10px}.streak{font-size:11px;padding:8px}.grid7 button{height:36px}.pair .btn{font-size:13px}.sub h2{font-size:22px}}
+
+
+.cal{display:flex;align-items:center;justify-content:space-between;gap:6%;background:#084f47;border:0;padding:24px 6%;border-radius:26px}.fire,.streak{display:flex;align-items:center;justify-content:center;gap:7px}.fire{flex-direction:column;color:#fffefa;font-size:28px;font-weight:650;letter-spacing:-1px;flex:0 0 23%}.streak{background:transparent;font-size:18px;padding:0 5px}.streak svg{max-height:30px;max-width:23px}.grid7{display:grid;grid-template-columns:repeat(7,1fr);flex:1;align-items:center;justify-items:center}.grid7 button{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:50%}.grid7 button:active{background:#ffffff33}.grid7 .dot{display:block;width:52%;aspect-ratio:1;border-radius:50%;background:#477c74}.grid7 .gym{background:#a6f5c9}.grid7 button:disabled{opacity:1}.grid7 button:disabled:active{background:none}.mapFull .bar{margin-top:5px}
+
+</style></head>
+<body><main id="app"></main><dialog id="modal"></dialog><div id="toast" role="status"></div>
+<script>
+'use strict';
+const preset=`Monday - Push: Incline Smith Machine Press 2x8, Flat Machine Chest Press 2x6-8, Decline Bench Press 2x5-8, Pec Deck Fly 1x6-10, Cable Cuff Lateral Raise 4x8, Overhead Cable Triceps Extension 2x8, Single-Arm Cuff Triceps Pushdown 2x8, Cable Crunch 2x8
+Tuesday - Pull: Chest-Supported Machine Row 2x8-10, Wide-Grip Lat Pulldown 2x8-9, Reverse Pec Deck 2x10-15, Bayesian Cable Curl 3x8-12, Hammer Curl 2x8-12, Cable Wrist Curl 3x12, Close-Grip Underhand Pulldown 2x8, Dumbbell Shrug 2x8
+Wednesday - Legs: 45° Leg Press 2x10-15, Leg Extension 3x10-15, Lying Leg Curl 2x10-12, Hip Adduction Machine 2x10, Hip Abduction Machine 2x10, Leg Press Calf Raise 4x8, Cable Crunch 3x10-15, Romanian Deadlift (Barbell/Dumbbell) 4x8
+Thursday - Push: Incline Smith Machine Press 2x8, Flat Machine Chest Press 2x6-8, Pec Deck Fly 2x6-10, Cable Cuff Lateral Raise 4x8, Overhead Cable Triceps Extension 2x8, Single-Arm Cuff Triceps Pushdown 2x8, Cable Crunch 3x8
+Friday - Pull: Chest-Supported Machine Row 2x8-10, Wide-Grip Lat Pulldown 2x8-9, Reverse Pec Deck 2x10-15, Bayesian Cable Curl 3x8-12, Hammer Curl 2x8, Close-Grip Underhand Pulldown 2x8, 45° Back Extension 3x8, Wrist Extension 2x12
+Saturday - Legs: 45° Leg Press 3x10-15, Leg Extension 2x10-15, Lying Leg Curl 3x10-12, Hip Adduction Machine 2x10, Hip Abduction Machine 2x10, Leg Press Calf Raise 4x8, Cable Crunch 3x10-15
+Sunday: Rest`;
+
+const sv='Måndag Tisdag Onsdag Torsdag Fredag Lördag Söndag'.split(' '),en='Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ');
+const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+function parse(src){
+ if(!src.trim()||src.length>45000)throw Error('Klistra in ett schema med en rad per pass (max 45 000 tecken).');
+ const plan=Array(7).fill(null),used=new Set();
+ const lines=src.replace(/\r/g,'').replace(/\n\s*(?=[^:\n]+(?:,|$))/g,(m,i,s)=>s.slice(0,i).trim().endsWith(',')?' ':m).split('\n').map(l=>l.trim()).filter(Boolean);
+ for(const line of lines){
+  let j=line.indexOf(':');if(j<1)throw Error('Saknar kolon efter passnamnet på raden '+line.slice(0,40));
+  let label=line.slice(0,j).trim(),body=line.slice(j+1).trim(),day=-1;
+  for(let i=0;i<7;i++){
+   const m=label.match(new RegExp('^(?:'+sv[i]+'|'+en[i]+')(?:\\s*[-–—]\\s*|\\s+|$)','i'));
+   if(m){day=i;label=label.slice(m[0].length).trim();break}
+  }
+  if(day<0)day=plan.findIndex((_,i)=>!used.has(i));
+  if(day<0||used.has(day))throw Error('Ange högst ett pass per veckodag.');
+  used.add(day);
+  if(/^(rest( day)?|vila|vilodag|off)$/i.test(body))continue;
+  const ex=body.split(/[,;]/).map(part=>{
+   const m=part.trim().match(/^(.+?)\s+(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?\s*(?:[x×*]\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?|failure|valfritt|amrap)(?:\s*reps?)?|sets?)$/i);
+   if(!m||!+m[2]||+m[2]>40||(m[3]&&(+m[3]<+m[2]||+m[3]>40)))throw Error('Kontrollera ”'+part.trim().slice(0,80)+'”. Skriv t.ex. Chest Press 2x6-8 eller Curl 2 sets.');
+   const target=(m[4]||'valfritt').replace(/\s/g,'').replace('–','-'),r=target.split('-').map(Number);
+   if(r[0]===0||r[1]<r[0])throw Error('Ogiltigt repsintervall i '+part);
+   return {name:m[1].trim(),n:+m[2],max:+(m[3]||m[2]),target}
+  });
+  if(ex.length>50)throw Error('Högst 50 övningar per pass.');
+  plan[day]={name:label||'Pass',ex}
+ }
+ if(!plan.some(Boolean))throw Error('Minst ett pass behövs.');
+ return plan
+}
+const prescription=e=>e.n+(e.n===e.max?'':'–'+e.max)+' × '+e.target;
+function exportPlan(plan){return plan.map((d,i)=>en[i]+(d?' - '+d.name+': '+d.ex.map(e=>e.name+' '+prescription(e).replace(' × ','x').replace('–','-')).join(', '):': Rest')).join('\n')}
+const native=window.webkit?.messageHandlers?.setlog;
+let db={plan:parse(preset),log:[],active:null,rest:90,updated:0};
+try{
+ const local=JSON.parse(localStorage.getItem('setlog.v1')||'null');
+ if(local)db=local
+}catch{}
+if(window.setlogInitial){
+ const saved=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(window.setlogInitial),c=>c.charCodeAt(0))));
+ if(saved.updated>=db.updated)db=saved
+}
+let timeout;
+function toast(t){clearTimeout(timeout);$('toast').textContent=t;$('toast').style.display='block';timeout=setTimeout(()=>$('toast').style.display='none',3200)}
+function save(){
+ db.updated=Date.now();const data=JSON.stringify(db);
+ try{localStorage.setItem('setlog.v1',data)}catch{if(!native)toast('Lagring saknas. Exportera dina pass.')}
+ if(native){native.postMessage({save:data});syncMonth()}
+}
+const paths={bell:'M2 12h20M6 5v14M18 5v14M3 9v6M21 9v6',home:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',plan:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3',history:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',chart:'M4 20v-6m7 6V4m7 16V9',gear:'M3 7h3m4 0h11m-18 10h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',arrow:'M4 12h16m-7-7 7 7-7 7',back:'M19 12H5m7-7-7 7 7 7',next:'m9 6 6 6-6 6',check:'m4 12 5 5L20 6',import:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',cable:'M5 21V4h12v10m-4 3 4-3 4 3M3 21h5M9 4v7',leg:'M4 5l8 7 6-6m-2-2 5 5M3 10l5 5h9M6 15v5m10-5v5M3 20h16',rest:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',press:'M3 18h18M6 18v3m12-3v3M5 7h14m-12-3v6m10-6v6M9 7v6m6-6v6',plus:'M4 12h16M12 4v16'};
+const icon=(name,size=21)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${size>26?2.8:1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+const visual=name=>icon(/leg|calf|hip |squat/i.test(name)?'leg':/cable|pulldown|pushdown/i.test(name)?'cable':/press|bench/i.test(name)?'press':'bell');
+const count=d=>d.ex.reduce((a,e)=>a+(e.sets?.length??e.n),0),summary=d=>d?d.ex.length+' övningar · '+count(d)+' set':'Vila';
+const today=()=> (new Date().getDay()+6)%7,dayDate=i=>{let d=new Date();d.setDate(d.getDate()+i-today());return d};
+const date=t=>new Date(t).toLocaleDateString('sv-SE',{day:'numeric',month:'short'}),same=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+let selected=today(),view='home',track='',pending=null,editText='',dateKey=new Date().toDateString();
+const nav=()=>'<nav class="tabs">'+['home','plan','history','chart'].map((v,i)=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${icon(v)}${['Idag','Schema','Kalender','Utveckling'][i]}</button>`).join('')+'</nav>';
+const topbar=title=>`<header class="bar">${title?'<h1>'+title+'</h1>':'<div class="logo"><i>'+icon('bell',31)+'</i>Setlog</div>'}<button aria-label="Inställningar" class="round" onclick="go('settings')">${icon('gear')}</button></header>`;
+const back=(v,t)=>`<div class="bar"><button class="round" aria-label="Tillbaka" onclick="go('${v}')">${icon('back')}</button><h2>${t}</h2><div style="width:42px"></div></div>`;
+function go(v){clearTimeout(timeout);$('toast').style.display='none';if(v==='home')selected=today();view=v;render();scrollTo(0,0)}
+function pop(title,body){$('modal').scrollTop=0;$('modal').innerHTML='<h2>'+esc(title)+'</h2>'+body+'<button class="btn soft topspace" onclick="closePop()">Stäng</button>';if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function closePop(){$('modal').close()}
+function confirmAct(t,info,label,action){pop(t,`<p>${esc(info)}</p><button class="btn topspace" id="yes">${esc(label)}</button>`);$('yes').onclick=()=>{closePop();action()}}
+function histEx(name){return db.log.map(l=>({date:l.start,sets:l.ex.filter(e=>e.name===name).flatMap(e=>e.sets)})).filter(l=>l.sets.length)}
+const showSet=s=>(s.kg!==''?s.kg.replace('.',',')+' × ':'')+s.reps;
+function calfButton(e,i,live){return /calf raise/i.test(e.name)?`<button class="link small" onclick="swap(${i},${live})">Byt vadövning</button>`:''}
+function swap(i,live){const e=live?db.active.ex[i]:picked().ex[i];if(live&&e.sets.some(s=>s.ok))return toast('Avmarkera gjorda set före byte.');e.name=/seated/i.test(e.name)?'Leg Press Calf Raise':'Seated Calf Raise';e.groups=['calf'];closePop();save();render();toast(e.name)}
+function share(s){if(native)return native.postMessage({share:s});pop('Kopiera text','<textarea readonly onclick="this.select()">'+esc(s)+'</textarea>')}
+function editor(edit){editText=edit?exportPlan(db.plan):'';go('editor')}
+function editView(){return back('plan','Veckoschema')+`<div class="space"><p>Ett pass per rad. Utan veckodagar börjar schemat på måndag. Tomma dagar blir vilodagar.</p><textarea id="src" spellcheck="false" rows="12" placeholder="Push: Bench Press 3x8, Lateral Raise 2x10-12&#10;Pull: Lat Pulldown 3x10&#10;Legs: Leg Press 2x10">${esc(editText)}</textarea><div id="notice"></div><button class="btn" onclick="preview()">Förhandsgranska</button><button class="link" onclick="$('src').value=preset">Fyll i ursprunglig PPL</button></div>`}
+function preview(){
+ try{pending=parse($('src').value);$('notice').textContent=''}catch(e){$('notice').textContent=e.message;return}
+ pop('Nytt schema',pending.map((d,i)=>`<div class="item"><span>${sv[i]} · ${d?esc(d.name):'Vila'}<small>${d?summary(d):''}</small></span></div>`).join('')+'<p>Hela schemat ersätts. Historik och pågående pass finns kvar.</p><button class="btn topspace" onclick="db.plan=pending;choice=today();save();closePop();go(\'plan\')">Spara schema</button>')
+}
+
+
+const blank=()=>({kg:'',reps:'',ok:false});
+const completed=a=>a.ex.reduce((n,e)=>n+e.sets.filter(s=>s.ok).length,0);
+function clock(seconds){seconds=Math.max(0,Math.floor(seconds));return [Math.floor(seconds/60),seconds%60].map(i=>String(i).padStart(2,'0')).join(':')}
+function tick(){
+ if(dateKey!==new Date().toDateString()){dateKey=new Date().toDateString();syncMonth(true);choice=today();focusDay=nowKey();if(view==='home'||view==='history')render()}
+ const a=db.active;if(!a||!$('elapsed'))return;
+ $('elapsed').textContent=clock((Date.now()-a.start)/1000);
+ const left=Math.ceil((a.until-Date.now())/1000);
+ $('timer').textContent=left>0?'Vila '+clock(left)+' ×':'Setvila'
+}
+setInterval(tick,500);
+function timer(){timerMenu()}
+function change(i,j,key,val){const s=db.active.ex[i].sets[j];s[key]=val.trim().replace(',','.');if(s.ok){s.ok=false;$('set'+i+'-'+j).classList.remove('done');progress()}save()}
+function progress(){const n=completed(db.active),total=db.active.ex.reduce((a,e)=>a+e.sets.length,0);$('count').textContent=n+' / '+total+' set';$('progress').style.width=100*n/Math.max(1,total)+'%'}
+function toggle(i,j){
+ const a=db.active,s=a.ex[i].sets[j];
+ if(!s.ok){
+ if(!/^[1-9]\d{0,2}$/.test(s.reps))return toast('Ange antal reps först.');
+ if(s.kg&&!/^\d{1,4}(\.\d{1,3})?$/.test(s.kg))return toast('Kontrollera vikten, t.ex. 17,5.');
+ a.until=Date.now()+restSecs(a.ex[i])*1000
+ }
+ s.ok=!s.ok;save();$('set'+i+'-'+j).classList.toggle('done',s.ok);progress();tick()
+}
+function again(i,j){const e=db.active.ex[i],prev=histEx(e.name)[0]?.sets[j];if(prev){e.sets[j]={...prev,ok:false};save();render()}}
+function resizeSets(i,delta){const e=db.active.ex[i];if(delta===1&&e.sets.length<40)e.sets.push(blank());if(delta<0&&e.sets.length>1){let s=e.sets.at(-1);if(s.ok||s.reps||s.kg)return confirmAct('Ta bort set?','Ditt sista set i övningen tas bort.','Ta bort',()=>{e.sets.pop();save();render()});e.sets.pop()}save();render()}
+function live(){
+ const a=db.active;
+ return `<div class="sticky"><div class="bar"><button class="round" onclick="go('home')" aria-label="Minimera">${icon('back')}</button><div class="grow"><h3>${esc(a.name)}</h3><span class="num" id="elapsed"></span></div><button class="link" id="timer" onclick="timer()"></button></div><div class="progress"><i id="progress"></i></div></div><div class="bar"><button class="link" onclick="mapInfo(db.active)">Muskelkarta</button><button class="link" onclick="browseMoves(-1)">＋ Övning</button></div>`+
+ a.ex.map((e,i)=>{
+ const prev=histEx(e.name)[0]?.sets||[];
+ return `<section class="panel"><div class="bar"><h3>${esc(e.name)}</h3><span class="num">${esc(prescription(e))}</span></div><div class="bar liveRow"><button class="link" onclick="changeMove(${i})">${restLabel(e)} · Ändra</button><button class="round" onclick="changeMove(${i})" aria-label="Redigera övning">${icon('gear',17)}</button></div>${calfButton(e,i,true)}
+ <div class="sets"><span class="caps">Set</span><span class="caps">Senast</span><span class="caps">kg</span><span class="caps">Reps</span><span class="caps">Klar</span></div>
+ ${e.sets.map((s,j)=>`<div class="sets ${s.ok?'done':''}" id="set${i}-${j}"><small>${j+1}</small><button aria-label="Kopiera senaste set" onclick="again(${i},${j})" ${prev[j]?'':'disabled'}>${prev[j]?showSet(prev[j]):'–'}</button>
+ ${['kg','reps'].map(k=>`<input aria-label="${k} set ${j+1}" inputmode="${k==='kg'?'decimal':'numeric'}" value="${esc(s[k].replace('.',','))}" autocomplete="off" placeholder="–" onfocus="this.select()" maxlength="9" oninput="change(${i},${j},'${k}',this.value)">`).join('')}
+ <button class="tick" aria-label="Markera set ${j+1}" onclick="toggle(${i},${j})">${icon('check')}</button></div>`).join('')}
+ <div class="bar"><button class="link small" onclick="resizeSets(${i},1)">＋ Lägg till set</button>${e.sets.length>1?`<button class="link small" onclick="resizeSets(${i},-1)">Ta bort sista</button>`:''}</div></section>`
+ }).join('')+`<textarea style="min-height:90px" rows="3" oninput="db.active.note=this.value;save()" placeholder="Anteckningar om passet" maxlength="3000">${esc(a.note)}</textarea><div class="bar"><button class="link" onclick="saveActiveTemplate()">Spara som mall</button><button class="link danger" onclick="discard()">Kasta pass</button></div><div class="foot"><span class="num" id="count"></span><button class="btn" onclick="finish()">Avsluta pass ${icon('check')}</button></div>`
+}
+function discard(){confirmAct('Kasta passet?','Det pågående passet raderas.','Kasta',()=>{db.active=null;save();go('home')})}
+function finish(){
+ const a=db.active,n=completed(a);if(!n)return toast('Markera först ett set som klart.');
+ confirmAct('Spara passet?',n+' markerade set sparas i historiken. Omarkerade set utelämnas.','Spara pass',()=>{
+ const ex=a.ex.map(e=>({name:e.name,groups:groups(e),sets:e.sets.filter(s=>s.ok)})).filter(e=>e.sets.length);
+ focusDay=keyDay(a.start);db.log.unshift({day:focusDay,name:a.name,start:a.start,end:Date.now(),note:a.note,ex});db.active=null;save();go('history');toast('Passet sparat')
+ })
+}
+const empty=()=>'<div class="panel empty"><h2>Inga pass än</h2><p>Här visas dina sparade pass.</p><button class="link" onclick="go(\'home\')">Till dagens pass</button></div>';
+function removeLog(i){confirmAct('Radera passet?','Det går inte att ångra.','Radera',()=>{db.log.splice(i,1);save();render()})}
+function chart(){
+ const names=Array.from(new Set(db.log.flatMap(l=>l.ex.filter(e=>e.sets.length).map(e=>e.name)))).sort();
+ if(!names.length)return topbar('Utveckling')+empty()+nav();
+ if(!names.includes(track))track=names[0];
+ const ls=histEx(track),recent=ls.slice(0,7).reverse(),weighted=recent.some(l=>l.sets.some(s=>s.kg!=='')),values=recent.map(l=>Math.max(...l.sets.map(s=>+(weighted?s.kg:s.reps))));
+ return topbar('Utveckling')+`<select aria-label="Övning" class="topspace" onchange="track=this.value;render()">${names.map(n=>`<option ${n===track?'selected':''}>${esc(n)}</option>`).join('')}</select><div class="panel"><div class="caps">${weighted?'Högsta loggade vikt · kg':'Flest reps i ett set'}</div><div class="plot">${values.map((v,i)=>`<div>${v.toLocaleString('sv-SE')}<i style="height:${Math.max(2,75*v/Math.max(1,...values))}px"></i><small>${new Date(recent[i].date).getDate()+'/'+(new Date(recent[i].date).getMonth()+1)}</small></div>`).join('')}</div></div><h2 class="topspace">Tidigare set</h2>${ls.map(l=>`<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}`+nav()
+}
+
+let calendarState = 'waiting', lastPosted = '';
+function syncMonth(force=false){
+ if(!native)return;
+ const calendar=[...new Set(db.log.map(l=>l.day).filter(Boolean))].sort();
+ const signature=JSON.stringify(calendar);
+ if(force||signature!==lastPosted){native.postMessage({calendar});lastPosted=signature}
+}
+function widgetStatus(){
+ if(!native)return 'Widgeten är tillgänglig i iPhone-appen.';
+ return ({ready:'Kalendern är sparad i den delade appgruppen. iOS styr när widgeten ritas om.',waiting:'Kontrollerar delningen …',failed:'Kunde inte spara i den delade appgruppen. Använd reservkoden.',missing:'Appgruppen saknas. Använd reservkoden om widgeten finns på hemskärmen.'})[calendarState]
+}
+window.setCalendarState=state=>{calendarState=state;if($('widgetState'))$('widgetState').textContent=widgetStatus()};
+function copyCalendar(){syncMonth(true);native?.postMessage({copyMonth:true})}
+function settings(){
+ return back('home','Inställningar')+`<div class="space"><label for="rest">Vilotimer efter markerat set</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0,30,60,90,120,150,180,240,300].map(t=>`<option value="${t}" ${t===db.rest?'selected':''}>${t?t+' sekunder':'Av'}</option>`).join('')}</select><p>Timern visas i passet. Inga notiser skickas.</p>
+ <div class="panel"><h2>Hemskärm</h2><p class="topspace">Lägg till Setlog via widgetmenyn på iPhone. Med delad lagring uppdateras kalendern när du sparar eller tar bort ett pass.</p><p class="topspace" id="widgetState">${widgetStatus()}</p>
+${native?'<details class="topspace"><summary>Reservkod</summary><p class="topspace">Om du ser ”Öppna Setlog” i widgeten kan du kopiera koden här. Håll in widgeten, välj Redigera widget och klistra in koden i Kalenderkod. Upprepa efter ändringar. Koden innehåller bara kalenderprickar och veckostreak.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>':''}</div>
+ <h2>Träningslogg</h2><p>Dina pass sparas lokalt på enheten. Exportera loggen innan du tar bort appen.</p><button class="btn" onclick="exportLog()">Exportera pass som CSV</button><button class="link" onclick="share(exportPlan(db.plan))">Dela schema som text</button></div>`
+}
+function exportLog(){
+ if(!db.log.length)return toast('Inga sparade pass ännu.');
+ let rows=[['Datum','Pass','Övning','Set','Kg','Reps','Anteckning']];
+ for(const a of db.log)if(a.quick){rows.push([a.day,a.name,a.ex.map(e=>e.name).join(', '),'','','',a.minutes?a.minutes+' min':''])}else for(const e of a.ex)e.sets.forEach((s,i)=>rows.push([new Date(a.start).toLocaleString('sv-SE'),a.name,e.name,i+1,s.kg.replace('.',','),s.reps,a.note]));
+ share(rows.map(r=>r.map(v=>'"'+(/^\s*[=+@-]/.test(v)?"'":"")+String(v).replaceAll('"','""')+'"').join(';')).join('\n'))
+}
+
+// Regions are editable estimates, not measured activation.
+const labels={ch:'Bröst',sh:'Axlar',bi:'Biceps',tri:'Triceps',fo:'Underarmar',abs:'Mage',tr:'Övre rygg',lat:'Lats',low:'Ländrygg',gl:'Säte',q:'Framsida lår',ham:'Baksida lår',inner:'Insida lår',hip:'Utsida höft',calf:'Vader'};
+const catalogGroups=[
+ ['ch','Bench Press|Incline Smith Machine Press|Flat Machine Chest Press|Decline Bench Press|Dumbbell Chest Press|Pec Deck Fly|Cable Fly|Push-Up|Chest Dip'],
+ ['sh','Cable Cuff Lateral Raise|Lateral Raise|Shoulder Press|Arnold Press|Front Raise|Reverse Pec Deck|Rear Delt Fly|Face Pull'],
+ ['tri','Overhead Cable Triceps Extension|Single-Arm Cuff Triceps Pushdown|Triceps Pushdown|Skull Crusher|Triceps Dip'],
+ ['tr','Chest-Supported Machine Row|Machine Row|Seated Cable Row|Barbell Row|Dumbbell Row|Dumbbell Shrug'],
+ ['lat','Wide-Grip Lat Pulldown|Close-Grip Underhand Pulldown|Lat Pulldown|Pull-Up|Chin-Up|Straight-Arm Pulldown'],
+ ['bi','Bayesian Cable Curl|Hammer Curl|Preacher Curl|Cable Curl|Dumbbell Curl|Barbell Curl'],
+ ['fo','Cable Wrist Curl|Wrist Extension|Reverse Curl|Farmer Walk'],
+ ['abs','Cable Crunch|Machine Crunch|Hanging Knee Raise|Dead Bug|Russian Twist|Sit-Up'],
+ ['q','45° Leg Press|Leg Extension|Squat|Hack Squat|Front Squat|Bulgarian Split Squat|Lunge|Step-Up'],
+ ['ham','Lying Leg Curl|Seated Leg Curl|Romanian Deadlift (Barbell/Dumbbell)|Nordic Curl'],
+ ['gl','Hip Thrust|Glute Bridge|Cable Kickback|Sumo Deadlift'],
+ ['low','45° Back Extension|Deadlift|Back Extension'],
+ ['inner','Hip Adduction Machine'],['hip','Hip Abduction Machine|Lateral Band Walk'],
+ ['calf','Leg Press Calf Raise|Seated Calf Raise|Standing Calf Raise']
+];
+const catalog=catalogGroups.flatMap(([g,s])=>s.split('|').map(name=>({name,g})));
+const matchers=[
+ [/calf|vadpress|tåhäv/,'calf'],[/abduc|abduk/,'hip gl'],[/adduc|adduk/,'inner'],[/leg curl|lårcurl|nordic curl/,'ham'],[/leg extension|benspark/,'q'],[/romanian|rdl|rumänska/,'ham gl low'],[/deadlift|marklyft/,'gl ham low tr'],[/squat|lunge|leg press|benpress|knäböj|utfall|step.up/,'q gl'],[/hip thrust|glute|kickback/,'gl'],[/back extension|ryggres/,'low gl ham'],[/wrist|handled|reverse curl|farmer/,'fo'],[/hammer/,'bi fo'],[/curl|biceps/,'bi'],[/shrug/,'tr'],[/row\b|rodd/,'tr lat bi'],[/straight.arm/,'lat'],[/lat pull|pulldown|pull.up|chin.up|latsdrag/,'lat bi'],[/reverse pec|rear delt|face pull/,'sh tr'],[/shoulder press|military|arnold|axelpress|overhead press/,'sh tri'],[/lateral|front raise|sidolyft/,'sh'],[/tricep|pushdown|skull/,'tri'],[/pec deck|fly|flyes/,'ch'],[/press|push.up|armhäv|dip|bänk/,'ch tri sh'],[/sit.up|knee raise|crunch|dead bug|twist|plank|mage/,'abs']
+];
+const infer=name=>(matchers.find(([r])=>r.test(name))?.[1]||catalog.find(c=>c.name===name)?.g||'').split(' ').filter(Boolean);
+const groups=e=>e.groups??infer(e.name);
+const targets=d=>[...new Set(d?.regions??(d?.ex||[]).flatMap(groups))].filter(k=>labels[k]);
+const muscleNames=d=>targets(d).map(k=>labels[k]).join(' · ');
+function shape(d){
+ const set=new Set(targets(d));
+ const path=(key,points)=>`<path fill="${set.has(key)?'#a6f5c9':'#548980'}" d="${points}"/>`;
+ const common=path('',"M45 21L44 27 33 32 27 40 33 58 37 75 33 93 38 116 49 99 50 89 50 27Z")+path('fo','M21 63Q15 70 14 79L9 92 14 94Q22 81 25 75L27 64Z')+path('','M9 92L4 98 4 106 8 104 13 99 14 94ZM36 131L35 138 39 155 39 169 34 177 35 180 45 179 45 161 48 140 47 132Z');
+ const front=path('tr','M44 25L31 31 44 31Z')+path('sh','M37 31Q24 29 24 48L31 44 34 37Z')+path('bi','M24 48L31 43Q33 57 26 65L21 63Z')+path('ch','M49 34Q40 30 35 34L31 44Q39 51 49 47Z')+path('abs','M41 49L49 48 49 57 41 57ZM41 58L49 58 49 66 41 65ZM41 66L49 67 49 79 42 74ZM33 49L40 52 41 74 36 70Z')+path('','M36 73L49 81 50 92 34 83Z')+path('hip','M34 79L32 86 31 99 37 86Z')+path('inner','M39 87L49 93 48 113Z')+path('q','M38 85Q25 103 36 128L41 126 36 106 43 124 47 125 48 116Z')+path('','M36 128L46 126 47 133 38 135Z')+path('calf','M46 135Q51 144 44 158L43 145Z');
+ const rear=path('tr','M45 24L33 32 34 40 49 55 49 30Z')+path('sh','M35 32Q24 29 24 47L36 40Z')+path('tri','M25 47L32 43 31 55 26 64 21 62Z')+path('lat','M32 42L48 55 42 68 36 69Z')+path('low','M49 54L49 81 42 77 36 78 38 69 43 67Z')+path('hip','M35 78L41 77 33 89Z')+path('gl','M42 77Q31 82 32 98Q43 102 49 97L49 82Z')+path('ham','M32 99Q31 112 36 131L41 114 44 128 47 119 48 99Q42 102 32 99Z')+path('calf','M36 131L41 123 42 143 44 128Q53 142 44 157L42 149 40 156Q33 143 36 131Z');
+ return `<svg class="bodymap" viewBox="0 0 202 184" role="img" aria-label="${muscleNames(d)||'Muskelkarta'}"><g stroke="#084f47" stroke-width="1.05" stroke-linejoin="round">${[front,rear].map((s,i)=>`<g transform="translate(${102*i} 1)">${common+s}<g transform="translate(100 0) scale(-1 1)">${common+s}</g><path fill="#79a59a" d="M41 11Q41 1 50 1T59 11L58 18 54 24 46 24 42 18Z"/></g>`).join('')}</g></svg>`
+}
+function mapBlock(d){return `<div class="mapFull">${shape(d)}<div class="bar"><small>Fram</small><small>Bak</small></div></div><p>${muscleNames(d)||'Inga muskelgrupper angivna.'}</p>`}
+function mapInfo(d){pop(d.name,mapBlock(d)+d.ex.map(e=>`<div class="item"><span>${esc(e.name)}<small>${groups(e).map(g=>labels[g]).join(', ')||'Ej angivet'}</small></span></div>`).join(''))}
+
+
+
+const clone=o=>JSON.parse(JSON.stringify(o));
+const keyDay=t=>{let d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const atNoon=k=>new Date(k+'T12:00:00').getTime();
+const shift=(day,n)=>{let d=new Date(atNoon(day));d.setDate(d.getDate()+n);return keyDay(d)};
+const monday=k=>shift(k,-((new Date(atNoon(k)).getDay()+6)%7)),nowKey=()=>keyDay(Date.now());
+const monthDays=(key=nowKey())=>{
+ const [year,month]=key.split('-').map(Number);
+ return Array.from({length:new Date(year,month,0).getDate()},(_,i)=>key.slice(0,8)+String(i+1).padStart(2,'0'))
+};
+
+db.custom??=[];db.extra??=[];
+for(const a of db.log)a.day??=keyDay(a.start);
+const logsAt=k=>db.log.filter(l=>l.day===k);
+const marker=k=>logsAt(k).length?'gym':'';
+function chain(end=nowKey(),log=db.log){
+ const weeks=new Set(log.filter(l=>l.day<=end).map(l=>monday(l.day)));
+ let cur=monday(end),n=0;
+ if(!weeks.has(cur))cur=shift(cur,-7);
+ while(weeks.has(cur)){n++;cur=shift(cur,-7)}
+ return n
+}
+
+const quickTypes=['Helkropp','Överkropp','Underkropp','Styrka','Eget pass','Kroppsvikt','Kondition','Löpning','Simning','Cykling','Roddmaskin','Promenad','Rörlighet','Yoga','Pilates','Klättring','Fotboll','Dans','Gruppträning','Annat'];
+const routines=[
+ ['Helkropp',['Squat','Dumbbell Chest Press','Seated Cable Row','Dead Bug']],
+ ['Överkropp',['Bench Press','Lat Pulldown','Lateral Raise','Hammer Curl']],
+ ['Underkropp',['Leg Press','Lying Leg Curl','Hip Thrust','Seated Calf Raise']],
+ ['Kroppsvikt',['Push-Up','Squat','Glute Bridge','Dead Bug']]
+].map(([name,names])=>({name,ex:names.map(name=>({name,n:1,max:1,target:'valfritt'}))}));
+const cards=()=>[...db.plan,...db.extra,...routines];
+const tag=(i,list=cards())=>{const d=list[i];if(!d)return 'Vila';const matches=list.map((a,j)=>a?.name===d.name?j:-1).filter(j=>j>=0);return d.name+(matches.length>1?' '+String.fromCharCode(65+matches.indexOf(i)):'')};
+let choice=today(),focusDay=nowKey(),quickDay=nowKey(),quickDraft=null,minutes=0;
+const picked=()=>cards()[choice];
+const markerText=k=>marker(k)?'Tränat':'Ej loggat';
+function pick(i){choice=i;go('home')}
+function chooser(mode,day=nowKey()){
+ quickDay=day;
+ const rows=cards().map((d,i)=>d?`<button class="item" onclick="chooseCard('${mode}',${i})"><span class="tool">${icon('bell')}</span><span class="grow">${esc(tag(i))}<small>${summary(d)}</small></span>${icon('next',16)}</button>`:'').join('');
+ pop(mode==='log'?(day===nowKey()?'Idag körde jag …':date(atNoon(day))):'Välj pass',`<div class="bar">${mode==='log'?'':'<button class="btn soft" onclick="freeStart()">＋ Fritt pass</button>'}</div>${rows}<h3 class="topspace">Fler träningsformer</h3><div class="chips">${quickTypes.map((n,j)=>`<button onclick="quickType(${j})">${n}</button>`).join('')}</div>`)
+}
+function chooseCard(mode,i){closePop();if(mode==='log')quickOpen({...clone(cards()[i]),name:tag(i)});else pick(i)}
+function quickType(j){
+ const name=quickTypes[j];
+ const areas={'Löpning':['q','ham','gl','calf'],'Cykling':['q','gl','ham'],'Simning':['sh','lat','abs'],'Roddmaskin':['q','tr','lat','bi'],'Promenad':['calf','q','gl'],'Klättring':['fo','lat','bi'],'Fotboll':['q','ham','gl','calf']};
+ closePop();quickOpen({name,ex:[],regions:areas[name]||[]})
+}
+function quickOpen(d){if(!d.ex.length)d.regions??=[];
+ quickDraft=d;minutes=0;
+ pop('Logga pass',`<small>${date(atNoon(quickDay))}</small><input class="topspace" aria-label="Passnamn" maxlength="70" id="qname" value="${esc(d.name)}"><p class="topspace">Tid i minuter · valfritt</p><div class="chips" id="duration">${[15,30,45,60,75,90].map(t=>`<button onclick="setMinutes(${t},this)">${t}</button>`).join('')}</div><input id="mins" inputmode="numeric" placeholder="Annan tid" aria-label="Minuter" oninput="setMinutes(this.value,null)"><div id="qex"></div><button class="btn topspace" onclick="quickSave()">Spara pass</button>`);qExercises()
+}
+function toggleArea(k,b){
+ const a=quickDraft.regions;
+ if(a.includes(k))a.splice(a.indexOf(k),1);else a.push(k);
+ b.classList.toggle('on');$('quickMap').innerHTML=shape(quickDraft)
+}
+function qExercises(){
+ if(!quickDraft.ex.length){
+  $('qex').innerHTML='<details class="topspace"><summary>Muskelgrupper · valfritt</summary><div id="quickMap" class="mapFull">'+shape(quickDraft)+'</div><div class="chips">'+Object.entries(labels).map(([k,label])=>`<button class="${quickDraft.regions.includes(k)?'on':''}" onclick="toggleArea('${k}',this)">${label}</button>`).join('')+'</div></details>';return
+ }
+ $('qex').innerHTML=quickDraft.ex.length?`<p class="topspace">Avmarkera övningar du hoppade över. Inga vikter eller set registreras.</p>${quickDraft.ex.map((e,i)=>`<button class="item" onclick="quickDraft.ex[${i}].off=!quickDraft.ex[${i}].off;qExercises()"><span class="tool ${e.off?'off':''}">${e.off?'–':icon('check')}</span>${esc(e.name)}</button>`).join('')}`:''
+}
+function setMinutes(t,b){minutes=t;for(const x of $('duration').children)x.classList.toggle('on',x===b);if(b)$('mins').value=''}
+function quickSave(){
+ const name=$('qname').value.trim(),m=Number(minutes);
+ if(!name||!Number.isInteger(m)||m<0||m>1440){$('qname').value=name||quickDraft.name;$('mins').value='';$('mins').placeholder='Ange 0–1440 min';minutes=0;return}
+ const start=quickDay===nowKey()?Date.now():atNoon(quickDay);
+ const l={day:quickDay,name,start,end:start+m*60000,minutes:m,quick:true,regions:quickDraft.regions,note:'',ex:quickDraft.ex.filter(e=>!e.off).map(e=>({name:e.name,groups:groups(e),sets:[]}))};
+ db.log.unshift(l);db.log.sort((a,b)=>b.start-a.start);closePop();focusDay=quickDay;save();go('history');toast('Passet sparat')
+}
+function home(){
+ const d=db.active||picked(),k=nowKey(),done=logsAt(k),rest=marker(k);
+ const title=db.active?d.name:d?tag(choice):'Vilodag';
+ const head=db.active?'Pågående pass':choice===today()?'Dagens förslag':'Valt pass';
+ return topbar()+`<div class="bar todayline"><span>${sv[today()]} ${date(Date.now())}</span><button class="streak" onclick="focusDay=nowKey();go('history')">${flame()}</button></div>
+ <div class="hero todayHero"><div class="bar"><div class="grow"><div class="caps">${head}</div><strong>${esc(title)}</strong><p>${d?summary(d):'Inget pass planerat'}</p><button class="heroLink" onclick="${db.active?'mapInfo(db.active)':"chooser('pick')"}">${db.active?'Visa muskler':'Byt pass'} ${icon('next',14)}</button></div>${d?`<button aria-label="Visa muskelkarta" class="mapBtn" onclick="mapInfo(db.active||picked())">${shape(d)}</button>`:icon('rest',63)}</div>
+ ${d&&targets(d).length?`<div class="muscles">${muscleNames(d)}</div>`:''}<button class="btn" onclick="${db.active?"go('live')":d?'start()':"chooser('pick')"}">${db.active?'Fortsätt pass':d?'Starta pass':'Välj pass'} ${icon('arrow',18)}</button></div>
+ <div class="pair" style="${db.active?'grid-template-columns:1fr':''}"><button class="btn soft" onclick="chooser('log')">${icon('plus',18)}Idag körde jag …</button>${db.active?'':'<button class="btn neutral" onclick="freeStart()">Fritt pass</button>'}</div>
+ ${rest?`<button class="item" onclick="focusDay=nowKey();go('history')">${icon('check')}<span class="grow">${done.length?done.map(l=>esc(l.name)).join(' · '):markerText(k)}</span>${icon('next')}</button>`:''}
+ ${d?`<div class="bar sub"><h2>Övningar</h2><button class="link" onclick="${db.active?"go('live')":'buildPlan(choice)'}">Redigera</button></div>${d.ex.map((e,i)=>`<button class="item" onclick="exInfo(${i})"><span class="tool">${visual(e.name)}</span><span class="grow">${esc(e.name)}<small>${restLabel(e)}</small></span><span class="num">${esc(prescription(e))}</span></button>`).join('')}`:''}`+nav()
+}
+
+function flame(n=chain()){
+ const palette=n===0?['#78a49b','#bad4cd']:n<3?['#f5ba52','#fff4ba']:n<6?['#ff8044','#ffdf77']:n<10?['#fc5775','#ffc3a0']:n<16?['#b28bff','#e1d3ff']:['#52c9ff','#cdfff3'];
+ const h=27+Math.min(19,n*1.6);
+ return `<svg aria-hidden="true" width="${h*.84}" height="${h}" viewBox="0 0 42 50"><path fill="${palette[0]}" d="M21 49C4 49 -5 33 8 15C8 22 12 23 12 23C12 13 23 11 19 1C34 8 34 19 32 23C35 22 36 18 36 16C47 36 36 49 21 49Z"/><path fill="${palette[1]}" d="M21 48C12 48 9 39 15 31C15 36 18 36 18 36C18 30 25 27 23 22C36 33 33 48 21 48Z"/></svg><span>x${n}</span>`
+}
+function historyView(){
+ const ds=monthDays(),a=ds[0],b=nowKey();
+ if(!ds.includes(focusDay)||focusDay>b)focusDay=b;
+ const offset=(new Date(atNoon(a)).getDay()+6)%7;
+ return topbar('Kalender')+`<div class="panel cal"><button class="fire" aria-label="Veckostreak" onclick="chainInfo()">${flame()}</button><div class="grid7">${'<span></span>'.repeat(offset)}${ds.map(k=>`<button ${k>b?'disabled':''} aria-label="${k} ${markerText(k)}" onclick="focusDay='${k}';render()"><i class="dot ${marker(k)}"></i></button>`).join('')}</div></div>
+ <div class="bar"><h2>${focusDay===b?'Idag':date(atNoon(focusDay))}</h2><button class="link" onclick="chooser('log',focusDay)">＋ Logga pass</button></div>
+ ${logsAt(focusDay).map(logRow).join('')}
+ <div class="bar sub"><h2>Alla pass</h2><small>${db.log.length} sparade</small></div>${db.log.map(logRow).join('')||'<p>Inga sparade pass än.</p>'}`+nav()
+}
+
+function chainInfo(){pop('Veckostreak','<p>Veckor med minst ett sparat pass räknas. En pågående vecka utan pass bryter inte följden förrän söndagen är slut. Vilodagar påverkar inte en vecka där du har tränat.</p>')}
+function logStats(a){return a.quick?'Snabblogg'+(a.minutes?' · '+a.minutes+' min':''):completed(a)+' set · '+clock((a.end-a.start)/1000)}
+function logRow(a){return `<button class="item" onclick="detail(${db.log.indexOf(a)})"><span class="tool">${icon('check')}</span><span class="grow">${esc(a.name)}<small>${a.day} · ${logStats(a)}</small></span>${icon('next')}</button>`}
+function detail(i){
+ const a=db.log[i];pop(a.name,`<p>${a.day} · ${logStats(a)}</p>${a.ex.length||a.regions?.length?mapBlock(a):''}${a.ex.map(e=>`<div class="item"><span>${esc(e.name)}<small>${e.sets.map(s=>(s.kg?s.kg.replace('.',',')+' kg × ':'')+s.reps+' reps').join(' · ')}</small></span></div>`).join('')}<p class="break">${esc(a.note)}</p><button class="link danger topspace" onclick="removeLog(${i})">Radera pass</button>`)
+}
+
+
+
+let draft,slot,returnTo,searchTarget,filter='',buffer,activeIndex=-1;
+const restSecs=e=>e.rest??db.rest,restLabel=e=>restSecs(e)?'Vila '+clock(restSecs(e)):'Timer av';
+function planView(){
+ return topbar('Schema')+`<div class="bar sub"><h2>Veckoförslag</h2><button class="link" onclick="editor(false)">Importera split</button></div>
+ ${sv.map((n,i)=>`<button class="item" onclick="dayMenu(${i})"><span class="tool">${n.slice(0,2)}</span><span class="grow">${esc(tag(i))}<small>${db.plan[i]?summary(db.plan[i]):n}</small></span>${icon('next')}</button>`).join('')}
+ <div class="bar sub"><h2>Passbibliotek</h2><button class="link" onclick="buildPlan(-1)">＋ Ny mall</button></div>
+ ${cards().slice(7).map((d,j)=>`<button class="item" onclick="templateMenu(${j+7})"><span class="tool">${icon('bell')}</span><span class="grow">${esc(tag(j+7))}<small>${summary(d)}</small></span>${icon('next')}</button>`).join('')}
+ <div class="space"><button class="btn soft" onclick="freeStart()">Starta fritt pass</button><button class="link" onclick="editor(true)">Redigera som text</button><button class="link" onclick="share(exportPlan(db.plan))">Dela schema</button></div>`+nav()
+}
+function templateMenu(i){
+ const d=cards()[i];
+ pop(d.name,mapBlock(d)+`<div class="space"><button class="btn" onclick="closePop();pick(${i})">Välj pass</button><button class="btn soft" onclick="buildPlan(${i})">${i<7+db.extra.length?'Redigera':'Skapa egen kopia'}</button>${i<7+db.extra.length?`<button class="link danger" onclick="deleteTemplate(${i})">Ta bort mall</button>`:''}</div>`)
+}
+function deleteTemplate(i){confirmAct('Ta bort mall?',cards()[i].name,'Ta bort',()=>{db.extra.splice(i-7,1);choice=today();save();render()})}
+function dayMenu(i){
+ const d=db.plan[i];
+ pop(sv[i],`<div class="space">${d?`<button class="btn" onclick="closePop();pick(${i})">Välj ${esc(tag(i))} idag</button>`:''}<button class="btn soft" onclick="buildPlan(${i})">${d?'Redigera pass':'Skapa pass'}</button><button class="btn soft" onclick="assignMenu(${i})">Kopiera från annat pass</button>${d?`<button class="link" onclick="saveCopy(${i})">Spara kopia i biblioteket</button><button class="link" onclick="setPlan(${i},-1)">Gör till vilodag</button>`:''}</div>`)
+}
+function saveCopy(i){db.extra.push(clone(cards()[i]));save();closePop();render();toast('Kopia sparad')}
+function assignMenu(i){pop('Kopiera till '+sv[i].toLowerCase(),cards().map((d,j)=>!d||i===j?'':`<button class="item" onclick="setPlan(${i},${j})"><span class="grow">${esc(tag(j))}<small>${summary(d)}</small></span>${icon('next')}</button>`).join(''))}
+function setPlan(i,j){
+ const update=()=>{db.plan[i]=j===-1?null:clone(cards()[j]);save();closePop();render()};
+ if(db.plan[i])confirmAct('Ersätt '+sv[i].toLowerCase()+'?',db.plan[i].name+' ersätts av '+(j<0?'vila':tag(j))+'. Historiken finns kvar.','Ersätt',update);else update()
+}
+function buildPlan(i){
+ closePop();returnTo=view;slot=i>=7+db.extra.length?-1:i;draft=clone(cards()[i]||{name:'Eget pass',ex:[]});go('builder')
+}
+function buildView(){
+ return `<div class="bar"><button class="link" onclick="go(returnTo)">Avbryt</button><h2>Redigera pass</h2><button class="link" onclick="storePlan()">Spara</button></div><div class="space"><input aria-label="Passnamn" maxlength="60" value="${esc(draft.name)}" oninput="draft.name=this.value">${draft.ex.length?mapBlock(draft):''}</div>
+ ${draft.ex.map((e,i)=>`<button class="item" onclick="changeMove(${i})"><span class="tool">${visual(e.name)}</span><span class="grow">${esc(e.name)}<small>${prescription(e)} · ${restLabel(e)}</small></span>${icon('gear')}</button>`).join('')}
+ <button class="btn soft topspace" onclick="browseMoves(-1)">＋ Lägg till övning</button>`
+}
+function storePlan(){if(!draft.name.trim()||/[:\n]/.test(draft.name)||!draft.ex.length)return toast('Ange namn utan kolon och lägg till en övning.');
+ draft.name=draft.name.trim();
+ if(slot<0){db.extra.push(draft);choice=6+db.extra.length}else if(slot<7)db.plan[slot]=draft;else db.extra[slot-7]=draft;
+ save();go(returnTo);toast('Passet sparat')
+}
+const working=()=>view==='live'?db.active:draft;
+function changeMove(i){
+ activeIndex=i;buffer=clone(working().ex[i]);buffer.groups=groups(buffer);
+ movePanel()
+}
+function movePanel(){
+ const e=buffer,i=activeIndex;
+ const values=['valfritt','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','18','20','25','30','5-8','6-8','6-10','8-10','8-12','10-12','10-15','12-15','15-20',e.target];
+ pop(e.name,`<div class="bar"><button class="link" onclick="browseMoves(${i})">Byt övning</button><div class="row"><button class="round" aria-label="Flytta upp" onclick="moveBy(-1)">↑</button><button class="round" aria-label="Flytta ned" onclick="moveBy(1)">↓</button></div></div>
+ ${view==='live'?'':`<div class="bar">Set<div class="row"><button class="round" onclick="increment(-1)">−</button><b id="numset">${e.n}</b><button class="round" onclick="increment(1)">+</button></div></div>`}
+ <div class="row topspace"><label class="grow">Reps<select onchange="buffer.target=this.value">${[...new Set(values)].map(t=>`<option ${t===e.target?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label class="grow">Vila<select onchange="buffer.rest=this.value===''?null:+this.value"><option value="">Standard</option>${[0,15,30,45,60,75,90,120,150,180,210,240,300].map(t=>`<option value="${t}" ${t===e.rest?'selected':''}>${t?clock(t):'Av'}</option>`).join('')}</select></label></div>
+ <h3 class="topspace">Muskelgrupper</h3><div class="chips">${Object.entries(labels).map(([k,label])=>`<button class="${e.groups.includes(k)?'on':''}" onclick="flipMuscle('${k}',this)">${label}</button>`).join('')}</div>
+ <button class="btn" onclick="saveMove()">Spara ändringar</button><button class="link danger topspace" onclick="removeMove()">Ta bort övning</button>`)
+}
+function flipMuscle(k,b){const a=buffer.groups;if(a.includes(k))a.splice(a.indexOf(k),1);else a.push(k);b.classList.toggle('on')}
+function increment(n){buffer.n=buffer.max=Math.max(1,Math.min(40,buffer.n+n));$('numset').textContent=buffer.n}
+function changed(){if(view==='live')save();closePop();render()}
+function saveMove(){working().ex[activeIndex]=buffer;changed()}
+function moveBy(n){let a=working().ex,i=activeIndex;if(a[i+n]){a.splice(i,1);a.splice(i+n,0,buffer);changed()}}
+function removeMove(){const a=working().ex;confirmAct('Ta bort övning?',a[activeIndex].name+' och dess set tas bort ur det här passet.','Ta bort',()=>{a.splice(activeIndex,1);changed()})}
+function browseMoves(i){
+ searchTarget=i;filter='';
+ pop(i===-1?'Lägg till övning':'Byt övning',`<input placeholder="Sök eller ange eget namn" id="findMove" oninput="moveResults()"><div class="chips scroll"><button class="on" onclick="filterMoves('',this)">Alla</button>${Object.entries(labels).map(([k,n])=>`<button onclick="filterMoves('${k}',this)">${n}</button>`).join('')}</div><div id="results"></div>`);moveResults()
+}
+function filterMoves(k,b){filter=k;for(const c of b.parentNode.children)c.classList.toggle('on',b===c);moveResults()}
+const library=()=>[...catalog,...db.custom];
+function moveResults(){
+ const q=$('findMove').value.trim().toLowerCase();
+ $('results').innerHTML=library().map(({name,g},i)=>((!filter||filter===g)&&(!q||(name+' '+(labels[g]||'')).toLowerCase().includes(q)))?`<button class="item" onclick="addMove(${i})"><span class="grow">${esc(name)}<small>${labels[g]||'Egen övning'}</small></span>${icon('plus',17)}</button>`:'').join('')+(q?'<button class="btn soft topspace" onclick="addMove(-1)">Skapa egen övning</button>':'')
+}
+function addMove(i){
+ let obj=library()[i];
+ if(i<0){const name=$('findMove').value.trim().replace(/[,;:]/g,' ').slice(0,80).trim();if(!name)return;obj={name,g:filter||infer(name)[0]||''};db.custom.push(obj);save()}
+ const a=working().ex,old=a[searchTarget],e={name:obj.name,n:old?.n||1,max:old?.max||1,target:old?.target||'valfritt',rest:old?.rest??null};
+ e.groups=[...new Set([...infer(e.name),obj.g].filter(Boolean))];
+ if(view==='live')e.sets=Array.from({length:old?.sets?.length||e.n},blank);
+ const replace=()=>{if(old)a[searchTarget]=e;else a.push(e);changed();if(i<0)changeMove(old?searchTarget:a.length-1)};
+ if(old?.sets?.some(s=>s.ok||s.reps||s.kg))confirmAct('Byt övning?','Redan ifyllda set för den här övningen raderas.','Byt',replace);else replace()
+}
+function exInfo(i){const e=(db.active||picked()).ex[i],ls=histEx(e.name);pop(e.name,`<p>${esc(prescription(e))} · ${restLabel(e)}</p>${mapBlock({ex:[e]})}${ls.slice(0,5).map(l=>`<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}${calfButton(e,i,!!db.active)}`)}
+function saveActiveTemplate(){
+ const active=db.active;
+ if(!active?.ex.length)return toast('Lägg till en övning först.');
+ pop('Spara som mall','<input id="templateName" maxlength="60" aria-label="Namn på mall" value="'+esc(active.name)+'"><button class="btn topspace" id="saveActive">Spara i biblioteket</button>');
+ $('saveActive').onclick=()=>{
+  const name=$('templateName').value.trim();if(!name||name.includes(':'))return $('templateName').focus();
+  db.extra.push({name,ex:active.ex.map(({sets,...e})=>({...clone(e),n:sets.length,max:sets.length}))});
+  save();closePop();toast('Mall sparad i biblioteket')
+ }
+}
+function freeStart(){closePop();if(db.active)return go('live');begin({name:'Fritt pass',ex:[]});browseMoves(-1)}
+function start(){if(db.active)return go('live');if(picked())begin({...picked(),name:tag(choice)})}
+function begin(d){db.active={name:d.name,start:Date.now(),until:0,note:'',ex:d.ex.map(e=>({...clone(e),sets:Array.from({length:e.n},blank)}))};save();go('live')}
+function adjustRest(n){const a=db.active;a.until=n?Math.max(Date.now(),a.until)+n*1000:0;save();tick()}
+function timerMenu(){pop('Setvila',`<div class="bar"><button class="btn soft" onclick="adjustRest(-15);closePop()">−15 s</button><button class="btn soft" onclick="adjustRest(15);closePop()">+15 s</button></div><div class="chips">${[30,60,90,120,180].map(n=>`<button onclick="adjustRest(0);adjustRest(${n});closePop()">${clock(n)}</button>`).join('')}</div><button class="btn" onclick="adjustRest(0);closePop()">Avsluta vila</button>`)}
+
+
+function render(){
+ $('app').innerHTML=({home,plan:planView,editor:editView,settings,history:historyView,chart,live,builder:buildView})[view]();
+ if(view==='live'){progress();tick()}
+}
+render();
+syncMonth(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();syncMonth(true)}});
+</script></body></html>
