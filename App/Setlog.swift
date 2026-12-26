@@ -43,11 +43,14 @@ final class LogController: UIViewController, WKNavigationDelegate {
 
     override func loadView() {
         let config = WKWebViewConfiguration()
+        config.ignoresViewportScaleLimits = false
         let relay = MessageRelay()
         relay.owner = self
         config.userContentController.add(relay, name:"setlog")
         web = WKWebView(frame:.zero,configuration:config)
         web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.pinchGestureRecognizer?.isEnabled = false
+        web.scrollView.bouncesZoom = false
         web.isOpaque = false
         web.backgroundColor = UIColor(red:0.969,green:0.965,blue:0.945,alpha:1)
         web.navigationDelegate = self
@@ -65,6 +68,19 @@ final class LogController: UIViewController, WKNavigationDelegate {
         web.loadFileURL(url,allowingReadAccessTo:url)
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { loadDiary() }
+
+    // Open only intentional taps on cited papers in the external browser.
+    // The local training log and its script bridge stay on the bundled page.
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = action.request.url else { decisionHandler(.cancel); return }
+        if url.isFileURL { decisionHandler(.allow); return }
+        decisionHandler(.cancel)
+        if action.navigationType == .linkActivated, url.scheme == "https",
+           let host = url.host, ["pubmed.ncbi.nlm.nih.gov", "pmc.ncbi.nlm.nih.gov", "doi.org"].contains(host) {
+            UIApplication.shared.open(url)
+        }
+    }
 
     func receive(_ data:[String:Any]) {
         if let text = data["save"] as? String { defaults.set(text,forKey:"diary") }

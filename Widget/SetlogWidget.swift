@@ -81,7 +81,7 @@ struct MonthView: View {
     private var weeks: Int { entry.snapshot?.streak(on:day) ?? 0 }
     private var colors: (Int,Int) {
         switch weeks {
-        case 0: return (0x78a49b,0xbad4cd)
+        case 0: return (0x969a9d,0x969a9d)
         case 1...2: return (0xf5ba52,0xfff4ba)
         case 3...5: return (0xff8044,0xffdf77)
         case 6...9: return (0xfc5775,0xffc3a0)
@@ -91,11 +91,11 @@ struct MonthView: View {
     }
 
     private func mark(_ scale:CGFloat) -> some View {
-        let length = (30 + min(20,CGFloat(weeks)*1.7))*scale
+        let length: CGFloat = (weeks == 0 ? 23 : 30 + min(20,CGFloat(weeks)*1.7))*scale
         return ZStack(alignment:.bottom) {
             Flame().fill(Color(rgb:colors.0)).frame(width:length*0.84,height:length)
-            Flame().fill(Color(rgb:colors.1)).frame(width:length*0.41,height:length*0.54)
-                .padding(.bottom,length*0.02)
+            if weeks > 0 { Flame().fill(Color(rgb:colors.1)).frame(width:length*0.41,height:length*0.54)
+                .padding(.bottom,length*0.02) }
         }
     }
 

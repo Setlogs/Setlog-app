@@ -9,8 +9,8 @@ for tool in gh git; do
     exit 1
   fi
 done
-if [[ -e "$output/Setlog-3.0.ipa" ]]; then
-  echo "Flytta den befintliga Setlog-3.0.ipa innan du kör igen." >&2
+if [[ -e "$output/Setlog-3.1.ipa" ]]; then
+  echo "Flytta den befintliga Setlog-3.1.ipa innan du kör igen." >&2
   exit 1
 fi
 if ! gh auth status --hostname github.com >/dev/null 2>&1; then
@@ -28,7 +28,7 @@ cd "$temp"
 git init -q -b main
 for f in App/Setlog.swift App/index.html App/Info.plist App/Icon60@2x.png App/Icon60@3x.png \
     Widget/SetlogWidget.swift Widget/Info.plist Shared/Month.swift Shared/Setlog.entitlements \
-    Tests/MonthTests.swift Tests/test.py Tests/flows.py Tools/project.py Tools/build.sh Tools/bazzite.sh \
+    Tests/MonthTests.swift Tests/test.py Tests/flows.py Tests/atlas.py Tools/project.py Tools/build.sh Tools/bazzite.sh \
     Setlog.xcodeproj/project.pbxproj Setlog.xcodeproj/xcshareddata/xcschemes/Setlog.xcscheme \
     .github/workflows/ios.yml README.md; do
   mkdir -p "$(dirname "$f")"
@@ -53,6 +53,6 @@ if [[ -z "$run" ]]; then
 fi
 gh run watch "$run" -R "$repo" --exit-status --interval 10
 gh run download "$run" -R "$repo" -n Setlog-iPhone -D "$output"
-test -s "$output/Setlog-3.0.ipa"
-echo "Klar för signering: $output/Setlog-3.0.ipa"
+test -s "$output/Setlog-3.1.ipa"
+echo "Klar för signering: $output/Setlog-3.1.ipa"
 
