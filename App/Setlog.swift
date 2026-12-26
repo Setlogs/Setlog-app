@@ -36,8 +36,6 @@ final class MessageRelay: NSObject, WKScriptMessageHandler {
 final class LogController: UIViewController, WKNavigationDelegate {
     private var web: WKWebView!
     private var lastDays: [String]?
-    private var previousCode = ""
-    private var previousState = ""
     private var snapshot: MonthSnapshot?
     private let defaults = UserDefaults.standard
 
@@ -86,6 +84,7 @@ final class LogController: UIViewController, WKNavigationDelegate {
             lastDays = days
             refreshCalendar(force:true)
         }
+        if data["checkWidget"] as? Bool == true { checkWidget() }
         if let s = data["share"] as? String { share(s) }
         if data["copyMonth"] as? Bool == true, let code = snapshot?.code {
             UIPasteboard.general.setItems([["public.utf8-plain-text":code]],
@@ -100,26 +99,42 @@ final class LogController: UIViewController, WKNavigationDelegate {
         present(sheet,animated:true)
     }
 
-    func refreshCalendar(force:Bool = false) {
+    func refreshCalendar(force: Bool = false) {
         guard let lastDays else { return }
-        let next = MonthSnapshot(days:lastDays,today:Civil.day(Date()))
-        snapshot = next
-        let code = next.code
-        let state: String
-        if let file = SetlogGroup.file {
-            do {
-                if SetlogGroup.read() != next {
-                    try Data(code.utf8).write(to:file,options:[.atomic,.completeFileProtectionUntilFirstUserAuthentication])
-                    WidgetCenter.shared.reloadTimelines(ofKind:SetlogGroup.kind)
-                }
-                state = "ready"
-            } catch { state = "failed" }
-        } else { state = "missing" }
-        if force || state != previousState || code != previousCode {
-            web.evaluateJavaScript("window.setCalendarState?.('\(state)')",completionHandler:nil)
-            previousState = state
-            previousCode = code
+        let today = Civil.day(Date())
+        let saved = SharedStore.snapshot()
+        var next = MonthSnapshot(days: lastDays, today: today)
+        if let saved, saved.sameDays(as: next) {
+            next = saved
+        } else {
+            let stamp = max(Int(Date().timeIntervalSince1970), (saved?.stamp ?? 0) + 1)
+            next = MonthSnapshot(days: lastDays, today: today, stamp: stamp)
         }
+        if force || next != snapshot {
+            SharedStore.write(next.code, to: SharedStore.month)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        snapshot = next
+        checkWidget()
+    }
+
+    private func checkWidget() {
+        reportWidget()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.reportWidget() }
+    }
+
+    private func reportWidget() {
+        guard let snapshot else { return }
+        let plugin = Bundle.main.builtInPlugInsURL?.appendingPathComponent("SetlogWidget.appex")
+        let seen = SharedStore.read(SharedStore.seen).compactMap { Int($0) }.max()
+        let state: String
+        if plugin.map({ FileManager.default.fileExists(atPath: $0.path) }) != true {
+            state = "removed"
+        } else if let seen {
+            state = seen >= snapshot.stamp ? "ready" : "waiting"
+        } else {
+            state = SharedStore.hasGroup ? "unseen" : "missing"
+        }
+        web.evaluateJavaScript("window.setCalendarState?.('\(state)')", completionHandler: nil)
     }
 }
-

@@ -91,6 +91,10 @@ second.evaluate("db.log=[];save()")
 assert second.evaluate("window.testShares.at(-1).calendar.length")==0
 second.evaluate("go('settings');setCalendarState('missing');copyCalendar()")
 assert second.evaluate('window.testShares.at(-1).copyMonth')
-assert 'Appgruppen saknas' in second.locator('#widgetState').inner_text()
+assert 'reservkoden' in second.locator('#widgetState').inner_text()
+assert second.evaluate('window.testShares.some(x=>x.checkWidget)')
+for state in ['ready','waiting','unseen','missing','removed']:
+ second.evaluate('s=>setCalendarState(s)',state)
+ assert len(second.locator('#widgetState').inner_text())>20
 print("Automatic calendar bridge and manual fallback passed")
 b.close()

@@ -29,7 +29,7 @@ def prod(name,kind):
 app=prod("Setlog.app","wrapper.application")
 widget=prod("SetlogWidget.appex","wrapper.app-extension")
 files={}
-for name in ['App/Setlog.swift','Shared/Month.swift','Widget/SetlogWidget.swift','App/index.html','App/Icon60@2x.png','App/Icon60@3x.png','App/Info.plist','Widget/Info.plist','Shared/Setlog.entitlements']:
+for name in ['App/Setlog.swift','Shared/Month.swift','Shared/Store.swift','Widget/SetlogWidget.swift','App/index.html','App/Icon60@2x.png','App/Icon60@3x.png','App/Info.plist','Widget/Info.plist','Shared/Setlog.entitlements']:
     kind={'.swift':'sourcecode.swift','.plist':'text.plist.xml','.entitlements':'text.plist.entitlements','.html':'text.html','.png':'image.png'}[Path(name).suffix]
     files[name]=obj('PBXFileReference',lastKnownFileType=kind,path=name,sourceTree='<group>')
 products=obj('PBXGroup',children=[app,widget],name='Products',sourceTree='<group>')
@@ -43,7 +43,7 @@ def buildfile(name):
 def target(iswidget):
     name='SetlogWidget' if iswidget else 'Setlog'
     directory='Widget' if iswidget else 'App'
-    sources=[buildfile(directory+'/'+name+'.swift'),buildfile('Shared/Month.swift')]
+    sources=[buildfile(directory+'/'+name+'.swift'),buildfile('Shared/Month.swift'),buildfile('Shared/Store.swift')]
     resources=[] if iswidget else [buildfile(k) for k in files if k.endswith(('.html','.png'))]
     phases=[phase('PBXSourcesBuildPhase',sources),phase('PBXFrameworksBuildPhase',[]),phase('PBXResourcesBuildPhase',resources)]
     if not iswidget:
@@ -59,7 +59,7 @@ target(True)
 target(False)
 base=dict(SDKROOT='iphoneos',SUPPORTED_PLATFORMS='iphoneos iphonesimulator',IPHONEOS_DEPLOYMENT_TARGET='17.0',
           TARGETED_DEVICE_FAMILY='1',SWIFT_VERSION='5.0',CLANG_ENABLE_MODULES='YES',
-          GENERATE_INFOPLIST_FILE='NO',MARKETING_VERSION='3.2',CURRENT_PROJECT_VERSION='5',
+          GENERATE_INFOPLIST_FILE='NO',MARKETING_VERSION='3.2',CURRENT_PROJECT_VERSION='6',
           SWIFT_OPTIMIZATION_LEVEL='-O',SETLOG_ID='se.setlog.diary',SETLOG_GROUP='group.$(SETLOG_ID)',
           ENABLE_USER_SCRIPT_SANDBOXING='YES')
 cap={'SystemCapabilities':{'com.apple.ApplicationGroups.iOS':{'enabled':1}}}

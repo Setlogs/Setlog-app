@@ -2,6 +2,8 @@ name: Build Setlog
 on:
   push:
     branches: [main, setlog-widget]
+  pull_request:
+    branches: [setlog-widget]
   workflow_dispatch:
 permissions:
   contents: read
