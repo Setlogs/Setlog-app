@@ -25,7 +25,11 @@ assert ev("progression('week').muscles.calf.values.at(-1).change")is None
 assert ev("['2026-12-26','2026-12-28','2027-01-03','2027-01-04','2025-12-29','2024-12-30'].map(weekNumber).join()")=='52,53,53,1,1,1'
 click('Utveckling')
 assert page.locator('#progressLabel').inner_text()=='v.52'
-page.locator('#progressMap [data-area=ch]').first.click()
+ev("loadFilm()");page.wait_for_function("document.querySelector('canvas.bodymap')?.dataset.done")
+def tap(g):
+ x,y=ev("g=>{for(let y=.05;y<.98;y+=.012)for(let x=.02;x<.98;x+=.012)if(areaAt(x,y)===g&&areaAt(x+.01,y)===g)return [x,y]}",g)
+ page.locator('canvas.bodymap').first.click(position={k:v*page.locator('canvas.bodymap').first.bounding_box()[s] for k,v,s in (('x',x,'width'),('y',y,'height'))})
+tap('ch')
 text=page.locator('dialog').inner_text()
 assert '+20 %' in text and '50 kg × 10 → 60 kg × 10' in text and 'v.52' in page.locator('#chartValue').inner_text()
 page.locator('dialog .item',has_text='Bench Press').click()

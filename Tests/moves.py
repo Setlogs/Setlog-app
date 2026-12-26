@@ -8,11 +8,12 @@ page.on('pageerror',lambda e:errors.append(str(e)))
 page.set_default_timeout(3000)
 page.goto(Path('App/index.html').resolve().as_uri())
 ev=page.evaluate
+ev("loadFilm()")
 def click(t):page.get_by_text(t,exact=True).first.click()
 assert ev("moves.list.length")>=120
 assert ev("new Set(moves.list.map(m=>m.name.toLowerCase())).size===moves.list.length")
 assert ev("""moves.list.filter(m=>!m.motion||!labels[m.g]||m.how.length<15||m.tip.length<10||infer(m.name)[0]!==m.g||
- [0,.25,.5,.75,1].some(t=>moves.scene(m.motion,t,{},moves.build(m.motion).trail).some(p=>p.slice(1,6).flat().some(n=>!Number.isFinite(n))))).map(m=>m.name)""")==[]
+ [0,.25,.5,.75,1].some(t=>moves.scene(m.motion,t,moves.build(m.motion).trail).items.concat([[0,[...moves.scene(m.motion,t,[]).bones]]]).some(p=>p.slice(1,6).flat().some(n=>!Number.isFinite(n))))).map(m=>m.name)""")==[]
 assert ev("[preset].flatMap(()=>db.plan.flatMap(d=>d?.ex||[])).every(e=>moveFor(e.name))")
 assert ev("db.extra.flatMap(d=>d.ex).filter(e=>!moveFor(e.name)).map(e=>e.name)")==[]
 assert ev("moveFor('Leg press').name")=='45° Leg Press'
@@ -22,7 +23,8 @@ assert ev("[...shares('Triceps Kickback').keys()].join()==='tri' && shares('Upri
 ev('pick(0)')
 page.locator('.sortRow .item').first.click()
 assert page.locator('#sheetTitle').inner_text()=='Incline Smith Machine Press'
-ink="(()=>{paintDemo();const c=document.createElement('canvas');c.width=c.height=60;const g=c.getContext('2d');g.drawImage(film.canvas,0,0,60,60);const d=g.getImageData(0,0,60,60).data;let white=0,red=0;for(let i=0;i<d.length;i+=4){if(d[i]>250&&d[i+1]>250&&d[i+2]>250)white++;if(d[i]>150&&d[i+1]<100&&d[i+2]<100)red++}return [white,red]})()"
+page.wait_for_function('demo!==null')
+ink="(()=>{paintDemo();const c=document.createElement('canvas');c.width=c.height=60;const g=c.getContext('2d');g.drawImage(film.canvas,0,0,60,60);const d=g.getImageData(0,0,60,60).data;let white=0,red=0;for(let i=0;i<d.length;i+=4){if(d[i]>250&&d[i+1]>250&&d[i+2]>250)white++;if(d[i]>140&&d[i+1]<110&&d[i+2]<100)red++}return [white,red]})()"
 white,red=ev(ink)
 assert 1000<white<3500 and red>3,(white,red)
 before=ev('demo.at')

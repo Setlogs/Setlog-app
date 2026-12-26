@@ -104,6 +104,8 @@ Hela gränssnittet ligger i `App/index.html` och visas av en liten Swift-app. Wi
 
 **Bygg:** GitHub Actions bygger varje PR mot `main`. När något mergas till `main` läggs en ny IPA ut under Releases. På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Sätt `SETLOG_ID` och `SETLOG_GROUP` om du använder egna ID:n. Kör `python3 Tools/project.py` om du lägger till filer eller ändrar versionen.
 
+**Kroppen i 3D** är grundkroppen från [MakeHuman](https://github.com/makehumancommunity/makehuman), som är fri att använda (CC0). Musklerna, fibrerna och rörelserna är Setlogs egna. Skripten i `Tools/body` skapar modellen: sätt `MAKEHUMAN` till en kopia av deras repo och kör `paint.py`, `pack.py` och `embed.py body.json`.
+
 **Testa:** Webbtesterna behöver Python, Playwright och WebKit.
 
 ```
