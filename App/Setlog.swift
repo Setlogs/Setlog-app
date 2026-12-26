@@ -88,6 +88,7 @@ final class LogController: UIViewController, WKNavigationDelegate {
         }
         if data["checkWidget"] as? Bool == true { checkWidget() }
         if let s = data["share"] as? String { share(s) }
+        if let text = data["file"] as? String, let name = data["name"] as? String { shareFile(text, name: name) }
         if data["copyMonth"] as? Bool == true, let code = snapshot?.code {
             UIPasteboard.general.setItems([["public.utf8-plain-text":code]],
                 options:[.localOnly:true,.expirationDate:Date().addingTimeInterval(300)])
@@ -95,8 +96,18 @@ final class LogController: UIViewController, WKNavigationDelegate {
         }
     }
 
-    private func share(_ text:String) {
-        let sheet = UIActivityViewController(activityItems:[text], applicationActivities:nil)
+    private func shareFile(_ text: String, name: String) {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent((name as NSString).lastPathComponent)
+        do {
+            try Data(text.utf8).write(to: url, options: .atomic)
+            share(url)
+        } catch {
+            web.evaluateJavaScript("toast('Filen kunde inte skapas')", completionHandler: nil)
+        }
+    }
+
+    private func share(_ item: Any) {
+        let sheet = UIActivityViewController(activityItems: [item], applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = view
         present(sheet,animated:true)
     }

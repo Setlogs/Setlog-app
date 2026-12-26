@@ -14,7 +14,7 @@ assert not page.get_by_text('Idag körde jag').count()
 chips=page.locator('.todayChips button')
 assert chips.count()==10
 assert chips.first.inner_text()=='Legs B'
-plan=ev('JSON.stringify(db.plan)')
+plan=ev('JSON.parse(JSON.stringify(db.plan))')
 page.locator('.todayChips').get_by_text('Pull A',exact=True).click()
 assert ev("view==='home' && db.log.length===1 && db.log[0].name==='Pull A' && db.log[0].day==='2026-12-26' && db.log[0].ex.length===8")
 assert not chips.count()
@@ -29,7 +29,7 @@ click('＋ Lägg till')
 click('Simning')
 click('Spara pass')
 assert ev('logsAt(nowKey()).length')==2
-assert plan==ev('JSON.stringify(db.plan)')
+assert plan==ev('JSON.parse(JSON.stringify(db.plan))')
 ev("go('plan')")
 click('Mer')
 assert page.locator('dialog .item').count()==3

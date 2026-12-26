@@ -1,9 +1,9 @@
 name: Build Setlog
 on:
   push:
-    branches: [main, setlog-widget]
+    branches: [main]
   pull_request:
-    branches: [setlog-widget]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
 
   release:
     needs: ios
-    if: github.ref == 'refs/heads/setlog-widget'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

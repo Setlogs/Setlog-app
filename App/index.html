@@ -956,6 +956,14 @@
       .tool.trophy {
         background: #fbf0d2;
       }
+      .fileInput {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        padding: 0;
+        border: 0;
+      }
       [hidden] {
         display: none !important;
       }
@@ -1334,16 +1342,110 @@ Sunday: Rest`;
           .join('\n');
       }
       const native = window.webkit?.messageHandlers?.setlog;
-      let db = { plan: parse(preset), log: [], active: null, rest: 90, updated: 0 };
-      try {
-        const local = JSON.parse(localStorage.getItem('setlog.v1') || 'null');
-        if (local) db = local;
-      } catch {}
-      if (window.setlogInitial) {
-        const saved = JSON.parse(
+      const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+      const textOf = (v, fallback = '') => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : fallback);
+      const wholeSets = (v) => (Number.isInteger(v) && v > 0 && v <= 40 ? v : 1);
+      function cleanData(d) {
+        if (!isObject(d) || !Array.isArray(d.log)) throw Error('Filen är inte en säkerhetskopia från Setlog.');
+        const list = (v) => (Array.isArray(v) ? v.filter(isObject) : []);
+        const names = (v) => (Array.isArray(v) ? v.filter((g) => /^[a-z]+$/.test(g)) : undefined);
+        const cleanSet = (x) => {
+          const kg = textOf(x.kg).replace(',', '.'),
+            reps = textOf(x.reps);
+          return {
+            kg: /^\d{1,4}(\.\d{1,3})?$/.test(kg) ? kg : '',
+            reps: /^\d{1,3}$/.test(reps) ? reps : '',
+            ok: x.ok !== false,
+          };
+        };
+        const exercise = (e) => {
+          const out = { ...e, name: textOf(e.name, 'Övning'), groups: names(e.groups) };
+          if ('rest' in e) out.rest = Number.isFinite(e.rest) ? e.rest : null;
+          if ('n' in e) out.n = wholeSets(e.n);
+          if ('max' in e) out.max = wholeSets(e.max);
+          if ('target' in e) out.target = textOf(e.target, 'valfritt');
+          if ('sets' in e) out.sets = list(e.sets).map(cleanSet);
+          if ('rows' in e)
+            out.rows = list(e.rows).map((r) => ({ n: textOf(r.n), reps: textOf(r.reps), kg: textOf(r.kg) }));
+          return out;
+        };
+        const workout = (w) => ({
+          ...w,
+          name: textOf(w.name, 'Pass'),
+          orderLabel: typeof w.orderLabel === 'string' ? w.orderLabel : undefined,
+          ex: list(w.ex).map((e) => ({ n: 1, max: 1, target: 'valfritt', ...exercise(e) })),
+        });
+        const logged = (l) => ({
+          ...l,
+          name: textOf(l.name, 'Pass'),
+          day: /^\d{4}-\d\d-\d\d$/.test(l.day) ? l.day : undefined,
+          end: Number.isFinite(l.end) ? l.end : l.start,
+          minutes: Number.isFinite(l.minutes) ? l.minutes : undefined,
+          effort: textOf(l.effort),
+          note: textOf(l.note),
+          regions: names(l.regions),
+          ex: list(l.ex).map((e) => ({ sets: [], ...exercise(e) })),
+        });
+        const running = isObject(d.active) && Number.isFinite(d.active.start) && Array.isArray(d.active.ex);
+        const drafted = isObject(d.past) && Array.isArray(d.past.ex) && /^\d{4}-\d\d-\d\d$/.test(d.past.day);
+        return {
+          ...d,
+          plan: Array.isArray(d.plan)
+            ? Array.from({ length: 7 }, (_, i) => (isObject(d.plan[i]) ? workout(d.plan[i]) : null))
+            : parse(preset),
+          extra: list(d.extra).map(workout),
+          custom: list(d.custom).map((c) => ({ name: textOf(c.name, 'Övning'), g: textOf(c.g) })),
+          log: list(d.log)
+            .filter((l) => Number.isFinite(l.start))
+            .map(logged)
+            .sort((a, b) => b.start - a.start),
+          active: running
+            ? {
+                ...d.active,
+                name: textOf(d.active.name, 'Pass'),
+                note: textOf(d.active.note),
+                until: Number(d.active.until) || 0,
+                ex: list(d.active.ex).map((e) => ({
+                  n: 1,
+                  max: 1,
+                  target: 'valfritt',
+                  sets: [],
+                  ...exercise(e),
+                })),
+              }
+            : null,
+          past: drafted
+            ? {
+                ...d.past,
+                name: textOf(d.past.name),
+                note: textOf(d.past.note),
+                ex: list(d.past.ex).map((e) => ({ rows: [], ...exercise(e) })),
+              }
+            : null,
+          rest: Number.isFinite(d.rest) ? d.rest : 90,
+          updated: Number(d.updated) || 0,
+        };
+      }
+      let db = { plan: parse(preset), log: [], active: null, rest: 90, updated: 0 },
+        damaged = false;
+      for (const read of [
+        () => localStorage.getItem('setlog.v1'),
+        () =>
+          window.setlogInitial &&
           new TextDecoder().decode(Uint8Array.from(atob(window.setlogInitial), (c) => c.charCodeAt(0))),
-        );
-        if (saved.updated >= db.updated) db = saved;
+      ]) {
+        let raw;
+        try {
+          raw = read();
+          if (!raw) continue;
+          const saved = cleanData(JSON.parse(raw));
+          if (saved.updated >= db.updated) db = saved;
+        } catch {
+          damaged = true;
+          try {
+            localStorage.setItem('setlog.damaged', raw || window.setlogInitial || '');
+          } catch {}
+        }
       }
       let timeout;
       const hideToast = () => {
@@ -1495,8 +1597,12 @@ Sunday: Rest`;
         );
       }
       function histEx(name) {
+        const key = name.trim().toLowerCase();
         return db.log
-          .map((l) => ({ date: l.start, sets: l.ex.filter((e) => e.name === name).flatMap((e) => e.sets) }))
+          .map((l) => ({
+            date: l.start,
+            sets: l.ex.filter((e) => e.name.trim().toLowerCase() === key).flatMap((e) => e.sets),
+          }))
           .filter((l) => l.sets.length);
       }
       const showSet = (s) => (s.kg !== '' ? s.kg.replace('.', ',') + ' × ' : '') + s.reps;
@@ -1747,6 +1853,18 @@ Sunday: Rest`;
           $('notice').textContent = e.message;
           return;
         }
+        const known = new Map(
+          [...db.extra, ...db.plan].flatMap((d) => d?.ex || []).map((e) => [e.name.toLowerCase(), e]),
+        );
+        pending.forEach((d, i) =>
+          d?.ex.forEach((e) => {
+            const old =
+              db.plan[i]?.ex.find((x) => x.name.toLowerCase() === e.name.toLowerCase()) ||
+              known.get(e.name.toLowerCase());
+            if (old?.groups) e.groups = [...old.groups];
+            if (old?.rest != null) e.rest = old.rest;
+          }),
+        );
         pop(
           'Nytt schema',
           pending
@@ -1809,7 +1927,8 @@ Sunday: Rest`;
         if (!s.ok) {
           if (!/^[1-9]\d{0,2}$/.test(s.reps)) return toast('Ange antal reps först.');
           if (s.kg && !/^\d{1,4}(\.\d{1,3})?$/.test(s.kg)) return toast('Kontrollera vikten, t.ex. 17,5.');
-          a.until = Date.now() + restSecs(a.ex[i]) * 1000;
+          a.last = Date.now();
+          a.until = a.last + restSecs(a.ex[i]) * 1000;
           const e = a.ex[i],
             key = e.name.trim().toLowerCase(),
             done = [...db.log.flatMap((l) => l.ex), ...a.ex].filter((x) => x.name.trim().toLowerCase() === key),
@@ -1897,7 +2016,7 @@ Sunday: Rest`;
               day: focusDay,
               name: a.name,
               start: a.start,
-              end: Date.now(),
+              end: a.last && Date.now() - a.last > 2 * hour ? a.last : Date.now(),
               effort: effortValue(),
               note: a.note,
               ex,
@@ -1973,7 +2092,7 @@ Sunday: Rest`;
           `<div class="space"><label for="rest">Vilotimer efter markerat set</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0, 30, 60, 90, 120, 150, 180, 240, 300].map((t) => `<option value="${t}" ${t === db.rest ? 'selected' : ''}>${t ? t + ' sekunder' : 'Av'}</option>`).join('')}</select>
  <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
 ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Lägg till widgeten ”Setlog med kod”. Kopiera koden här, håll in widgeten, välj Redigera widget och klistra in den. Koden uppdateras inte själv, så kopiera en ny efter varje pass.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
- <h2>Träningslogg</h2><button class="btn" onclick="exportLog()">Exportera pass som CSV</button></div>`
+ <h2>Säkerhetskopia</h2><p>Innehåller alla pass, scheman och mallar. Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><button class="link" onclick="exportLog()">Exportera pass som CSV</button></div>`
         );
       }
       function exportLog() {
@@ -2003,12 +2122,49 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
                   a.note,
                 ]),
               );
-        share(
-          rows
-            .map((r) =>
-              r.map((v) => '"' + (/^\s*[=+@-]/.test(v) ? "'" : '') + String(v).replaceAll('"', '""') + '"').join(';'),
-            )
-            .join('\n'),
+        shareFile(
+          'setlog-' + nowKey() + '.csv',
+          '\ufeff' +
+            rows
+              .map((r) =>
+                r.map((v) => '"' + (/^\s*[=+@-]/.test(v) ? "'" : '') + String(v).replaceAll('"', '""') + '"').join(';'),
+              )
+              .join('\n'),
+        );
+      }
+      function shareFile(name, text) {
+        if (native) return native.postMessage({ file: text, name });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([text]));
+        link.download = name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+      const backup = () => shareFile('setlog-' + nowKey() + '.json', JSON.stringify(db));
+      async function restore(input) {
+        const file = input.files[0];
+        input.value = '';
+        if (!file) return;
+        let next;
+        try {
+          next = cleanData(JSON.parse(await file.text()));
+        } catch {
+          return toast('Filen är inte en säkerhetskopia från Setlog.');
+        }
+        confirmAct(
+          'Läs in säkerhetskopia?',
+          'Den har ' + next.log.length + ' pass. Appens ' + db.log.length + ' pass, schema och mallar ersätts.',
+          'Ersätt allt',
+          () => {
+            db = next;
+            for (const a of db.log) a.day ??= keyDay(a.start);
+            db.includesDefaults = true;
+            choice = today();
+            track = '';
+            save();
+            go('home');
+            toast('Säkerhetskopian är inläst');
+          },
         );
       }
 
@@ -2085,7 +2241,12 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         [/press|push.up|armhäv|dip|bänk|incline db|incline dumbbell/, 'ch tri:.5 sh:.4'],
         [/sit.up|knee raise|crunch|dead bug|twist|plank|mage/, 'abs'],
       ];
+      const shareCache = new Map();
       function shares(name) {
+        if (!shareCache.has(name)) shareCache.set(name, findShares(name));
+        return shareCache.get(name);
+      }
+      function findShares(name) {
         const key = name.toLowerCase(),
           first = catalog.find((c) => c.name.toLowerCase() === key)?.g;
         const guess = matchers.find(([r]) => r.test(key))?.[1] || '';
@@ -2617,6 +2778,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
       }
 
       let draft,
+        draftStart = '',
         slot,
         returnTo,
         searchTarget,
@@ -2713,10 +2875,16 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         returnTo = view;
         slot = i;
         draft = clone(cards()[i] || { name: 'Eget pass', ex: [] });
+        draftStart = JSON.stringify(draft);
         go('builder');
       }
+      function cancelPlan() {
+        const leave = () => go(returnTo);
+        if (JSON.stringify(draft) === draftStart) leave();
+        else confirmAct('Kasta ändringarna?', 'Ändringarna i passet sparas inte.', 'Kasta', leave);
+      }
       function buildView() {
-        return `<div class="bar"><button class="link" onclick="go(returnTo)">Avbryt</button><h2>Redigera pass</h2><button class="link" onclick="storePlan()">Spara</button></div><div class="space"><input aria-label="Passnamn" maxlength="60" value="${esc(draft.name)}" oninput="draft.name=this.value"></div>
+        return `<div class="bar"><button class="link" onclick="cancelPlan()">Avbryt</button><h2>Redigera pass</h2><button class="link" onclick="storePlan()">Spara</button></div><div class="space"><input aria-label="Passnamn" maxlength="60" value="${esc(draft.name)}" oninput="draft.name=this.value"></div>
  ${exerciseRows(draft)}
  <button class="btn soft topspace" onclick="browseMoves(-1)">＋ Lägg till övning</button>`;
       }
@@ -3294,6 +3462,12 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
       }
       render();
       syncMonth(true);
+      if (damaged)
+        toast(
+          db.log.length
+            ? 'En skadad kopia hoppades över. Dina pass finns kvar.'
+            : 'Sparad data gick inte att läsa. Läs in en säkerhetskopia i Inställningar.',
+        );
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           tick();

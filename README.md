@@ -1,72 +1,106 @@
-# Setlog 3.2 · WidgetKit
+# Setlog
 
-Detta är källkod för iOS 17 eller senare. Setlog och kalenderwidgeten byggs tillsammans. Ingen extra widgetapp krävs. Projektet innehåller en Swift-värd för den tidigare lokala träningsloggen, en SwiftUI-widget och ett arbetsflöde för GitHub Actions.
+Setlog är en träningslogg för iPhone med schema, muskelkarta, PR-troféer och en widget för hemskärmen. Allt sparas i telefonen. Appen har inget konto och ingen server.
 
-## Bygg på Bazzite
+<p>
+<img src="docs/idag.png" width="240" alt="Startsidan med dagens pass">
+<img src="docs/pass.png" width="240" alt="Ett pågående pass med set, reps och vikt">
+<img src="docs/muskler.png" width="240" alt="Muskelkartan med vila per muskel">
+</p>
 
-Kör `bash Tools/bazzite.sh` från den uppackade projektmappen. Du behöver Git och GitHub CLI (gh). Skriptet använder GitHubs egen inloggning och frågar innan det skapar ett nytt privat repo och skickar källfilerna. GitHub Actions måste vara tillåtet och ha tillgängliga macOS-minuter. Om GitHub nekar ändring av arbetsflödet, kontrollera behörigheten för workflow med `gh auth status`. Lämna aldrig ut inloggningsuppgifter eller signeringscertifikat i chatten. Byggfilen laddas ner till aktuell mapp. Inga träningsloggar från telefonen ingår.
+**[Ladda ner senaste Setlog (.ipa)](https://github.com/Setlogs/Setlog-app/releases/latest)**
 
-Om du redan använder ett privat GitHub-repo, lägg projektets innehåll inklusive .github/workflows/ios.yml i roten på grenen main. Pusha till main eller välj Actions → Build Setlog → Run workflow. Hämta Setlog-iPhone under Artifacts och packa upp zip-filen. Byggen från grenen setlog-widget läggs också ut som en IPA-fil under Releases → Setlog för iPhone.
+## Installera
 
-På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Resultatet blir build/Setlog-3.2.ipa. Tools/project.py återskapar det inkluderade Xcode-projektet om du ändrar projektstrukturen.
+Du behöver en iPhone med iOS 17 eller senare. Setlog finns inte i App Store. IPA-filen måste därför signeras för din telefon med en signeringstjänst eller ett eget Apple-konto.
 
-## Installation och signering
+1. Ladda ner `Setlog-3.2.ipa` från [senaste versionen](https://github.com/Setlogs/Setlog-app/releases/latest), eller kopiera länken om din signeringstjänst kan hämta appar via länk:
 
-Byggskriptet ger appen och tillägget en lokal ad hoc-signatur för omsignering. Det ger ingen signeringsprofil för din iPhone. Vid omsignering måste huvudappen och PlugIns/SetlogWidget.appex båda finnas kvar och signeras korrekt. Automatisk delning kräver att appen och tillägget har en gemensam appgrupp eller nyckelringsgrupp. Det är inte verifierat vilka inställningar Signulous bevarar.
+   ```
+   https://github.com/Setlogs/Setlog-app/releases/download/latest/Setlog-3.2.ipa
+   ```
 
-För egen Apple-signering kan du öppna Setlog.xcodeproj och välja team för båda målen. Sätt SETLOG_ID och SETLOG_GROUP till dina registrerade värden i projektets Build Settings. Standard är se.setlog.diary och group.se.setlog.diary. Kontrollera App Groups under Signing & Capabilities för båda målen. Vid användning av byggskriptet kan samma värden sättas med miljövariabler.
+2. Signera filen. **Behåll apptillägg (PlugIns)**, annars försvinner widgeten.
+3. Installera appen. Om iPhone säger att utvecklaren inte är betrodd går du till Inställningar → Allmänt → VPN och enhetshantering och godkänner den.
+4. Öppna Setlog en gång innan du lägger till widgeten.
 
-Behåll tidigare app-ID och signeringsteam vid en uppdatering om möjligt. Exportera din befintliga historik och ditt schema innan du uppdaterar. Radera inte den gamla appen först. Omsignering med annan identitet kan ge en separat installation. CSV är en läsbar kopia, ingen automatisk återställning.
+### Uppdatera utan att förlora dina pass
 
-## Lägg till widgeten
+1. Gå till Inställningar i Setlog och tryck på **Spara säkerhetskopia**.
+2. Signera den nya versionen med samma konto och app-ID som förut.
+3. Installera ovanpå den gamla appen. Ta inte bort den först, för då raderas dina pass.
 
-1. Öppna appen en gång. Ta bort widgetar från äldre versioner och lägg till **Setlog** i liten, mellan eller stor storlek.
-2. Under Inställningar → Hemskärm står det om widgeten har hämtat dina senaste pass. Appen provar appgruppen i byggets inställningar, grupperna i signeringsprofilen och nyckelringen. Minst en av dem måste vara gemensam för appen och tillägget efter signeringen.
-3. Om appen inte når widgeten lägger du till **Setlog med kod**, kopierar reservkoden i Inställningar → Hemskärm, håller in widgeten, väljer Redigera widget och klistrar in den. Koden är en ögonblicksbild, så kopiera en ny efter varje pass. Den är inte krypterad och innehåller bara kalenderprickar och veckosammanställning. Om tillägget togs bort vid signeringen hjälper ingen kod.
+Hamnade den nya versionen som en separat app? Öppna den och välj **Läs in säkerhetskopia**.
 
-## Funktioner och integritet
+### Lägg till widgeten
 
-Under **Vad körde du idag?** på startsidan loggar du dagens pass med ett tryck. Tryck på Ångra om det blev fel. Välj **Annat** för andra träningsformer eller för att ange tid och känsla. Under **Kalender → Lägg in gammalt pass** väljer du datum och fyller i övning, set, reps och vikt. Sparade pass kan rättas med **Redigera pass**. **Byt pass** frångår dagens förslag och innehåller även Fritt pass. Import, textredigering och delning av schemat finns under **Schema → Mer**. Muskelkartan visar uppskattade muskelgrupper och kan ändras per övning.
+Håll in hemskärmen, lägg till en widget och välj **Setlog**. Den visar månadens pass, veckostreaken och antalet PR.
 
-Båda kartorna finns under **Muskler**. De visar alla 15 muskelgrupper oavsett vilket pass du valt. Varje sparat set ger varje markerad muskelgrupp reps × (1 + kg / 10) XP. Tre set med 8 reps och 20 kg ger 72 XP. Utan angiven vikt räknas en poäng per rep. Seten summeras över hela loggen innan poängen avrundas nedåt till ett heltal. Snabbloggar utan set påverkar kalendern och kan påverka vilan, men ger ingen XP. Spelnivån beskriver loggad träningsvolym och mäter inte muskeltillväxt.
+Under Inställningar → Hemskärm i appen står det om widgeten har hämtat dina senaste pass. Om signeringen hindrar appen och widgeten från att dela data finns reserven **Setlog med kod**: kopiera koden i appen, håll in widgeten, välj Redigera widget och klistra in den. Koden måste kopieras på nytt efter varje pass.
 
-Vila visar tiden per muskelgrupp. På startsidan visas återstående tid för den muskel som har längst tid kvar i det valda passet.
+## Så använder du appen
 
-Övningar kan bara flyttas och bytas efter att du tryckt på **Redigera**. Dra i de sex prickarna eller tryck på dem och välj plats. Veckodagar och mallar flyttas på samma sätt under Schema. **Byt** visar alternativ för samma primära muskelgrupp. Under pågående pass ligger ifyllda set kvar på den gamla övningen och tomma set går till den nya. Ändringar i ett pågående pass påverkar bara det passet. Ändringar i ett sparat pass gäller när du trycker på Spara.
+| Flik | Vad du gör där |
+|---|---|
+| **Idag** | Startar dagens pass, byter pass eller loggar passet med ett tryck under *Vad körde du idag?* |
+| **Schema** | Bygger veckan och egna mallar. Under *Mer* kan du importera, redigera som text och dela. |
+| **Muskler** | Ser nivå och kvarvarande vila för 15 muskelgrupper. |
+| **Kalender** | Ser månaden och alla pass. Här lägger du också in gamla pass. |
+| **Utveckling** | Följer vikten i varje övning. |
 
-Vilan beror på hur mycket muskeln har tränats. Den primära muskeln i en övning får hela set och hjälpande muskler en andel, till exempel 20 % för baksida lår i 45° Back Extension. Lätt pass räknas som 0,75, lagom som 1 och tungt som 1,25. Vid sex hela set eller mer gäller full vila, annars full vila × (set ÷ 6)^0,8. Den längsta kvarvarande vilan gäller, så ett lätt pass förkortar inte vilan från ett hårt. Snabbloggar räknar med antalet planerade set, eller tre om det saknas. Andelarna och formeln är Setlogs egna uppskattningar.
+**Under ett pass** fyller du i kg och reps och bockar av varje set. Då startar vilotimern. Tryck på *Redigera* för att flytta, byta eller ändra övningar. Ett pass som du glömt att avsluta får sluttiden från det sista avbockade setet.
 
-De fulla vilotiderna 48, 60 och 72 timmar är appens planeringsvärden. [ACSM:s vägledning för unga](https://acsm.org/wp-content/uploads/2025/02/NYSHSI-Youth-Resistance-Training-PDF.pdf#page=2) ger ett allmänt intervall. [Översikten om återhämtning mellan styrkepass](https://pubmed.ncbi.nlm.nih.gov/38689583/) beskriver hur träningsvolym och val av övningar kan påverka tiden. Fördelningen per muskel är en uppskattning. Under en muskel visas också ditt eget genomsnitt från slutet av ett styrkepass till början av nästa med samma muskel. Pass utan känd start- och sluttid utelämnas från snittet.
+**Schema som text** skrivs med en rad per pass:
 
-Kalendern visar enbart aktuell månad med måndag i vänstra kolumnen. Ljusgrönt är en dag med minst ett sparat pass. Alla andra dagar är grågröna. Ingen vilologg krävs. Veckor räknas måndag–söndag. Pågående vecka utan pass bryter inte följden förrän veckan har tagit slut. Lågans storlek och färg styrs av veckor. Historiken, vikterna och anteckningarna lagras i själva appen. Widgeten får månadens bitmönster, uppgifter för veckoräkningen och antalet PR.
+```
+Måndag - Push: Bench Press 3x8, Lateral Raise 3x10-12
+Tisdag - Pull: Lat Pulldown 3x10, Hammer Curl 2x8-12
+Onsdag: Vila
+```
 
-Ett PR räknas när den högsta vikten i en övning är högre än i alla tidigare pass med samma övning. Första passet med vikt är utgångsläget. Varje övning kan ge högst ett PR per pass. Antalet räknas fram ur loggen, så gamla, ändrade och raderade pass räknas om.
+## Så räknar appen
 
-## Underlag per muskelgrupp
+- **PR:** Du får en trofé när din högsta vikt i en övning slår alla tidigare pass. Första passet med vikt är startvärdet, och varje övning ger högst en trofé per pass.
+- **Veckostreak:** Räknar veckor i rad, måndag till söndag, med minst ett pass. En pågående vecka bryter inte streaken.
+- **XP:** Varje set ger reps × (1 + kg ÷ 10) till alla muskler som övningen tränar. XP visar loggad träning, inte muskeltillväxt.
+- **Vila:** Beror på antalet set, hur mycket muskeln hjälper till och hur passet kändes. Tiderna är uppskattningar, inte medicinska råd. [Läs hur vilan räknas och vilka studier som ligger bakom](docs/vila.md).
 
-Timmarna är avrundade planeringsvärden som Setlog använder, inte genomsnitt från studierna. 60 timmar är mitten av det allmänna intervallet. Flera av studierna gäller vuxna och ovanligt krävande träningspass. En enskild mätning av muskelstyrka, ömhet eller svullnad kan inte avgöra när du är återhämtad. Tabellen visar full vila efter hård träning.
+Gamla, ändrade och raderade pass räknas alltid om.
 
-| Muskelgrupp | Setlog | Vad forskarna undersökte |
-|---|---|---|
-| Bröst | 72 h | Efter åtta set bänkpress till utmattning var bröstmusklernas maximala kraft fortfarande nedsatt vid 72 timmar. Ett vanligt pass kan ge ett annat resultat. [Studie](https://pubmed.ncbi.nlm.nih.gov/28029681/) |
-| Axlar | 60 h | En studie av styrkelyftare följde tryckömhet i främre delen av axeln i 48 timmar. Den säger mindre om sidan och baksidan av axeln. [Studie](https://pmc.ncbi.nlm.nih.gov/articles/PMC8152222/) |
-| Biceps | 60 h | Efter preacher curls var styrkan fortfarande nedsatt efter 24 timmar. Efter rodd var den tillbaka på utgångsnivån vid samma mätning. [Studie](https://pubmed.ncbi.nlm.nih.gov/25807025/) |
-| Triceps | 60 h | Efter ett tungt bänkpass var triceps arbetskapacitet lägre vid 48 timmar, trots att maximal kraft kom tillbaka tidigare. Studien visade ingen säker skillnad i återhämtning mellan bröst och triceps. [Studie](https://pubmed.ncbi.nlm.nih.gov/28029681/) |
-| Underarmar | 48 h | Efter bromsande handledsövningar var styrkan lägre vid 24 timmar. Vissa uppgifter kändes fortfarande jobbigare efter 48 timmar. [Studie](https://pubmed.ncbi.nlm.nih.gov/20145740/) |
-| Mage | 48 h | I en studie av nio muskelgrupper gav samma bromsande träning mindre påverkan andra gången. Studien ger ingen exakt vilotid för vanliga crunches. [Studie](https://pubmed.ncbi.nlm.nih.gov/30663816/) |
-| Övre rygg | 60 h | Olika delar av övre kappmuskeln reagerade olika efter bromsande träning. Forskarna mätte bland annat stelhet efter 24 timmar, vilket inte visar när all styrka är tillbaka. [Studie](https://pubmed.ncbi.nlm.nih.gov/29395631/) |
-| Lats | 60 h | Efter träning med svänghjul var breda ryggmuskeln ömmare både efter 24 och 48 timmar. Ömhet och nedsatt styrka är olika mått. [Studie](https://pmc.ncbi.nlm.nih.gov/articles/PMC13343284/) |
-| Ländrygg | 60 h | Efter ryggövningar som gav träningsvärk var ryggsträckarnas styrka lägre vid mätningen 24–36 timmar senare. [Studie](https://pubmed.ncbi.nlm.nih.gov/30859320/) |
-| Säte | 72 h | En studie mätte hur stora sätesmuskeln arbetade under knäböj dagen efter ett benpass. Den fastställde ingen sluttid för återhämtning. Setlog använder ett längre riktmärke för tunga flerledsövningar. [Studie](https://pubmed.ncbi.nlm.nih.gov/31156751/) |
-| Framsida lår | 60 h | I ett försök var maximal kraft tillbaka efter 24 timmar för benspark och 48 timmar för benpress. Svullnaden i en del av muskeln varade längre. [Studie](https://pmc.ncbi.nlm.nih.gov/articles/PMC10286608/) |
-| Baksida lår | 72 h | Efter en krävande kombination av hopp och lårcurl var styrkan som mest påverkad efter 24–48 timmar. Vissa mått tog mer än tre dygn att återställa. [Studie](https://pmc.ncbi.nlm.nih.gov/articles/PMC3772585/) |
-| Insida lår | 48 h | I en studie av unga fotbollsspelare var styrkan i ett test tillbaka efter 24 timmar. Det går inte att direkt överföra resultatet till höftadduktion i maskin. [Studie](https://pmc.ncbi.nlm.nih.gov/articles/PMC13215229/) |
-| Utsida höft | 48 h | Efter löpintervaller hade en grupp löpare fortfarande nedsatt styrka utåt i höften nästa dag. Studien gällde löpning, så underlaget för höftabduktion i maskin är indirekt. [Studie](https://doi.org/10.3389/fspor.2022.830278) |
-| Vader | 60 h | Efter gång baklänges i nedförsbacke var vadmuskelns passiva spänning som högst vid 24 timmar och lägre vid 48 timmar. Det visar inte exakt när du kan göra tåhävningar igen. [Studie](https://pubmed.ncbi.nlm.nih.gov/17468585/) |
+## Dina data
 
-## Tester
+Pass, vikter och anteckningar ligger bara i telefonen. Appen skickar ingenting vidare. Länkarna till studier öppnas i webbläsaren först när du trycker på dem.
 
-- `swiftc -parse-as-library Shared/Month.swift Tests/MonthTests.swift -o /tmp/setlog-check && /tmp/setlog-check`
-- Med Python, Playwright och WebKit installerade, kör `python3 Tests/test.py`, `python3 Tests/flows.py`, `python3 Tests/atlas.py`, `python3 Tests/reorder.py`, `python3 Tests/past.py`, `python3 Tests/records.py`, `python3 Tests/rest.py` och `python3 Tests/today.py`.
-- Byggskriptet kör även kalenderproven på macOS, verifierar appens tillägg, plattform, appgruppsinställning, binärformat, paketering och lokala signaturer. De kontrollerna ersätter inte en fysisk installation.
+- **Säkerhetskopia** (`.json`) innehåller allt och kan läsas in igen. Filen är inte krypterad.
+- **CSV** är för Excel och liknande. Den kan inte läsas in i Setlog.
 
+## Vanliga problem
+
+| Problem | Lösning |
+|---|---|
+| Widgeten finns inte i listan | Öppna Setlog en gång. Finns den ändå inte togs PlugIns bort vid signeringen. Signera om. |
+| Widgeten visar gamla pass | Öppna Setlog. Hjälper inte det tar du bort widgeten och lägger till den igen. |
+| Appen går inte att öppna | Signeringen har troligen gått ut. Signera om och installera ovanpå. |
+| ”Sparad data gick inte att läsa” | Läs in din senaste säkerhetskopia under Inställningar. |
+
+## För utvecklare
+
+Hela gränssnittet ligger i `App/index.html` och visas av en liten Swift-app. Widgeten är skriven i SwiftUI.
+
+| Mapp | Innehåll |
+|---|---|
+| `App/` | Appen och Swift-koden runt den |
+| `Widget/` | Hemskärmswidgeten |
+| `Shared/` | Kalenderlogik och delning mellan app och widget |
+| `Tests/` | Webbtester och kalendertest |
+| `Tools/` | Byggskript och skript som skapar Xcode-projektet |
+
+**Bygg:** GitHub Actions bygger varje PR mot `main`. När något mergas till `main` läggs en ny IPA ut under Releases. På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Sätt `SETLOG_ID` och `SETLOG_GROUP` om du använder egna ID:n. Kör `python3 Tools/project.py` om du lägger till filer eller ändrar versionen.
+
+**Testa:** Webbtesterna behöver Python, Playwright och WebKit.
+
+```
+pip install playwright
+playwright install webkit
+for test in Tests/*.py; do python3 "$test"; done
+```
