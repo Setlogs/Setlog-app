@@ -26,13 +26,13 @@ Behåll tidigare app-ID och signeringsteam vid en uppdatering om möjligt. Expor
 
 ## Funktioner och integritet
 
-Tryck på Byt pass för att frångå dagens förslag, Fritt pass för att välja övningar eller Idag körde jag … för att logga i efterhand. Din tidigare PPL och textimport finns kvar. Muskelkartan visar uppskattade muskelgrupper och kan ändras per övning.
+Under **Vad körde du idag?** på startsidan loggar du dagens pass med ett tryck. Tryck på Ångra om det blev fel. Välj **Annat** för andra träningsformer eller för att ange tid och känsla. **Byt pass** frångår dagens förslag och innehåller även Fritt pass. Import, textredigering och delning av schemat finns under **Schema → Mer**. Muskelkartan visar uppskattade muskelgrupper och kan ändras per övning.
 
 Båda kartorna finns under **Muskler**. De visar alla 15 muskelgrupper oavsett vilket pass du valt. Varje sparat set ger varje markerad muskelgrupp reps × (1 + kg / 10) XP. Tre set med 8 reps och 20 kg ger 72 XP. Utan angiven vikt räknas en poäng per rep. Seten summeras över hela loggen innan poängen avrundas nedåt till ett heltal. Snabbloggar utan set påverkar kalendern och kan påverka vilan, men ger ingen XP. Spelnivån beskriver loggad träningsvolym och mäter inte muskeltillväxt.
 
 Vila visar tiden per muskelgrupp. På startsidan visas återstående tid för den muskel som har längst tid kvar i det valda passet.
 
-Dra i de sex prickarna för att flytta en övning, en veckodag i splitten eller en mall i biblioteket. Du kan också trycka på handtaget och välja plats. **Byt** visar alternativ för samma primära muskelgrupp. Under pågående pass ligger ifyllda set kvar på den gamla övningen. Tomma set går till den nya övningen. Ändringar i ett pågående pass påverkar bara det passet. På startsidan utan pågående pass sparas ändringarna direkt i det valda passet. I redigeraren väljer du Spara.
+Övningar kan bara flyttas och bytas efter att du tryckt på **Redigera**. Dra i de sex prickarna eller tryck på dem och välj plats. Veckodagar och mallar flyttas på samma sätt under Schema. **Byt** visar alternativ för samma primära muskelgrupp. Under pågående pass ligger ifyllda set kvar på den gamla övningen och tomma set går till den nya. Ändringar i ett pågående pass påverkar bara det passet. Ändringar i ett sparat pass gäller när du trycker på Spara.
 
 De fasta tiderna 48, 60 och 72 timmar är appens planeringsvärden. [ACSM:s vägledning för unga](https://acsm.org/wp-content/uploads/2025/02/NYSHSI-Youth-Resistance-Training-PDF.pdf#page=2) ger ett allmänt intervall. [Översikten om återhämtning mellan styrkepass](https://pubmed.ncbi.nlm.nih.gov/38689583/) beskriver hur träningsvolym och val av övningar kan påverka tiden. Fördelningen per muskel är en uppskattning. Under en muskel visas också ditt eget genomsnitt från slutet av ett styrkepass till början av nästa med samma muskel. Pass utan känd start- och sluttid utelämnas från snittet.
 
@@ -63,6 +63,6 @@ Timmarna är avrundade planeringsvärden som Setlog använder, inte genomsnitt f
 ## Tester
 
 - `swiftc -parse-as-library Shared/Month.swift Tests/MonthTests.swift -o /tmp/setlog-check && /tmp/setlog-check`
-- Med Python, Playwright och WebKit installerade, kör `python3 Tests/test.py`, `python3 Tests/flows.py`, `python3 Tests/atlas.py` och `python3 Tests/reorder.py`.
+- Med Python, Playwright och WebKit installerade, kör `python3 Tests/test.py`, `python3 Tests/flows.py`, `python3 Tests/atlas.py`, `python3 Tests/reorder.py` och `python3 Tests/today.py`.
 - Byggskriptet kör även kalenderproven på macOS, verifierar appens tillägg, plattform, appgruppsinställning, binärformat, paketering och lokala signaturer. De kontrollerna ersätter inte en fysisk installation.
 

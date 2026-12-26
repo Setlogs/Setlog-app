@@ -22,7 +22,7 @@ ev('pick(0)')
 click('Byt pass')
 el('dialog .item:nth-of-type(2)')
 assert ev('picked().name')=='Pull'
-click('Idag körde jag …')
+click('Annat')
 el('dialog .item')
 el('#qex .item')
 click('45')
@@ -54,13 +54,14 @@ assert ev('db.plan[0].ex.length')==9
 assert ev('db.plan[0].ex[0].rest')==150
 ev('pick(0)')
 click('Starta pass')
+click('Redigera')
 el('button[aria-label="Redigera övning"]')
 click('Byt övning')
 page.fill('#findMove','Press')
 el('#results button')
 assert ev('db.active.ex[0].name')=='Bench Press'
 assert ev('db.plan[0].ex[0].name')!='Bench Press'
-click('＋ Övning')
+click('＋ Lägg till övning')
 page.fill('#findMove','Mitt test')
 click('Skapa egen övning')
 click('Mage')
@@ -68,7 +69,8 @@ click('Spara ändringar')
 assert ev('db.active.ex.at(-1).groups.includes("abs")')
 click('Kasta pass')
 click('Kasta')
-click('Fritt pass')
+click('Byt pass')
+click('＋ Fritt pass')
 el('#results button')
 assert ev('db.active.ex.length')==1
 assert not errors,errors

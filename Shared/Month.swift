@@ -52,7 +52,6 @@ struct MonthSnapshot: Equatable {
         weeks = n
     }
 
-    // Only the monthly bit mask and week summary are shared. No sets, weights or notes.
     var code: String {
         [first,bits,latest,weeks].map { String($0, radix: 36, uppercase: true) }.joined(separator: ".")
     }

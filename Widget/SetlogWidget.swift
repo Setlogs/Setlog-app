@@ -42,7 +42,6 @@ struct Provider: AppIntentTimelineProvider {
         let start = cal.startOfDay(for:now)
         let data = load(configuration)
         var entries = [CalendarEntry(date:now,snapshot:data)]
-        // Prepare midnight entries in advance, including a possible month or week change.
         for n in 1...8 {
             if let date = cal.date(byAdding:.day,value:n,to:start) {
                 entries.append(CalendarEntry(date:date,snapshot:data))

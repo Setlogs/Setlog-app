@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Upload only the bundled source to a NEW private repository. Never force-push.
 set -euo pipefail
 project=$(cd "$(dirname "$0")/.." && pwd)
 output="${SETLOG_OUTPUT:-$PWD}"

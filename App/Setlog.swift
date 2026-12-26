@@ -69,8 +69,6 @@ final class LogController: UIViewController, WKNavigationDelegate {
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { loadDiary() }
 
-    // Open only intentional taps on cited papers in the external browser.
-    // The local training log and its script bridge stay on the bundled page.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
