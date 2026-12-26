@@ -1,0 +1,3479 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Setlog</title>
+    <style>
+      :root {
+        --ink: #171f1d;
+        --green: #084f47;
+        --mint: #c7f4e0;
+        --paper: #f7f6f1;
+        --faint: #e8e9e1;
+        --muted: #606d67;
+        --line: #dedfd6;
+        --surface: #fffefa;
+        --safe: env(safe-area-inset-bottom, 0px);
+        --top: env(safe-area-inset-top, 0px);
+        font:
+          16px -apple-system,
+          BlinkMacSystemFont,
+          'Helvetica Neue',
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        -webkit-text-size-adjust: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      body {
+        padding: calc(var(--top) + 12px) 18px calc(var(--safe) + 106px);
+        max-width: 620px;
+        margin: auto;
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        padding: 0;
+        touch-action: manipulation;
+        font-weight: 600;
+        transition:
+          opacity 0.15s,
+          transform 0.15s;
+      }
+      button:active {
+        opacity: 0.7;
+        transform: scale(0.975);
+      }
+      .bar,
+      .row,
+      .logo,
+      .btn,
+      .round,
+      .tool,
+      .item,
+      .tabs button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bar {
+        justify-content: space-between;
+        min-height: 44px;
+      }
+      .bar > * {
+        min-width: 0;
+      }
+      .logo {
+        font-size: 24px;
+        letter-spacing: -1.3px;
+        font-weight: 750;
+        gap: 8px;
+      }
+      .logo i {
+        color: var(--green);
+        transform: rotate(-32deg);
+      }
+      h1,
+      h2,
+      .hero strong {
+        font:
+          500 36px/1.1 Georgia,
+          'Times New Roman',
+          serif;
+        letter-spacing: -1.4px;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font-size: 26px;
+        letter-spacing: -0.7px;
+      }
+      h3 {
+        font-size: 16px;
+        letter-spacing: -0.3px;
+        line-height: 1.28;
+        overflow-wrap: anywhere;
+      }
+      p,
+      small {
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      small {
+        font-size: 13px;
+      }
+      .caps,
+      .num {
+        font:
+          600 11px/1.4 ui-monospace,
+          Menlo,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 1.1px;
+      }
+      .caps {
+        color: var(--muted);
+      }
+      .num {
+        font-size: 13px;
+        letter-spacing: -0.3px;
+        text-transform: none;
+        color: var(--green);
+        white-space: nowrap;
+      }
+      .round,
+      .tool {
+        width: 42px;
+        height: 42px;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--faint);
+        color: var(--green);
+        flex-shrink: 0;
+      }
+      .tool {
+        border-radius: 13px;
+        background: #e8f0ea;
+      }
+      .right {
+        margin-left: auto;
+      }
+      .hero {
+        background: var(--green);
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        padding: 21px;
+        color: white;
+        isolation: isolate;
+      }
+      .hero .caps {
+        color: var(--mint);
+      }
+      .hero strong {
+        display: block;
+        font-size: 46px;
+        margin: 12px 0 5px;
+        max-width: 96%;
+      }
+      .hero p {
+        color: #e1f3eb;
+      }
+      .hero > svg {
+        position: absolute;
+        right: -58px;
+        top: -28px;
+        z-index: -1;
+        opacity: 0.5;
+      }
+      .btn {
+        padding: 0 16px;
+        justify-content: center;
+        min-height: 50px;
+        background: var(--green);
+        color: white;
+        border-radius: 15px;
+        width: 100%;
+        font-size: 15px;
+      }
+      .hero .btn {
+        margin-top: 22px;
+        background: var(--mint);
+        color: #093e38;
+      }
+      .soft {
+        background: #e3efe8;
+        color: var(--green);
+      }
+      .sub {
+        margin: 22px 0 7px;
+      }
+      .link {
+        color: var(--green);
+        font-size: 14px;
+        padding: 10px 0;
+      }
+      .item {
+        width: 100%;
+        text-align: left;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+        line-height: 1.35;
+        letter-spacing: -0.25px;
+      }
+      .item span {
+        overflow-wrap: anywhere;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .item small {
+        display: block;
+        margin-top: 3px;
+      }
+      .item .tool {
+        width: 38px;
+        height: 38px;
+      }
+      .tabs,
+      .foot {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-around;
+        max-width: 620px;
+        margin: auto;
+        background: #fffefaef;
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid var(--line);
+        padding: 9px 14px calc(9px + var(--safe));
+      }
+      .tabs button {
+        flex-direction: column;
+        gap: 4px;
+        font-size: 11px;
+        color: var(--muted);
+        width: 25%;
+        padding: 5px;
+        border-radius: 14px;
+      }
+      .tabs .on {
+        color: var(--green);
+        background: #e5f2ea;
+      }
+      .foot {
+        gap: 12px;
+        align-items: center;
+      }
+      .foot .btn {
+        flex: 1;
+      }
+      .foot .link {
+        min-width: 70px;
+      }
+      .panel {
+        margin: 14px 0;
+        background: var(--surface);
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+      }
+      .space {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .empty {
+        padding: 34px 14px;
+        text-align: center;
+      }
+      .empty p {
+        margin: 12px 0;
+      }
+      textarea,
+      select,
+      input {
+        border-radius: 12px;
+        background: var(--surface);
+        border: 1px solid #d5dad3;
+        padding: 12px;
+        font-size: 16px;
+        outline-color: var(--green);
+        width: 100%;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 150px;
+        line-height: 1.45;
+      }
+      select {
+        color: var(--green);
+      }
+      .sets {
+        display: grid;
+        grid-template-columns: 22px minmax(61px, 1fr) 1fr 1fr 40px;
+        gap: 7px;
+        align-items: center;
+        text-align: center;
+        margin-top: 9px;
+      }
+      .sets input {
+        text-align: center;
+        padding: 11px 1px;
+        background: var(--paper);
+      }
+      .sets .caps {
+        letter-spacing: 0;
+        font-size: 10px;
+      }
+      .sets button {
+        min-height: 42px;
+        font-size: 12px;
+        color: var(--green);
+        letter-spacing: -0.35px;
+      }
+      .sets .tick {
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: #889890;
+      }
+      .done .tick {
+        background: var(--green);
+        color: white;
+      }
+      .done input {
+        background: #e6f5eb;
+        border-color: #cfeadc;
+      }
+      .danger {
+        color: #944332;
+      }
+      .small {
+        font-size: 13px;
+      }
+      .progress {
+        height: 5px;
+        border-radius: 6px;
+        background: var(--line);
+        overflow: hidden;
+        margin: 12px 0;
+      }
+      .progress i {
+        display: block;
+        height: 100%;
+        background: #14886e;
+      }
+      .sticky {
+        position: sticky;
+        top: var(--top);
+        z-index: 4;
+        background: var(--paper);
+        box-shadow: 0 calc(-1 * var(--top)) var(--paper);
+        padding: 6px 0 1px;
+      }
+      #toast {
+        display: none;
+        position: fixed;
+        bottom: calc(94px + var(--safe));
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 15px;
+        background: #153e37;
+        color: white;
+        padding: 13px 18px;
+        font-size: 14px;
+        z-index: 20;
+        width: max-content;
+        max-width: 90%;
+      }
+      dialog {
+        border: none;
+        background: var(--surface);
+        color: var(--ink);
+        padding: 22px;
+        border-radius: 24px;
+        width: min(90%, 420px);
+        max-height: 80dvh;
+      }
+      dialog::backdrop {
+        background: #042c2455;
+      }
+      dialog h2 {
+        margin-bottom: 14px;
+      }
+      .break {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .plot {
+        height: 124px;
+        display: flex;
+        align-items: end;
+        gap: 6px;
+      }
+      .plot > div {
+        flex: 1;
+        text-align: center;
+        min-width: 0;
+        font-size: 11px;
+      }
+      .plot i {
+        display: block;
+        background: var(--green);
+        margin: 5px auto;
+        width: 75%;
+        border-radius: 5px;
+        max-width: 32px;
+      }
+      .plot small {
+        font-size: 10px;
+      }
+      #notice {
+        color: #95432d;
+        font-size: 14px;
+      }
+      .item:last-child {
+        border: 0;
+      }
+      .topspace {
+        margin-top: 22px;
+      }
+      @media (max-width: 360px) {
+        body {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+        .panel {
+          padding: 11px;
+        }
+        .sets {
+          gap: 4px;
+        }
+        .num {
+          font-size: 12px;
+        }
+        .hero strong {
+          font-size: 39px;
+        }
+      }
+
+      .todayline {
+        margin: 8px 0 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .streak {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 22px;
+        padding: 8px 11px;
+        background: #e1eee6;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .todayHero {
+        padding: 18px;
+      }
+      .todayHero .btn {
+        margin-top: 16px;
+      }
+      .todayHero strong {
+        font-size: clamp(32px, 9vw, 44px);
+        line-height: 1.04;
+      }
+      .todayHero .bar {
+        gap: 4px;
+      }
+      .todayHero p {
+        font-size: 13px;
+      }
+      .heroLink {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border-bottom: 1px solid #94b5ac;
+        color: var(--mint);
+        font-size: 14px;
+        padding: 6px 0;
+        margin-top: 8px;
+      }
+      .bodymap {
+        width: 100%;
+        height: auto;
+      }
+      .chips {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin: 12px 0 18px;
+      }
+      .chips button {
+        font-size: 13px;
+        border-radius: 30px;
+        background: var(--faint);
+        padding: 11px 13px;
+      }
+      .chips .on {
+        background: var(--green);
+        color: white;
+      }
+      .scroll {
+        overflow: auto;
+        flex-wrap: nowrap;
+      }
+      .scroll button {
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .tool.off {
+        background: var(--faint);
+        color: var(--muted);
+      }
+      dialog {
+        max-height: 84dvh;
+      }
+      .panel select {
+        padding: 10px;
+      }
+      .liveRow {
+        margin-top: 8px;
+      }
+      .liveRow button {
+        padding: 7px;
+        font-size: 13px;
+      }
+      .liveRow .round {
+        height: 36px;
+        width: 36px;
+      }
+      .hero .bar > .grow {
+        flex: 1;
+      }
+      .todayHero .caps {
+        font-size: 10px;
+      }
+      .bar .grow h3 {
+        overflow-wrap: anywhere;
+      }
+      #timer {
+        white-space: nowrap;
+      }
+      .panel .num {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .sub h2 {
+        flex: 1;
+      }
+      .caps {
+        font-family: ui-monospace, Menlo, monospace;
+      }
+      .btn:disabled {
+        opacity: 0.4;
+      }
+      @media (max-width: 370px) {
+        .hero {
+          padding: 14px;
+        }
+        .todayHero .caps {
+          font-size: 9px;
+        }
+        .todayHero p {
+          font-size: 12px;
+        }
+        .cal {
+          padding: 10px;
+        }
+        .streak {
+          font-size: 11px;
+          padding: 8px;
+        }
+        .grid7 button {
+          height: 36px;
+        }
+        .sub h2 {
+          font-size: 22px;
+        }
+      }
+
+      .cal {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6%;
+        background: #084f47;
+        border: 0;
+        padding: 24px 6%;
+        border-radius: 26px;
+      }
+      .fire,
+      .streak {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      .fire {
+        flex-direction: column;
+        color: #fffefa;
+        font-size: 28px;
+        font-weight: 650;
+        letter-spacing: -1px;
+        flex: 0 0 23%;
+      }
+      .streak {
+        background: transparent;
+        font-size: 18px;
+        padding: 0 5px;
+      }
+      .streak svg {
+        max-height: 30px;
+        max-width: 23px;
+      }
+      .grid7 {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        flex: 1;
+        align-items: center;
+        justify-items: center;
+      }
+      .grid7 button {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        width: 100%;
+        border-radius: 50%;
+      }
+      .grid7 button:active {
+        background: #ffffff33;
+      }
+      .grid7 .dot {
+        display: block;
+        width: 52%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #477c74;
+      }
+      .grid7 .gym {
+        background: #a6f5c9;
+      }
+      .grid7 button:disabled {
+        opacity: 1;
+      }
+      .grid7 button:disabled:active {
+        background: none;
+      }
+
+      html,
+      body {
+        touch-action: pan-x pan-y;
+        overscroll-behavior-x: none;
+      }
+      input,
+      select,
+      textarea {
+        font-size: 16px;
+      }
+      .tabs {
+        padding-left: 6px;
+        padding-right: 6px;
+        background: #fffefa;
+        gap: 2px;
+      }
+      .tabs button {
+        flex: 1;
+        min-width: 0;
+        font-size: clamp(10px, 2.83vw, 12px);
+        padding: 7px 1px;
+        letter-spacing: -0.25px;
+      }
+      .tabs .on {
+        background: #e2f0e9;
+      }
+      dialog {
+        padding: 0;
+        overscroll-behavior: contain;
+        color: var(--ink);
+        max-height: min(86dvh, 820px);
+        width: min(calc(100% - 28px), 442px);
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      dialog::backdrop {
+        background: #07251f66;
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+      }
+      .sheetTitle {
+        background: var(--surface);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 10px 12px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .sheetTitle h2 {
+        margin: 0;
+        font-size: 24px;
+        min-width: 0;
+        letter-spacing: -0.6px;
+      }
+      .sheetTitle button {
+        width: 44px;
+        height: 44px;
+        background: #edf0ea;
+        flex: none;
+      }
+      .sheetTitle button:focus:not(:focus-visible) {
+        outline: none;
+      }
+      .sheetContent {
+        padding: 18px 20px 22px;
+      }
+      .sheetContent > .topspace:first-child {
+        margin-top: 0;
+      }
+      .sheetContent > .space:first-child {
+        margin-top: 0;
+      }
+      .effort {
+        margin-top: 16px;
+      }
+      .segments {
+        display: flex;
+        padding: 4px;
+        gap: 4px;
+        border-radius: 15px;
+        margin: 17px 0 14px;
+        background: #e6e9e1;
+      }
+      .segments button {
+        flex: 1;
+        min-height: 39px;
+        border-radius: 12px;
+        color: #52615c;
+        font-size: 15px;
+      }
+      .segments [aria-pressed='true'] {
+        background: var(--surface);
+        color: var(--green);
+        box-shadow: 0 1px 5px #354a4017;
+      }
+      .atlas {
+        border-radius: 24px;
+        padding: 15px 12px;
+        background: #103f3b;
+        color: white;
+        overflow: hidden;
+      }
+      .mapSides {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        text-align: center;
+        color: #c5e1d5;
+        font-size: 12px;
+        letter-spacing: 0.3px;
+        margin-bottom: 8px;
+      }
+      .atlas .bodymap {
+        width: 100%;
+        margin: auto;
+      }
+      .atlas .bodymap [data-area] {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .atlas .bodymap [data-area]:active {
+        fill: #fff;
+      }
+      .key {
+        border-top: 1px solid #ffffff25;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin: 10px 3px 0;
+        gap: 10px 6px;
+        padding: 13px 0 1px;
+        font-size: 12px;
+        color: #fffefa;
+      }
+      .key:has(> span:nth-child(4):last-child) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .key span,
+      .levelSummary {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .key i,
+      .swatch {
+        flex: none;
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .swatch {
+        width: 13px;
+        height: 13px;
+        border: 1px solid #0001;
+      }
+
+      .levelSummary {
+        font-size: 21px;
+        letter-spacing: -0.6px;
+        color: var(--green);
+      }
+      .levelSummary {
+        margin-bottom: 5px;
+      }
+
+      .evidence {
+        margin: 14px 0 0;
+        background: #f0f4ee;
+        padding: 0 12px;
+        border-radius: 14px;
+      }
+      .evidence summary,
+      .evidence a {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--green);
+        padding: 14px 0;
+      }
+      .evidence a {
+        display: inline-block;
+      }
+      .evidence p {
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .restNote {
+        margin-top: 11px;
+        font-size: 13px;
+      }
+      .levelName {
+        font-size: 13px;
+        color: var(--green);
+        max-width: 38%;
+        text-align: right;
+      }
+      .bars8 {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 3px;
+        align-items: end;
+        text-align: center;
+        margin: 15px 0;
+      }
+      .bars8 i {
+        display: block;
+        width: 60%;
+        margin: 5px auto;
+        background: #499e88;
+        border-radius: 5px;
+      }
+      .bars8 small,
+      .bars8 b {
+        font-size: 11px;
+      }
+      .bars8 > div {
+        min-width: 0;
+      }
+      .parts .item {
+        gap: 9px;
+      }
+      .parts .item small {
+        font-size: 12px;
+      }
+      @media (min-width: 500px) {
+        .atlas .bodymap {
+          max-height: 388px;
+        }
+        .mapSides {
+          max-width: 405px;
+          margin: 0 auto 10px;
+        }
+      }
+      @media (max-width: 365px) {
+        .key {
+          font-size: 10px;
+        }
+        .key span {
+          gap: 4px;
+        }
+        .key i {
+          width: 8px;
+          height: 8px;
+        }
+        .sheetContent {
+          padding: 14px;
+        }
+        .sheetTitle h2 {
+          font-size: 21px;
+        }
+        .bars8 small {
+          font-size: 9px;
+        }
+        .parts .item {
+          font-size: 14px;
+        }
+      }
+
+      .trophy {
+        color: #a06a00;
+      }
+      .tool.trophy {
+        background: #fbf0d2;
+      }
+      .fileInput {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        padding: 0;
+        border: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .pastRow {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.3fr 40px;
+        gap: 8px;
+        align-items: center;
+        margin-top: 8px;
+        text-align: center;
+      }
+      .pastRow input {
+        text-align: center;
+        padding: 11px 2px;
+        background: var(--paper);
+      }
+      .pastRow button {
+        height: 44px;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+      }
+      .liveTitle .item {
+        border: 0;
+      }
+      .pastDate {
+        display: block;
+        min-height: 48px;
+        -webkit-appearance: none;
+        appearance: none;
+        text-align: left;
+      }
+      .sheetTitle h2 {
+        outline: none;
+      }
+      .sheetContent > .item:first-child,
+      .menuHead + .item {
+        padding-top: 6px;
+      }
+      .menuHead {
+        margin: 20px 0 10px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .danger .tool {
+        background: #f7e9e5;
+        color: inherit;
+      }
+      .todayChips {
+        margin: 4px -18px 0;
+        padding: 0 18px;
+        scrollbar-width: none;
+      }
+      .todayChips::-webkit-scrollbar {
+        display: none;
+      }
+      .todayChips button {
+        min-height: 44px;
+        padding: 0 17px;
+        font-size: 14px;
+        background: #e3efe8;
+        color: var(--green);
+      }
+      .addMove {
+        margin-bottom: 14px;
+      }
+      @media (max-width: 360px) {
+        .todayChips {
+          margin: 4px -12px 0;
+          padding: 0 12px;
+        }
+      }
+      #toast button {
+        color: var(--mint);
+        margin: -13px -8px -13px 10px;
+        padding: 13px 8px;
+      }
+      .sortRow {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-bottom: 1px solid var(--line);
+        position: relative;
+      }
+      .sortRow .item {
+        border: none;
+        min-height: 68px;
+        padding: 12px 0;
+      }
+      .sortRow .item small {
+        font-size: 12px;
+        letter-spacing: 0;
+      }
+      .sortRow .item .tool {
+        width: 36px;
+        height: 36px;
+      }
+      .grip {
+        width: 40px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        cursor: grab;
+        color: #788b82;
+        touch-action: none;
+        flex: none;
+        margin-right: -8px;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      .grip svg {
+        pointer-events: none;
+      }
+      .grip:active {
+        color: var(--green);
+      }
+      .swap {
+        display: flex;
+        align-items: center;
+        height: 44px;
+        flex: none;
+      }
+      .swap span {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 600;
+        background: #e1eee6;
+        padding: 8px 10px;
+        border-radius: 11px;
+      }
+      .swapList .item {
+        min-height: 54px;
+        padding: 10px 0;
+        color: var(--green);
+      }
+      .swapList .grow {
+        color: var(--ink);
+      }
+      .swapFrom {
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+      .dragging {
+        user-select: none;
+        -webkit-user-select: none;
+        overflow-anchor: none;
+      }
+      .lifting {
+        opacity: 0.42;
+      }
+      .insertBefore,
+      .insertAfter {
+        position: relative;
+      }
+      .insertBefore:before,
+      .insertAfter:after {
+        content: '';
+        position: absolute;
+        left: 2px;
+        right: 2px;
+        height: 4px;
+        border-radius: 4px;
+        background: #19ac82;
+        z-index: 3;
+      }
+      .insertBefore:before {
+        top: -3px;
+      }
+      .insertAfter:after {
+        bottom: -3px;
+      }
+      .dragLabel {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 12;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--green);
+        color: white;
+        pointer-events: none;
+        border-radius: 15px;
+        box-shadow: 0 6px 20px #103f3b35;
+        width: min(78vw, 440px);
+        padding: 14px;
+        font-weight: 600;
+      }
+      .dragLabel span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dragLabel b {
+        font-size: 13px;
+        color: var(--mint);
+      }
+      .liveTitle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .liveTitle h3 {
+        flex: 1;
+      }
+      .liveRow {
+        margin-top: 0;
+        min-height: 32px;
+      }
+      .liveRow button {
+        padding: 5px 0;
+      }
+      .todayHero .heroLink {
+        border: none;
+        border-radius: 20px;
+        padding: 11px 14px;
+        background: #ffffff16;
+        margin: 0;
+        font-size: 13px;
+      }
+      .todayHero .bar {
+        gap: 12px;
+      }
+      .todayHero .heroLink svg {
+        width: 13px;
+      }
+      .todayHero .heroLink {
+        flex-shrink: 0;
+      }
+      .todayHero .passTime {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--mint);
+      }
+      .earned {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        color: var(--green);
+        gap: 10px;
+        margin: 12px 0;
+      }
+      .rankMeter {
+        height: 6px;
+        background: #e2ece4;
+        border-radius: 8px;
+        overflow: hidden;
+        margin: 13px 0;
+      }
+      .rankMeter i {
+        display: block;
+        height: 100%;
+        background: #368974;
+        border-radius: 8px;
+      }
+      @media (max-width: 365px) {
+        .sortRow .item .tool {
+          width: 31px;
+          height: 34px;
+        }
+        .sortRow .item {
+          font-size: 14px;
+          gap: 7px;
+        }
+        .sortRow .item small {
+          font-size: 11px;
+        }
+        .swap span {
+          padding: 8px;
+        }
+        .grip {
+          width: 35px;
+        }
+        .sortRow {
+          gap: 4px;
+        }
+        .liveTitle {
+          gap: 6px;
+        }
+        .liveTitle h3 {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      'use strict';
+      const preset = `Monday - Push: Incline Smith Machine Press 2x8, Flat Machine Chest Press 2x6-8, Decline Bench Press 2x5-8, Pec Deck Fly 1x6-10, Cable Cuff Lateral Raise 4x8, Overhead Cable Triceps Extension 2x8, Single-Arm Cuff Triceps Pushdown 2x8, Cable Crunch 2x8
+Tuesday - Pull: Chest-Supported Machine Row 2x8-10, Wide-Grip Lat Pulldown 2x8-9, Reverse Pec Deck 2x10-15, Bayesian Cable Curl 3x8-12, Hammer Curl 2x8-12, Cable Wrist Curl 3x12, Close-Grip Underhand Pulldown 2x8, Dumbbell Shrug 2x8
+Wednesday - Legs: 45° Leg Press 2x10-15, Leg Extension 3x10-15, Lying Leg Curl 2x10-12, Hip Adduction Machine 2x10, Hip Abduction Machine 2x10, Leg Press Calf Raise 4x8, Cable Crunch 3x10-15, Romanian Deadlift (Barbell/Dumbbell) 4x8
+Thursday - Push: Incline Smith Machine Press 2x8, Flat Machine Chest Press 2x6-8, Pec Deck Fly 2x6-10, Cable Cuff Lateral Raise 4x8, Overhead Cable Triceps Extension 2x8, Single-Arm Cuff Triceps Pushdown 2x8, Cable Crunch 3x8
+Friday - Pull: Chest-Supported Machine Row 2x8-10, Wide-Grip Lat Pulldown 2x8-9, Reverse Pec Deck 2x10-15, Bayesian Cable Curl 3x8-12, Hammer Curl 2x8, Close-Grip Underhand Pulldown 2x8, 45° Back Extension 3x8, Wrist Extension 2x12
+Saturday - Legs: 45° Leg Press 3x10-15, Leg Extension 2x10-15, Lying Leg Curl 3x10-12, Hip Adduction Machine 2x10, Hip Abduction Machine 2x10, Leg Press Calf Raise 4x8, Cable Crunch 3x10-15
+Sunday: Rest`;
+
+      const sv = 'Måndag Tisdag Onsdag Torsdag Fredag Lördag Söndag'.split(' '),
+        en = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ');
+      const $ = (id) => document.getElementById(id),
+        esc = (v) =>
+          String(v).replace(
+            /[&<>"']/g,
+            (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x],
+          );
+      function parse(src) {
+        if (!src.trim() || src.length > 45000)
+          throw Error('Klistra in ett schema med en rad per pass (max 45 000 tecken).');
+        const plan = Array(7).fill(null),
+          used = new Set();
+        const lines = src
+          .replace(/\r/g, '')
+          .replace(/\n\s*(?=[^:\n]+(?:,|$))/g, (m, i, s) => (s.slice(0, i).trim().endsWith(',') ? ' ' : m))
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+        for (const line of lines) {
+          let j = line.indexOf(':');
+          if (j < 1) throw Error('Saknar kolon efter passnamnet på raden ' + line.slice(0, 40));
+          let label = line.slice(0, j).trim(),
+            body = line.slice(j + 1).trim(),
+            day = -1;
+          for (let i = 0; i < 7; i++) {
+            const m = label.match(new RegExp('^(?:' + sv[i] + '|' + en[i] + ')(?:\\s*[-–—]\\s*|\\s+|$)', 'i'));
+            if (m) {
+              day = i;
+              label = label.slice(m[0].length).trim();
+              break;
+            }
+          }
+          if (day < 0) day = plan.findIndex((_, i) => !used.has(i));
+          if (day < 0 || used.has(day)) throw Error('Ange högst ett pass per veckodag.');
+          used.add(day);
+          if (/^(rest( day)?|vila|vilodag|off)$/i.test(body)) continue;
+          const ex = body.split(/[,;]/).map((part) => {
+            const m = part
+              .trim()
+              .match(
+                /^(.+?)\s+(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?\s*(?:[x×*]\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?|failure|valfritt|amrap)(?:\s*reps?)?|sets?)$/i,
+              );
+            if (!m || !+m[2] || +m[2] > 40 || (m[3] && (+m[3] < +m[2] || +m[3] > 40)))
+              throw Error(
+                'Kontrollera ”' + part.trim().slice(0, 80) + '”. Skriv t.ex. Chest Press 2x6-8 eller Curl 2 sets.',
+              );
+            const target = (m[4] || 'valfritt').replace(/\s/g, '').replace('–', '-'),
+              r = target.split('-').map(Number);
+            if (r[0] === 0 || r[1] < r[0]) throw Error('Ogiltigt repsintervall i ' + part);
+            return { name: m[1].trim(), n: +m[2], max: +(m[3] || m[2]), target };
+          });
+          if (ex.length > 50) throw Error('Högst 50 övningar per pass.');
+          plan[day] = { name: label || 'Pass', ex };
+        }
+        if (!plan.some(Boolean)) throw Error('Minst ett pass behövs.');
+        return plan;
+      }
+      const prescription = (e) => e.n + (e.n === e.max ? '' : '–' + e.max) + ' × ' + e.target;
+      function exportPlan(plan) {
+        return plan
+          .map(
+            (d, i) =>
+              en[i] +
+              (d
+                ? ' - ' +
+                  d.name +
+                  ': ' +
+                  d.ex.map((e) => e.name + ' ' + prescription(e).replace(' × ', 'x').replace('–', '-')).join(', ')
+                : ': Rest'),
+          )
+          .join('\n');
+      }
+      const native = window.webkit?.messageHandlers?.setlog;
+      const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+      const textOf = (v, fallback = '') => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : fallback);
+      const wholeSets = (v) => (Number.isInteger(v) && v > 0 && v <= 40 ? v : 1);
+      function cleanData(d) {
+        if (!isObject(d) || !Array.isArray(d.log)) throw Error('Filen är inte en säkerhetskopia från Setlog.');
+        const list = (v) => (Array.isArray(v) ? v.filter(isObject) : []);
+        const names = (v) => (Array.isArray(v) ? v.filter((g) => /^[a-z]+$/.test(g)) : undefined);
+        const cleanSet = (x) => {
+          const kg = textOf(x.kg).replace(',', '.'),
+            reps = textOf(x.reps);
+          return {
+            kg: /^\d{1,4}(\.\d{1,3})?$/.test(kg) ? kg : '',
+            reps: /^\d{1,3}$/.test(reps) ? reps : '',
+            ok: x.ok !== false,
+          };
+        };
+        const exercise = (e) => {
+          const out = { ...e, name: textOf(e.name, 'Övning'), groups: names(e.groups) };
+          if ('rest' in e) out.rest = Number.isFinite(e.rest) ? e.rest : null;
+          if ('n' in e) out.n = wholeSets(e.n);
+          if ('max' in e) out.max = wholeSets(e.max);
+          if ('target' in e) out.target = textOf(e.target, 'valfritt');
+          if ('sets' in e) out.sets = list(e.sets).map(cleanSet);
+          if ('rows' in e)
+            out.rows = list(e.rows).map((r) => ({ n: textOf(r.n), reps: textOf(r.reps), kg: textOf(r.kg) }));
+          return out;
+        };
+        const workout = (w) => ({
+          ...w,
+          name: textOf(w.name, 'Pass'),
+          orderLabel: typeof w.orderLabel === 'string' ? w.orderLabel : undefined,
+          ex: list(w.ex).map((e) => ({ n: 1, max: 1, target: 'valfritt', ...exercise(e) })),
+        });
+        const logged = (l) => ({
+          ...l,
+          name: textOf(l.name, 'Pass'),
+          day: /^\d{4}-\d\d-\d\d$/.test(l.day) ? l.day : undefined,
+          end: Number.isFinite(l.end) ? l.end : l.start,
+          minutes: Number.isFinite(l.minutes) ? l.minutes : undefined,
+          effort: textOf(l.effort),
+          note: textOf(l.note),
+          regions: names(l.regions),
+          ex: list(l.ex).map((e) => ({ sets: [], ...exercise(e) })),
+        });
+        const running = isObject(d.active) && Number.isFinite(d.active.start) && Array.isArray(d.active.ex);
+        const drafted = isObject(d.past) && Array.isArray(d.past.ex) && /^\d{4}-\d\d-\d\d$/.test(d.past.day);
+        return {
+          ...d,
+          plan: Array.isArray(d.plan)
+            ? Array.from({ length: 7 }, (_, i) => (isObject(d.plan[i]) ? workout(d.plan[i]) : null))
+            : parse(preset),
+          extra: list(d.extra).map(workout),
+          custom: list(d.custom).map((c) => ({ name: textOf(c.name, 'Övning'), g: textOf(c.g) })),
+          log: list(d.log)
+            .filter((l) => Number.isFinite(l.start))
+            .map(logged)
+            .sort((a, b) => b.start - a.start),
+          active: running
+            ? {
+                ...d.active,
+                name: textOf(d.active.name, 'Pass'),
+                note: textOf(d.active.note),
+                until: Number(d.active.until) || 0,
+                ex: list(d.active.ex).map((e) => ({
+                  n: 1,
+                  max: 1,
+                  target: 'valfritt',
+                  sets: [],
+                  ...exercise(e),
+                })),
+              }
+            : null,
+          past: drafted
+            ? {
+                ...d.past,
+                name: textOf(d.past.name),
+                note: textOf(d.past.note),
+                ex: list(d.past.ex).map((e) => ({ rows: [], ...exercise(e) })),
+              }
+            : null,
+          rest: Number.isFinite(d.rest) ? d.rest : 90,
+          updated: Number(d.updated) || 0,
+        };
+      }
+      let db = { plan: parse(preset), log: [], active: null, rest: 90, updated: 0 },
+        damaged = false;
+      for (const read of [
+        () => localStorage.getItem('setlog.v1'),
+        () =>
+          window.setlogInitial &&
+          new TextDecoder().decode(Uint8Array.from(atob(window.setlogInitial), (c) => c.charCodeAt(0))),
+      ]) {
+        let raw;
+        try {
+          raw = read();
+          if (!raw) continue;
+          const saved = cleanData(JSON.parse(raw));
+          if (saved.updated >= db.updated) db = saved;
+        } catch {
+          damaged = true;
+          try {
+            localStorage.setItem('setlog.damaged', raw || window.setlogInitial || '');
+          } catch {}
+        }
+      }
+      let timeout;
+      const hideToast = () => {
+        clearTimeout(timeout);
+        $('toast').style.display = 'none';
+      };
+      function toast(t, undo) {
+        hideToast();
+        const box = $('toast');
+        box.textContent = t;
+        if (undo) {
+          const b = document.createElement('button');
+          b.textContent = 'Ångra';
+          b.onclick = () => {
+            hideToast();
+            undo();
+          };
+          box.append(b);
+        }
+        box.style.display = 'block';
+        timeout = setTimeout(hideToast, undo ? 6000 : 3200);
+      }
+      function save() {
+        db.updated = Date.now();
+        const data = JSON.stringify(db);
+        try {
+          localStorage.setItem('setlog.v1', data);
+        } catch {
+          if (!native) toast('Lagring saknas. Exportera dina pass.');
+        }
+        if (native) {
+          native.postMessage({ save: data });
+          syncMonth();
+        }
+      }
+      const paths = {
+        bell: 'M2 12h20M6 5v14M18 5v14M3 9v6M21 9v6',
+        home: 'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
+        plan: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3',
+        history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
+        chart: 'M4 20v-6m7 6V4m7 16V9',
+        gear: 'M3 7h3m4 0h11m-18 10h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+        arrow: 'M4 12h16m-7-7 7 7-7 7',
+        back: 'M19 12H5m7-7-7 7 7 7',
+        next: 'm9 6 6 6-6 6',
+        check: 'm4 12 5 5L20 6',
+        import: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+        cable: 'M5 21V4h12v10m-4 3 4-3 4 3M3 21h5M9 4v7',
+        leg: 'M4 5l8 7 6-6m-2-2 5 5M3 10l5 5h9M6 15v5m10-5v5M3 20h16',
+        rest: 'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
+        press: 'M3 18h18M6 18v3m12-3v3M5 7h14m-12-3v6m10-6v6M9 7v6m6-6v6',
+        plus: 'M4 12h16M12 4v16',
+      };
+      const icon = (name, size = 21) =>
+        `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${size > 26 ? 2.8 : 1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+      const visual = (name) =>
+        icon(
+          /leg|calf|hip |squat/i.test(name)
+            ? 'leg'
+            : /cable|pulldown|pushdown/i.test(name)
+              ? 'cable'
+              : /press|bench/i.test(name)
+                ? 'press'
+                : 'bell',
+        );
+      const count = (d) => d.ex.reduce((a, e) => a + (e.sets?.length ?? e.n), 0),
+        summary = (d) => (d ? d.ex.length + ' övningar · ' + count(d) + ' set' : 'Vila');
+      const today = () => (new Date().getDay() + 6) % 7;
+      const date = (t) => new Date(t).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
+      let view = 'home',
+        editing = false,
+        track = '',
+        pending = null,
+        editText = '',
+        dateKey = new Date().toDateString();
+      paths.atlas = 'M6 4l3-1c0 3 6 3 6 0l3 1 4 5-4 3-1-2v11H7V10l-1 2-4-3 4-5M9 10h6m-3 0v7m-2-3h4';
+      paths.close = 'M6 6l12 12M6 18 18 6';
+      const nav = () =>
+        '<nav class="tabs">' +
+        ['home', 'plan', 'atlas', 'history', 'chart']
+          .map(
+            (v, i) =>
+              `<button class="${view === v ? 'on' : ''}" onclick="go('${v}')">${icon(v)}${['Idag', 'Schema', 'Muskler', 'Kalender', 'Utveckling'][i]}</button>`,
+          )
+          .join('') +
+        '</nav>';
+      const topbar = (title) =>
+        `<header class="bar">${title ? '<h1>' + title + '</h1>' : '<div class="logo"><i>' + icon('bell', 31) + '</i>Setlog</div>'}<button aria-label="Inställningar" class="round" onclick="go('settings')">${icon('gear')}</button></header>`;
+      const back = (v, t) =>
+        `<div class="bar"><button class="round" aria-label="Tillbaka" onclick="go('${v}')">${icon('back')}</button><h2>${t}</h2><div style="width:42px"></div></div>`;
+      function go(v, edit = false) {
+        hideToast();
+        view = v;
+        editing = edit;
+        render();
+        scrollTo(0, 0);
+      }
+      function pop(title, body) {
+        const box = $('modal');
+        box.innerHTML = `<div class="sheetTitle"><h2 id="sheetTitle" tabindex="-1" autofocus>${esc(title)}</h2><button class="round" type="button" aria-label="Stäng" onclick="closePop()">${icon('close', 22)}</button></div><div class="sheetContent">${body}</div>`;
+        box.setAttribute('aria-labelledby', 'sheetTitle');
+        if (!box.open) box.showModal();
+        box.scrollTop = 0;
+      }
+      function closePop() {
+        $('modal').close();
+      }
+      $('modal').addEventListener('click', (e) => {
+        if (e.target === $('modal') && !$('modal').querySelector('input,select,textarea')) closePop();
+      });
+      const menuItem = (name, label, action, style = '') =>
+        `<button class="item ${style}" onclick="${action}"><span class="tool">${icon(name)}</span><span class="grow">${label}</span></button>`;
+      function confirmAct(t, info, label, action) {
+        pop(t, `<p>${esc(info)}</p><button class="btn topspace" id="yes">${esc(label)}</button>`);
+        $('yes').onclick = () => {
+          closePop();
+          action();
+        };
+      }
+      const topWeight = (sets) => Math.max(0, ...sets.filter((s) => s.ok !== false).map((s) => Number(s.kg) || 0));
+      function records(log = db.log) {
+        const best = new Map(),
+          found = [];
+        for (const entry of [...log].sort((a, b) => a.start - b.start))
+          for (const e of entry.ex) {
+            const key = e.name.trim().toLowerCase(),
+              kg = topWeight(e.sets),
+              from = best.get(key);
+            if (!kg) continue;
+            if (from && kg > from) found.push({ name: e.name, kg, from, entry });
+            if (!from || kg > from) best.set(key, kg);
+          }
+        return found;
+      }
+      function savedText(entry) {
+        const n = records().filter((r) => r.entry === entry).length;
+        return 'Passet sparat' + (n ? ' · ' + n + (n === 1 ? ' nytt PR' : ' nya PR') : '');
+      }
+      function recordMenu() {
+        const all = records().reverse();
+        pop(
+          'PR · ' + all.length,
+          all
+            .map(
+              (r) =>
+                `<div class="item"><span class="tool trophy">${icon('trophy')}</span><span class="grow">${esc(r.name)}<small>${date(r.entry.start)} · från ${fmt(r.from)} kg</small></span><strong>${fmt(r.kg)} kg</strong></div>`,
+            )
+            .join('') || '<p>Du får en trofé varje gång du höjer din högsta vikt i en övning.</p>',
+        );
+      }
+      function histEx(name) {
+        const key = name.trim().toLowerCase();
+        return db.log
+          .map((l) => ({
+            date: l.start,
+            sets: l.ex.filter((e) => e.name.trim().toLowerCase() === key).flatMap((e) => e.sets),
+          }))
+          .filter((l) => l.sets.length);
+      }
+      const showSet = (s) => (s.kg !== '' ? s.kg.replace('.', ',') + ' × ' : '') + s.reps;
+      paths.edit = 'M4 20h4L19 9l-4-4L4 16v4M13 7l4 4';
+      paths.copy = 'M9 9h11v11H9zM5 15H4V4h11v1';
+      paths.trash = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13';
+      paths.share = 'M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8';
+      paths.text = 'M4 6h16M4 12h16M4 18h10';
+      paths.trophy = 'M7 4h10v6a5 5 0 0 1-10 0V4M7 6H3v1a4 4 0 0 0 4 4m10-5h4v1a4 4 0 0 1-4 4M12 15v5m-4 0h8';
+      paths.swap = 'M3 8h17l-4-4m4 4-4 4M21 16H4l4 4m-4-4 4-4';
+      const grip = (type, i, name) =>
+        `<button class="grip" aria-label="Flytta ${esc(name)}" data-kind="${type}" data-index="${i}" onpointerdown="grab(event,this)" onclick="moveMenu(this,event)"><svg width="16" height="22" viewBox="0 0 16 22" fill="currentColor">${[4, 11, 18].map((y) => `<circle cx="5" cy="${y}" r="1.6"/><circle cx="11" cy="${y}" r="1.6"/>`).join('')}</svg></button>`;
+      const swapButton = (i, quick = false) =>
+        `<button class="swap" aria-label="Byt övning" onclick="swapMenu(${i},${quick})"><span>${icon('swap', 15)}Byt</span></button>`;
+      function exerciseRows(d) {
+        const edit = view === 'builder';
+        return d.ex
+          .map(
+            (e, i) => `<div class="sortRow" data-sort="exercise">
+ <button class="item grow" onclick="${edit ? 'changeMove' : 'exInfo'}(${i})"><span class="tool">${visual(e.name)}</span><span class="grow">${esc(e.name)}<small>${esc(prescription(e))} · ${restLabel(e)}</small></span></button>
+ ${edit ? swapButton(i) + grip('exercise', i, e.name) : ''}</div>`,
+          )
+          .join('');
+      }
+      function routineRow(d, i, kind) {
+        const day = kind === 'plan',
+          j = day ? i : i + 7,
+          name = tag(j);
+        return `<div class="sortRow" data-sort="${kind}"><button class="item grow" onclick="${day ? 'dayMenu' : 'templateMenu'}(${j})"><span class="tool">${day ? sv[i].slice(0, 2) : icon('bell')}</span><span class="grow">${esc(name)}<small>${d ? summary(d) : sv[i]}</small></span></button>${grip(kind, i, name)}</div>`;
+      }
+      const working = () => (view === 'live' ? db.active : view === 'past' ? db.past : draft);
+      const sortList = (k) => (k === 'plan' ? db.plan : k === 'extra' ? db.extra : working().ex);
+      function reorder(kind, from, to) {
+        const arr = sortList(kind);
+        if (from === to || from < 0 || to < 0 || to >= arr.length || from >= arr.length) return;
+        const chosen = picked();
+        if (kind !== 'exercise') {
+          const all = cards();
+          for (let i = 0; i < all.length; i++) if (all[i]) all[i].orderLabel = tag(i, all);
+        }
+        arr.splice(to, 0, arr.splice(from, 1)[0]);
+        if (kind !== 'exercise' && chosen) choice = cards().indexOf(chosen);
+        if (view !== 'builder') save();
+        render();
+      }
+      function moveMenu(handle, event) {
+        if (event.detail && performance.now() < suppressClick) return;
+        const { kind, index } = handle.dataset,
+          from = +index;
+        pop(
+          'Flytta till',
+          sortList(kind)
+            .map(
+              (d, i) =>
+                `<button class="item" ${i === from ? 'disabled' : ''} onclick="closePop();reorder('${kind}',${from},${i})"><span class="tool">${kind === 'plan' ? sv[i].slice(0, 2) : i + 1}</span><span class="grow">${esc(kind === 'exercise' ? d.name : tag(i + (kind === 'extra' ? 7 : 0)))}</span>${i === from ? icon('check') : ''}</button>`,
+            )
+            .join(''),
+        );
+      }
+      let drag = null,
+        suppressClick = 0;
+      function grab(e, handle) {
+        if (drag || !e.isPrimary || e.button !== 0) return;
+        const { kind, index } = handle.dataset,
+          from = +index;
+        const rows = Array.from(document.querySelectorAll('[data-sort="' + kind + '"]'));
+        const id = e.pointerId;
+        handle.setPointerCapture(id);
+        drag = { handle, id, kind, from, to: from, rows, x: e.clientX, y: e.clientY, start: e.clientY };
+        handle.onlostpointercapture = () => {
+          if (drag?.id === id) endDrag(false);
+        };
+      }
+      function drawDrop() {
+        const d = drag;
+        if (!d?.pill) return;
+        const top = document.querySelector('.sticky')?.getBoundingClientRect().bottom || 0;
+        const bottom = document.querySelector('.tabs,.foot')?.getBoundingClientRect().top || innerHeight;
+        const y = Math.max(top, Math.min(bottom, d.y));
+        const delta =
+          Math.min(16, Math.max(0, 50 - (bottom - d.y)) * 0.34) - Math.min(16, Math.max(0, 50 - (d.y - top)) * 0.34);
+        if (delta) window.scrollBy(0, delta);
+        let next = d.from;
+        d.rows.forEach((row, i) => {
+          const box = row.getBoundingClientRect(),
+            mid = box.top + Math.min(42, box.height / 2);
+          if (i < d.from && y < mid + 6) next = Math.min(next, i);
+          if (i > d.from && y >= mid - 6) next = i;
+        });
+        if (next !== d.to) {
+          d.rows[d.to].classList.remove('insertBefore', 'insertAfter');
+          d.to = next;
+          if (next !== d.from) d.rows[next].classList.add(next < d.from ? 'insertBefore' : 'insertAfter');
+        }
+        d.pill.style.top = y - 24 + 'px';
+        d.pill.querySelector('b').textContent = d.kind === 'plan' ? sv[next] : String(next + 1);
+        d.frame = requestAnimationFrame(drawDrop);
+      }
+      document.addEventListener('pointermove', (e) => {
+        const d = drag;
+        if (!d || e.pointerId !== d.id) return;
+        d.y = e.clientY;
+        if (!d.pill && Math.abs(d.y - d.start) > 4) {
+          d.pill = document.createElement('div');
+          d.pill.className = 'dragLabel';
+          d.pill.innerHTML = '<b></b><span></span>';
+          d.pill.querySelector('span').textContent = d.handle.getAttribute('aria-label').slice(7);
+          document.body.appendChild(d.pill);
+          d.rows[d.from].classList.add('lifting');
+          document.body.classList.add('dragging');
+          drawDrop();
+        }
+      });
+      function endDrag(commit) {
+        const d = drag;
+        if (!d) return;
+        drag = null;
+        d.handle.onlostpointercapture = null;
+        if (!d.pill) return;
+        cancelAnimationFrame(d.frame);
+        d.pill.remove();
+        document.body.classList.remove('dragging');
+        d.rows[d.from].classList.remove('lifting');
+        d.rows[d.to].classList.remove('insertBefore', 'insertAfter');
+        suppressClick = performance.now() + 350;
+        if (commit && d.handle.isConnected) reorder(d.kind, d.from, d.to);
+      }
+      document.addEventListener('pointerup', (e) => {
+        if (e.pointerId !== drag?.id) return;
+        if (drag.pill) {
+          cancelAnimationFrame(drag.frame);
+          drag.y = e.clientY;
+          drawDrop();
+        }
+        endDrag(true);
+      });
+      document.addEventListener('pointercancel', (e) => {
+        if (e.pointerId === drag?.id) endDrag(false);
+      });
+      window.addEventListener('blur', () => endDrag(false));
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) endDrag(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') endDrag(false);
+      });
+      let replacement = null;
+      function swapMenu(i, quick = false) {
+        const list = quick ? quickDraft.ex : working().ex,
+          e = list[i];
+        const muscles = groups(e),
+          main = library().find((o) => o.name === e.name)?.g;
+        const primary = muscles.includes(main) ? main : muscles[0];
+        const used = new Set(list.map((x) => x.name.toLowerCase()));
+        const choices = new Map();
+        for (const x of [...library(), ...cards().flatMap((d) => d?.ex || [])]) {
+          const key = x.name.toLowerCase();
+          if (key === e.name.toLowerCase() || choices.has(key)) continue;
+          const gs = x.groups || [...new Set([x.g, ...infer(x.name)].filter(Boolean))];
+          const match = gs.includes(primary);
+          if (muscles.length && !match) continue;
+          choices.set(key, {
+            name: x.name,
+            groups: gs,
+            score:
+              (used.has(key) ? 4 : 0) + (gs[0] === primary ? 0 : 2) - gs.filter((k) => muscles.includes(k)).length / 10,
+          });
+        }
+        const items = [...choices.values()].sort((a, b) => a.score - b.score);
+        replacement = { i, list, e, quick, items };
+        const body = `<p class="swapFrom">${esc(e.name)}${e.sets?.some(hasEntry) ? ' · Ifyllda set behålls' : ''}</p>
+ ${
+   primary
+     ? ''
+     : `<div class="chips scroll">${Object.entries(labels)
+         .map(([k, n]) => `<button onclick="filterSwap('${k}',this)">${n}</button>`)
+         .join('')}</div>`
+ }
+ <div class="swapList">${items.map((o, j) => `<button class="item" onclick="replaceExercise(${j})"><span class="tool">${visual(o.name)}</span><span class="grow">${esc(o.name)}${used.has(o.name.toLowerCase()) ? '<small>Redan i passet</small>' : ''}</span>${icon('swap', 18)}</button>`).join('') || '<p class="topspace">Inga alternativ</p>'}</div>`;
+        const title = 'Byt övning' + (primary ? ' · ' + labels[primary] : '');
+        if (quick) {
+          const box = $('modal');
+          replacement.scroll = box.scrollTop;
+          for (const node of box.children) node.hidden = true;
+          box.insertAdjacentHTML(
+            'beforeend',
+            `<div id="quickSwap"><div class="sheetTitle"><h2>${esc(title)}</h2><button class="round" onclick="backToQuick()" aria-label="Tillbaka">${icon('back')}</button></div><div class="sheetContent">${body}</div></div>`,
+          );
+          box.scrollTop = 0;
+        } else pop(title, body);
+      }
+      const hasEntry = (s) => s.ok || s.reps !== '' || s.kg !== '';
+      function filterSwap(group, b) {
+        for (const el of b.parentNode.children) el.classList.toggle('on', el === b);
+        Array.from($('modal').querySelector('.swapList').children).forEach(
+          (el, j) => (el.hidden = !replacement.items[j].groups.includes(group)),
+        );
+      }
+      function backToQuick() {
+        $('quickSwap').remove();
+        for (const node of $('modal').children) node.hidden = false;
+        $('modal').scrollTop = replacement.scroll;
+      }
+      function replaceExercise(j) {
+        const { list, i, e, items, quick } = replacement,
+          alt = items[j];
+        if (list[i] !== e || !alt) return;
+        const next = { ...e, name: alt.name, groups: alt.groups };
+        if (e.sets) {
+          const kept = e.sets.filter(hasEntry),
+            count = Math.max(1, e.sets.length - kept.length);
+          next.sets = Array.from({ length: count }, blank);
+          if (kept.length) {
+            e.sets = kept;
+            e.n = e.max = kept.length;
+            next.n = next.max = count;
+            list.splice(i + 1, 0, next);
+          } else list[i] = next;
+        } else list[i] = next;
+        if (quick) {
+          backToQuick();
+          qExercises();
+          return;
+        }
+        if (view !== 'builder') save();
+        closePop();
+        render();
+      }
+      function share(s) {
+        if (native) return native.postMessage({ share: s });
+        pop('Kopiera text', '<textarea readonly onclick="this.select()">' + esc(s) + '</textarea>');
+      }
+      function editor(edit) {
+        editText = edit ? exportPlan(db.plan) : '';
+        go('editor');
+      }
+      function editView() {
+        return (
+          back('plan', 'Veckoschema') +
+          `<div class="space"><textarea id="src" spellcheck="false" rows="12" placeholder="Push: Bench Press 3x8, Lateral Raise 2x10-12&#10;Pull: Lat Pulldown 3x10&#10;Legs: Leg Press 2x10">${esc(editText)}</textarea><div id="notice"></div><button class="btn" onclick="preview()">Förhandsgranska</button><button class="link" onclick="$('src').value=preset">Fyll i ursprunglig PPL</button></div>`
+        );
+      }
+      function preview() {
+        try {
+          pending = parse($('src').value);
+          $('notice').textContent = '';
+        } catch (e) {
+          $('notice').textContent = e.message;
+          return;
+        }
+        const known = new Map(
+          [...db.extra, ...db.plan].flatMap((d) => d?.ex || []).map((e) => [e.name.toLowerCase(), e]),
+        );
+        pending.forEach((d, i) =>
+          d?.ex.forEach((e) => {
+            const old =
+              db.plan[i]?.ex.find((x) => x.name.toLowerCase() === e.name.toLowerCase()) ||
+              known.get(e.name.toLowerCase());
+            if (old?.groups) e.groups = [...old.groups];
+            if (old?.rest != null) e.rest = old.rest;
+          }),
+        );
+        pop(
+          'Nytt schema',
+          pending
+            .map(
+              (d, i) =>
+                `<div class="item"><span>${sv[i]} · ${d ? esc(d.name) : 'Vila'}<small>${d ? summary(d) : ''}</small></span></div>`,
+            )
+            .join('') +
+            '<p>Hela schemat ersätts. Historik och pågående pass finns kvar.</p><button class="btn topspace" onclick="db.plan=pending;choice=today();save();closePop();go(\'plan\')">Spara schema</button>',
+        );
+      }
+
+      const blank = () => ({ kg: '', reps: '', ok: false });
+      const completed = (a) => a.ex.reduce((n, e) => n + e.sets.filter((s) => s.ok).length, 0);
+      function clock(seconds) {
+        seconds = Math.max(0, Math.floor(seconds));
+        return [Math.floor(seconds / 60), seconds % 60].map((i) => String(i).padStart(2, '0')).join(':');
+      }
+      function tick() {
+        if (dateKey !== new Date().toDateString()) {
+          dateKey = new Date().toDateString();
+          syncMonth(true);
+          choice = today();
+          focusDay = nowKey();
+          if (view === 'home' || view === 'history' || view === 'atlas') render();
+        }
+        if (!drag && !$('modal').open && Date.now() - mapTick >= 30000) {
+          if (view === 'atlas' && mapMode === 'rest') render();
+          if (view === 'home' && document.querySelector('.passTime')) {
+            mapTick = Date.now();
+            document.querySelector('.passTime').outerHTML = passTime(picked());
+          }
+        }
+        const a = db.active;
+        if (!a || !$('elapsed')) return;
+        $('elapsed').textContent = clock((Date.now() - a.start) / 1000);
+        const left = Math.ceil((a.until - Date.now()) / 1000);
+        $('timer').textContent = left > 0 ? 'Vila ' + clock(left) + ' ×' : 'Setvila';
+      }
+      setInterval(tick, 500);
+      function change(i, j, key, val) {
+        const s = db.active.ex[i].sets[j];
+        s[key] = val.trim().replace(',', '.');
+        if (s.ok) {
+          s.ok = false;
+          $('set' + i + '-' + j).classList.remove('done');
+          progress();
+        }
+        save();
+      }
+      function progress() {
+        const n = completed(db.active),
+          total = db.active.ex.reduce((a, e) => a + e.sets.length, 0);
+        $('count').textContent = n + ' / ' + total + ' set';
+        $('progress').style.width = (100 * n) / Math.max(1, total) + '%';
+      }
+      function toggle(i, j) {
+        const a = db.active,
+          s = a.ex[i].sets[j];
+        if (!s.ok) {
+          if (!/^[1-9]\d{0,2}$/.test(s.reps)) return toast('Ange antal reps först.');
+          if (s.kg && !/^\d{1,4}(\.\d{1,3})?$/.test(s.kg)) return toast('Kontrollera vikten, t.ex. 17,5.');
+          a.last = Date.now();
+          a.until = a.last + restSecs(a.ex[i]) * 1000;
+          const e = a.ex[i],
+            key = e.name.trim().toLowerCase(),
+            done = [...db.log.flatMap((l) => l.ex), ...a.ex].filter((x) => x.name.trim().toLowerCase() === key),
+            best = topWeight(done.flatMap((x) => x.sets.filter((t) => t !== s && (t.ok || !a.ex.includes(x)))));
+          if (best && Number(s.kg) > best) toast('Nytt PR! ' + e.name + ' ' + fmt(Number(s.kg)) + ' kg');
+        }
+        s.ok = !s.ok;
+        save();
+        $('set' + i + '-' + j).classList.toggle('done', s.ok);
+        progress();
+        tick();
+      }
+      function again(i, j) {
+        const e = db.active.ex[i],
+          prev = histEx(e.name)[0]?.sets[j];
+        if (prev) {
+          e.sets[j] = { ...prev, ok: false };
+          save();
+          render();
+        }
+      }
+      function resizeSets(i, delta) {
+        const e = db.active.ex[i];
+        if (delta === 1 && e.sets.length < 40) e.sets.push(blank());
+        if (delta < 0 && e.sets.length > 1) {
+          let s = e.sets.at(-1);
+          if (s.ok || s.reps || s.kg)
+            return confirmAct('Ta bort set?', 'Ditt sista set i övningen tas bort.', 'Ta bort', () => {
+              e.sets.pop();
+              save();
+              render();
+            });
+          e.sets.pop();
+        }
+        save();
+        render();
+      }
+      function live() {
+        const a = db.active;
+        return (
+          `<div class="sticky"><div class="bar"><button class="round" onclick="go('home')" aria-label="Minimera">${icon('back')}</button><div class="grow"><h3>${esc(a.name)}</h3><span class="num" id="elapsed"></span></div><button class="link" id="timer" onclick="timerMenu()"></button></div><div class="progress"><i id="progress"></i></div></div><div class="bar"><h2>Övningar</h2><button class="link" aria-pressed="${editing}" onclick="editing=!editing;render()">${editing ? 'Klar' : 'Redigera'}</button></div>` +
+          a.ex
+            .map((e, i) => {
+              const prev = histEx(e.name)[0]?.sets || [];
+              return `<section class="panel" data-sort="exercise"><div class="liveTitle"><h3>${esc(e.name)}</h3>${editing ? swapButton(i) + grip('exercise', i, e.name) : ''}</div>
+ <div class="bar liveRow">${editing ? `<button class="link row" onclick="changeMove(${i})" aria-label="Redigera övning">${icon('edit', 16)} ${restLabel(e)}</button>` : `<small>${restLabel(e)}</small>`}<span class="num">${esc(prescription(e))}</span></div>
+ <div class="sets"><span class="caps">Set</span><span class="caps">Senast</span><span class="caps">kg</span><span class="caps">Reps</span><span class="caps">Klar</span></div>
+ ${e.sets
+   .map(
+     (
+       s,
+       j,
+     ) => `<div class="sets ${s.ok ? 'done' : ''}" id="set${i}-${j}"><small>${j + 1}</small><button aria-label="Kopiera senaste set" onclick="again(${i},${j})" ${prev[j] ? '' : 'disabled'}>${prev[j] ? showSet(prev[j]) : '–'}</button>
+ ${['kg', 'reps'].map((k) => `<input aria-label="${k} set ${j + 1}" inputmode="${k === 'kg' ? 'decimal' : 'numeric'}" value="${esc(s[k].replace('.', ','))}" autocomplete="off" placeholder="–" onfocus="this.select()" maxlength="9" oninput="change(${i},${j},'${k}',this.value)">`).join('')}
+ <button class="tick" aria-label="Markera set ${j + 1}" onclick="toggle(${i},${j})">${icon('check')}</button></div>`,
+   )
+   .join('')}
+ <div class="bar"><button class="link small" onclick="resizeSets(${i},1)">＋ Lägg till set</button>${e.sets.length > 1 ? `<button class="link small" onclick="resizeSets(${i},-1)">Ta bort sista</button>` : ''}</div></section>`;
+            })
+            .join('') +
+          `<button class="btn soft addMove" onclick="browseMoves(-1)">＋ Lägg till övning</button><textarea style="min-height:90px" rows="3" oninput="db.active.note=this.value;save()" placeholder="Anteckningar om passet" maxlength="3000">${esc(a.note)}</textarea><div class="bar"><button class="link" onclick="saveActiveTemplate()">Spara som mall</button><button class="link danger" onclick="discard()">Kasta pass</button></div><div class="foot"><span class="num" id="count"></span><button class="btn" onclick="finish()">Avsluta pass ${icon('check')}</button></div>`
+        );
+      }
+      function discard() {
+        confirmAct('Kasta passet?', 'Det pågående passet raderas.', 'Kasta', () => {
+          db.active = null;
+          save();
+          go('home');
+        });
+      }
+      function finish() {
+        const a = db.active,
+          n = completed(a);
+        if (!n) return toast('Markera först ett set som klart.');
+        confirmAct(
+          'Spara passet?',
+          n + ' markerade set sparas i historiken. Omarkerade set utelämnas.',
+          'Spara pass',
+          () => {
+            const ex = a.ex
+              .map((e) => ({ name: e.name, groups: groups(e), sets: e.sets.filter((s) => s.ok) }))
+              .filter((e) => e.sets.length);
+            focusDay = keyDay(a.start);
+            db.log.unshift({
+              day: focusDay,
+              name: a.name,
+              start: a.start,
+              end: a.last && Date.now() - a.last > 2 * hour ? a.last : Date.now(),
+              effort: effortValue(),
+              note: a.note,
+              ex,
+            });
+            db.active = null;
+            save();
+            go('history');
+            toast(savedText(db.log[0]));
+          },
+        );
+        $('yes').insertAdjacentHTML('beforebegin', effortPicker());
+      }
+      const empty = () =>
+        '<div class="panel empty"><h2>Inga pass än</h2><p>Här visas dina sparade pass.</p><button class="link" onclick="go(\'home\')">Till dagens pass</button></div>';
+      function removeLog(i) {
+        confirmAct('Radera passet?', 'Det går inte att ångra.', 'Radera', () => {
+          db.log.splice(i, 1);
+          save();
+          render();
+        });
+      }
+      function chart() {
+        const names = Array.from(
+          new Set(db.log.flatMap((l) => l.ex.filter((e) => e.sets.length).map((e) => e.name))),
+        ).sort();
+        if (!names.length) return topbar('Utveckling') + empty() + nav();
+        if (!names.includes(track)) track = names[0];
+        const ls = histEx(track),
+          recent = ls.slice(0, 7).reverse(),
+          weighted = recent.some((l) => l.sets.some((s) => s.kg !== '')),
+          values = recent.map((l) => Math.max(...l.sets.map((s) => +(weighted ? s.kg : s.reps))));
+        return (
+          topbar('Utveckling') +
+          `<select aria-label="Övning" class="topspace" onchange="track=this.value;render()">${names.map((n) => `<option ${n === track ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div class="panel"><div class="caps">${weighted ? 'Högsta loggade vikt · kg' : 'Flest reps i ett set'}</div><div class="plot">${values.map((v, i) => `<div>${v.toLocaleString('sv-SE')}<i style="height:${Math.max(2, (75 * v) / Math.max(1, ...values))}px"></i><small>${new Date(recent[i].date).getDate() + '/' + (new Date(recent[i].date).getMonth() + 1)}</small></div>`).join('')}</div></div><h2 class="topspace">Tidigare set</h2>${ls.map((l) => `<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}` +
+          nav()
+        );
+      }
+
+      let calendarState = 'waiting',
+        lastPosted = '';
+      function syncMonth(force = false) {
+        if (!native) return;
+        const calendar = [...new Set(db.log.map((l) => l.day).filter(Boolean))].sort();
+        const prs = records().length;
+        const signature = JSON.stringify([calendar, prs]);
+        if (force || signature !== lastPosted) {
+          native.postMessage({ calendar, prs });
+          lastPosted = signature;
+        }
+      }
+      function widgetStatus() {
+        if (!native) return 'Widgeten är tillgänglig i iPhone-appen.';
+        return {
+          ready: 'Widgeten har hämtat dina senaste pass.',
+          waiting: 'Väntar på att widgeten ska hämta dina senaste pass.',
+          unseen: 'Ingen widget har hämtat data än. Lägg till widgeten ”Setlog” på hemskärmen.',
+          missing:
+            'Appen når inte widgeten med den här signeringen. Lägg till ”Setlog med kod” och använd reservkoden.',
+          removed: 'Widgeten togs bort när appen signerades. Signera om och behåll apptillägg (PlugIns).',
+        }[calendarState];
+      }
+      window.setCalendarState = (state) => {
+        calendarState = state;
+        if ($('widgetState')) $('widgetState').textContent = widgetStatus();
+      };
+      function copyCalendar() {
+        syncMonth(true);
+        native?.postMessage({ copyMonth: true });
+      }
+      function settings() {
+        return (
+          back('home', 'Inställningar') +
+          `<div class="space"><label for="rest">Vilotimer efter markerat set</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0, 30, 60, 90, 120, 150, 180, 240, 300].map((t) => `<option value="${t}" ${t === db.rest ? 'selected' : ''}>${t ? t + ' sekunder' : 'Av'}</option>`).join('')}</select>
+ <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
+${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Lägg till widgeten ”Setlog med kod”. Kopiera koden här, håll in widgeten, välj Redigera widget och klistra in den. Koden uppdateras inte själv, så kopiera en ny efter varje pass.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
+ <h2>Säkerhetskopia</h2><p>Innehåller alla pass, scheman och mallar. Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><button class="link" onclick="exportLog()">Exportera pass som CSV</button></div>`
+        );
+      }
+      function exportLog() {
+        if (!db.log.length) return toast('Inga sparade pass ännu.');
+        let rows = [['Datum', 'Pass', 'Övning', 'Set', 'Kg', 'Reps', 'Anteckning']];
+        for (const a of db.log)
+          if (a.quick) {
+            rows.push([
+              a.day,
+              a.name,
+              a.ex.map((e) => e.name).join(', '),
+              '',
+              '',
+              '',
+              a.minutes ? a.minutes + ' min' : '',
+            ]);
+          } else
+            for (const e of a.ex)
+              e.sets.forEach((s, i) =>
+                rows.push([
+                  new Date(a.start).toLocaleString('sv-SE'),
+                  a.name,
+                  e.name,
+                  i + 1,
+                  s.kg.replace('.', ','),
+                  s.reps,
+                  a.note,
+                ]),
+              );
+        shareFile(
+          'setlog-' + nowKey() + '.csv',
+          '\ufeff' +
+            rows
+              .map((r) =>
+                r.map((v) => '"' + (/^\s*[=+@-]/.test(v) ? "'" : '') + String(v).replaceAll('"', '""') + '"').join(';'),
+              )
+              .join('\n'),
+        );
+      }
+      function shareFile(name, text) {
+        if (native) return native.postMessage({ file: text, name });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([text]));
+        link.download = name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+      const backup = () => shareFile('setlog-' + nowKey() + '.json', JSON.stringify(db));
+      async function restore(input) {
+        const file = input.files[0];
+        input.value = '';
+        if (!file) return;
+        let next;
+        try {
+          next = cleanData(JSON.parse(await file.text()));
+        } catch {
+          return toast('Filen är inte en säkerhetskopia från Setlog.');
+        }
+        confirmAct(
+          'Läs in säkerhetskopia?',
+          'Den har ' + next.log.length + ' pass. Appens ' + db.log.length + ' pass, schema och mallar ersätts.',
+          'Ersätt allt',
+          () => {
+            db = next;
+            for (const a of db.log) a.day ??= keyDay(a.start);
+            db.includesDefaults = true;
+            choice = today();
+            track = '';
+            save();
+            go('home');
+            toast('Säkerhetskopian är inläst');
+          },
+        );
+      }
+
+      const labels = {
+        ch: 'Bröst',
+        sh: 'Axlar',
+        bi: 'Biceps',
+        tri: 'Triceps',
+        fo: 'Underarmar',
+        abs: 'Mage',
+        tr: 'Övre rygg',
+        lat: 'Lats',
+        low: 'Ländrygg',
+        gl: 'Säte',
+        q: 'Framsida lår',
+        ham: 'Baksida lår',
+        inner: 'Insida lår',
+        hip: 'Utsida höft',
+        calf: 'Vader',
+      };
+      const catalogGroups = [
+        [
+          'ch',
+          'Bench Press|Incline Smith Machine Press|Flat Machine Chest Press|Decline Bench Press|Dumbbell Chest Press|Pec Deck Fly|Cable Fly|Push-Up|Chest Dip',
+        ],
+        [
+          'sh',
+          'Cable Cuff Lateral Raise|Lateral Raise|Shoulder Press|Arnold Press|Front Raise|Reverse Pec Deck|Rear Delt Fly|Face Pull',
+        ],
+        [
+          'tri',
+          'Overhead Cable Triceps Extension|Single-Arm Cuff Triceps Pushdown|Triceps Pushdown|Skull Crusher|Triceps Dip',
+        ],
+        ['tr', 'Chest-Supported Machine Row|Machine Row|Seated Cable Row|Barbell Row|Dumbbell Row|Dumbbell Shrug'],
+        [
+          'lat',
+          'Wide-Grip Lat Pulldown|Close-Grip Underhand Pulldown|Lat Pulldown|Pull-Up|Chin-Up|Straight-Arm Pulldown',
+        ],
+        ['bi', 'Bayesian Cable Curl|Hammer Curl|Preacher Curl|Cable Curl|Dumbbell Curl|Barbell Curl'],
+        ['fo', 'Cable Wrist Curl|Wrist Extension|Reverse Curl|Farmer Walk'],
+        ['abs', 'Cable Crunch|Machine Crunch|Hanging Knee Raise|Dead Bug|Russian Twist|Sit-Up'],
+        ['q', '45° Leg Press|Leg Extension|Squat|Hack Squat|Front Squat|Bulgarian Split Squat|Lunge|Step-Up'],
+        ['ham', 'Lying Leg Curl|Seated Leg Curl|Romanian Deadlift (Barbell/Dumbbell)|Nordic Curl'],
+        ['gl', 'Hip Thrust|Glute Bridge|Cable Kickback|Sumo Deadlift'],
+        ['low', '45° Back Extension|Deadlift|Back Extension'],
+        ['inner', 'Hip Adduction Machine|Cable Hip Adduction|Side-Lying Hip Adduction'],
+        ['hip', 'Hip Abduction Machine|Lateral Band Walk|Cable Hip Abduction'],
+        ['calf', 'Leg Press Calf Raise|Seated Calf Raise|Standing Calf Raise'],
+      ];
+      const catalog = catalogGroups.flatMap(([g, s]) => s.split('|').map((name) => ({ name, g })));
+      const matchers = [
+        [/calf|vadpress|tåhäv/, 'calf'],
+        [/abduc|abduk/, 'hip gl:.4'],
+        [/adduc|adduk/, 'inner'],
+        [/leg curl|lårcurl|nordic curl/, 'ham'],
+        [/leg extension|benspark/, 'q'],
+        [/romanian|rdl|rumänska/, 'ham gl:.8 low:.5'],
+        [/deadlift|marklyft/, 'gl ham:.7 low:.9 tr:.4'],
+        [/squat|lunge|leg press|benpress|knäböj|utfall|step.up/, 'q gl:.7'],
+        [/hip thrust|glute|kickback/, 'gl'],
+        [/back extension|ryggres/, 'low gl:.4 ham:.2'],
+        [/wrist|handled|reverse curl|farmer/, 'fo'],
+        [/hammer/, 'bi fo:.5'],
+        [/curl|biceps/, 'bi'],
+        [/shrug/, 'tr'],
+        [/row\b|rodd/, 'tr lat:.8 bi:.4'],
+        [/straight.arm/, 'lat'],
+        [/lat pull|pulldown|pull.up|chin.up|latsdrag/, 'lat bi:.5'],
+        [/reverse pec|rear delt|face pull/, 'sh tr:.5'],
+        [/shoulder press|military|arnold|axelpress|overhead press/, 'sh tri:.5'],
+        [/lateral raise|cuff lateral|front raise|sidolyft/, 'sh'],
+        [/tricep|pushdown|skull/, 'tri'],
+        [/pec deck|fly|flyes/, 'ch'],
+        [/press|push.up|armhäv|dip|bänk|incline db|incline dumbbell/, 'ch tri:.5 sh:.4'],
+        [/sit.up|knee raise|crunch|dead bug|twist|plank|mage/, 'abs'],
+      ];
+      const shareCache = new Map();
+      function shares(name) {
+        if (!shareCache.has(name)) shareCache.set(name, findShares(name));
+        return shareCache.get(name);
+      }
+      function findShares(name) {
+        const key = name.toLowerCase(),
+          first = catalog.find((c) => c.name.toLowerCase() === key)?.g;
+        const guess = matchers.find(([r]) => r.test(key))?.[1] || '';
+        const found = new Map(first ? [[first, 1]] : []);
+        for (const part of guess.split(' ').filter(Boolean)) {
+          const [g, share = 1] = part.split(':');
+          if (!found.has(g)) found.set(g, Number(share));
+        }
+        return found;
+      }
+      const infer = (name) => [...shares(name).keys()];
+      function shareOf(e, g) {
+        const known = shares(e.name),
+          main = known.keys().next().value;
+        return known.get(g) ?? (groups(e).includes(main) ? 0.5 : 1);
+      }
+      const groups = (e) => e.groups ?? infer(e.name);
+      const targets = (d) => [...new Set(d?.regions ?? (d?.ex || []).flatMap(groups))].filter((k) => labels[k]);
+      const muscleNames = (d) =>
+        targets(d)
+          .map((k) => labels[k])
+          .join(' · ');
+      function shape(paint) {
+        const outline = '#103f3b';
+        function piece(group, path, defaultColor = '#51877e') {
+          const shade = group ? paint[group] : defaultColor;
+          return `<path ${group && paint ? `data-area="${group}" onclick="muscleDetail('${group}')"` : ''} fill="${shade}" d="${path}"/>`;
+        }
+        const half =
+          piece(
+            '',
+            'M80 34L72 32 70 43Q63 49 48 52C38 53 34 61 34 72L29 90 27 105Q20 114 19 124L12 145 19 149Q32 132 35 123L39 108 49 82Q58 105 56 123L51 146C46 170 50 193 54 210L56 225Q50 239 57 258L62 280 61 292 53 303Q51 308 58 308L71 305 73 300 71 287Q70 277 76 252L74 227 77 207 79 183 80 165Z',
+            '#40736d',
+          ) +
+          piece(
+            '',
+            'M12 144L7 150 2 161Q3 164 6 160L9 156 7 170 11 171 16 165 19 155 18 148Z M60 290Q65 293 71 290L73 300Q70 307 55 308L52 305 59 296Z',
+            '#72a097',
+          ) +
+          piece(
+            'fo',
+            'M26 104Q18 116 18 125L12 144 15 145Q24 131 26 122L32 110Z M33 109Q25 124 23 132L16 146 19 148Q32 131 35 121L38 108Z',
+          ) +
+          piece('', 'M57 217Q64 221 74 217L74 226 70 232 61 231 56 226Z', '#69948c');
+        const front =
+          piece('', 'M70 39L67 47 79 59 79 39Z', '#779f98') +
+          piece('tr', 'M69 43L63 47 46 52Q63 53 76 57Z') +
+          piece('sh', 'M51 52C38 51 31 60 33 79Q37 74 45 71L54 57 61 54Z') +
+          piece('ch', 'M78.8 58Q62 51 54 57Q48 62 46 72C54 84 70 83 78.8 78Z') +
+          piece('bi', 'M45 73C36 75 29 88 30 101L34 107Q44 97 46 86Z') +
+          piece('tri', 'M34 79Q28 87 27 102L30 104Q29 88 34 79M47 75L50 81 42 100 38 104Q46 91 47 75') +
+          piece(
+            'abs',
+            'M67 83L79 81V94L66 95Z M66 97L79 96V108L67 108Z M67 110L79 110V121L68 120Z M68 122L79 123V140L70 133Z M50 79L65 84 64 92 53 87Z M54 90L64 95 65 104 56 100Z M56 102L65 107 67 131 56 122Z',
+          ) +
+          piece('hip', 'M56 123L62 131 54 154 49 164Q49 145 56 123Z') +
+          piece('inner', 'M64 145L79 159 76 190 70 174Z') +
+          piece(
+            'q',
+            'M60 138Q49 159 49 176Q50 197 57 213L62 206 57 183Z M62 141Q53 172 64 204C70 187 70 167 62 141Z M73 179Q72 193 65 207L71 216Q80 210 73 179Z',
+          ) +
+          piece('', 'M57 125Q67 132 79 132L80 162 65 149 55 138Z', '#67928b') +
+          piece('calf', 'M58 229Q50 244 60 265L64 284 66 284 64 253Z M72 230Q82 242 72 265L68 280 68 253Z') +
+          piece('', 'M59 230L64 234 68 233 66 280 62 249Z', '#668f89');
+        const back =
+          piece('tr', 'M79 36L72 35Q73 46 50 52L63 59 79 89Z M61 61L46 71Q51 82 71 82Z') +
+          piece('sh', 'M49 52C36 52 32 63 33 76L47 69 60 60Z') +
+          piece('tri', 'M46 70Q32 75 27 102L32 106Q33 93 41 83L35 106 39 104Q50 83 46 70Z') +
+          piece('lat', 'M47 73Q57 84 73 84L78 91Q65 99 59 117L54 105Z') +
+          piece('low', 'M79 94Q69 97 62 115L56 124 69 128 79 136Z') +
+          piece('hip', 'M56 124L67 128Q54 139 49 153Z') +
+          piece('gl', 'M68 128L79 136 79 161Q73 171 50 160C50 143 61 135 68 128Z') +
+          piece('inner', 'M72 166L79 164 76 193 72 202Z') +
+          piece('ham', 'M50 162Q47 185 57 216L62 200 59 166Z M61 167Q64 191 64 198L72 216 72 166Z') +
+          piece('calf', 'M57 228Q49 243 59 263L65 267 64 243Z M67 233L72 227Q83 248 70 269L66 258Z') +
+          piece('', 'M60 264L65 269 70 267 68 289 64 289Z', '#6c948e');
+        return `<svg class="bodymap" viewBox="0 0 328 315" role="img" aria-label="Muskelgrupper framifrån och bakifrån"><g stroke="${outline}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">${[front, back].map((parts, i) => `<g transform="translate(${168 * i} 2)">${half + parts}<g transform="translate(160 0) scale(-1 1)">${half + parts}</g><path fill="#79a59a" d="M66 21C62 -4 98 -4 94 21L96 20 94 28 92 29Q88 41 80 41Q72 41 68 29L66 28 64 20Z"/></g>`).join('')}</g></svg>`;
+      }
+
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const keyDay = (t) => {
+        let d = new Date(t);
+        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join(
+          '-',
+        );
+      };
+      const atNoon = (k) => new Date(k + 'T12:00:00').getTime();
+      const shift = (day, n) => {
+        let d = new Date(atNoon(day));
+        d.setDate(d.getDate() + n);
+        return keyDay(d);
+      };
+      const monday = (k) => shift(k, -((new Date(atNoon(k)).getDay() + 6) % 7)),
+        nowKey = () => keyDay(Date.now());
+      const monthDays = (key = nowKey()) => {
+        const [year, month] = key.split('-').map(Number);
+        return Array.from(
+          { length: new Date(year, month, 0).getDate() },
+          (_, i) => key.slice(0, 8) + String(i + 1).padStart(2, '0'),
+        );
+      };
+
+      db.custom ??= [];
+      db.extra ??= [];
+      for (const a of db.log) a.day ??= keyDay(a.start);
+      const logsAt = (k) => db.log.filter((l) => l.day === k);
+      const marker = (k) => (logsAt(k).length ? 'gym' : '');
+      function chain(end = nowKey(), log = db.log) {
+        const weeks = new Set(log.filter((l) => l.day <= end).map((l) => monday(l.day)));
+        let cur = monday(end),
+          n = 0;
+        if (!weeks.has(cur)) cur = shift(cur, -7);
+        while (weeks.has(cur)) {
+          n++;
+          cur = shift(cur, -7);
+        }
+        return n;
+      }
+
+      const quickTypes = [
+        'Helkropp',
+        'Överkropp',
+        'Underkropp',
+        'Styrka',
+        'Eget pass',
+        'Kroppsvikt',
+        'Kondition',
+        'Löpning',
+        'Simning',
+        'Cykling',
+        'Roddmaskin',
+        'Promenad',
+        'Rörlighet',
+        'Yoga',
+        'Pilates',
+        'Klättring',
+        'Fotboll',
+        'Dans',
+        'Gruppträning',
+        'Annat',
+      ];
+      const routines = [
+        ['Helkropp', ['Squat', 'Dumbbell Chest Press', 'Seated Cable Row', 'Dead Bug']],
+        ['Överkropp', ['Bench Press', 'Lat Pulldown', 'Lateral Raise', 'Hammer Curl']],
+        ['Underkropp', ['Leg Press', 'Lying Leg Curl', 'Hip Thrust', 'Seated Calf Raise']],
+        ['Kroppsvikt', ['Push-Up', 'Squat', 'Glute Bridge', 'Dead Bug']],
+      ].map(([name, names]) => ({ name, ex: names.map((name) => ({ name, n: 1, max: 1, target: 'valfritt' })) }));
+      if (!db.includesDefaults) {
+        db.extra.push(...clone(routines));
+        db.includesDefaults = true;
+      }
+      const cards = () => [...db.plan, ...db.extra];
+      function tag(i, list = cards()) {
+        const d = list[i];
+        if (!d) return 'Vila';
+        const matches = list.filter((a) => a?.name === d.name);
+        if (matches.length < 2) return d.name;
+        const names = matches.map((a) => a.orderLabel);
+        if (names.every((n) => n?.startsWith(d.name + ' ')) && new Set(names).size === matches.length)
+          return d.orderLabel;
+        return d.name + ' ' + String.fromCharCode(65 + matches.indexOf(d));
+      }
+      let choice = today(),
+        focusDay = nowKey(),
+        quickDay = nowKey(),
+        quickDraft = null,
+        minutes = 0;
+      const picked = () => cards()[choice];
+      const markerText = (k) => (marker(k) ? 'Tränat' : 'Ej loggat');
+      function pick(i) {
+        choice = i;
+        go('home');
+      }
+      function chooser(mode, day = nowKey()) {
+        quickDay = day;
+        const log = mode === 'log',
+          choosing = mode === 'pick',
+          all = cards();
+        const rows = (from, to) =>
+          all
+            .slice(from, to)
+            .map((d, j) => {
+              const i = from + j;
+              return d
+                ? `<button class="item" onclick="chooseCard('${mode}',${i})"><span class="tool">${i < 7 ? sv[i].slice(0, 2) : icon('bell')}</span><span class="grow">${esc(tag(i))}<small>${summary(d)}</small></span>${icon(choosing && i === choice ? 'check' : 'next', 16)}</button>`
+                : '';
+            })
+            .join('');
+        pop(
+          choosing
+            ? 'Välj pass'
+            : !log
+              ? 'Hämta övningar'
+              : day === nowKey()
+                ? 'Logga pass'
+                : 'Logga ' + date(atNoon(day)),
+          `${choosing ? '<div class="bar"><button class="btn soft" onclick="freeStart()">＋ Fritt pass</button></div>' : ''}
+  <h3 class="menuHead">Veckoschema</h3>${rows(0, 7)}
+  ${all.length > 7 ? `<h3 class="menuHead">Passbibliotek</h3>${rows(7)}` : ''}
+  ${log ? `<h3 class="menuHead">Annan träning</h3><div class="chips">${quickTypes.map((n, j) => `<button onclick="quickType(${j})">${n}</button>`).join('')}</div>` : ''}`,
+        );
+      }
+      function chooseCard(mode, i) {
+        closePop();
+        if (mode === 'past') fillPast(i);
+        else if (mode === 'log') quickOpen({ ...clone(cards()[i]), name: tag(i) });
+        else pick(i);
+      }
+      function quickType(j) {
+        const name = quickTypes[j];
+        const areas = {
+          Löpning: ['q', 'ham', 'gl', 'calf'],
+          Cykling: ['q', 'gl', 'ham'],
+          Simning: ['sh', 'lat', 'abs'],
+          Roddmaskin: ['q', 'tr', 'lat', 'bi'],
+          Promenad: ['calf', 'q', 'gl'],
+          Klättring: ['fo', 'lat', 'bi'],
+          Fotboll: ['q', 'ham', 'gl', 'calf'],
+        };
+        closePop();
+        quickOpen({ name, ex: [], regions: areas[name] || [] });
+      }
+      function quickOpen(d) {
+        if (!d.ex.length) d.regions ??= [];
+        quickDraft = d;
+        minutes = 0;
+        pop(
+          'Logga pass',
+          `<small>${date(atNoon(quickDay))}</small><input class="topspace" aria-label="Passnamn" maxlength="70" id="qname" value="${esc(d.name)}"><p class="topspace">Tid i minuter · valfritt</p><div class="chips" id="duration">${[15, 30, 45, 60, 75, 90].map((t) => `<button onclick="setMinutes(${t},this)">${t}</button>`).join('')}</div><input id="mins" inputmode="numeric" placeholder="Annan tid" aria-label="Minuter" oninput="setMinutes(this.value,null)"><div class="row topspace"><label class="grow" for="qtime">Sluttid</label><input id="qtime" aria-label="Sluttid" type="time" style="width:118px" value="${quickDay === nowKey() ? new Date().toTimeString().slice(0, 5) : '12:00'}"></div>${effortPicker()}<div id="qex"></div><button class="btn topspace" onclick="quickSave()">Spara pass</button>`,
+        );
+        qExercises();
+      }
+      function toggleArea(k, b) {
+        const a = quickDraft.regions;
+        if (a.includes(k)) a.splice(a.indexOf(k), 1);
+        else a.push(k);
+        b.classList.toggle('on');
+      }
+      function qExercises() {
+        if (!quickDraft.ex.length) {
+          $('qex').innerHTML =
+            '<details class="topspace"><summary>Muskelgrupper · valfritt</summary><div class="chips">' +
+            Object.entries(labels)
+              .map(
+                ([k, label]) =>
+                  `<button class="${quickDraft.regions.includes(k) ? 'on' : ''}" onclick="toggleArea('${k}',this)">${label}</button>`,
+              )
+              .join('') +
+            '</div></details>';
+          return;
+        }
+        $('qex').innerHTML = quickDraft.ex.length
+          ? `<h3 class="topspace">Övningar</h3>${quickDraft.ex.map((e, i) => `<div class="sortRow"><button class="item grow" onclick="quickDraft.ex[${i}].off=!quickDraft.ex[${i}].off;qExercises()"><span class="tool ${e.off ? 'off' : ''}">${e.off ? '–' : icon('check')}</span><span class="grow">${esc(e.name)}</span></button>${swapButton(i, true)}</div>`).join('')}`
+          : '';
+      }
+      function setMinutes(t, b) {
+        minutes = t;
+        for (const x of $('duration').children) x.classList.toggle('on', x === b);
+        if (b) $('mins').value = '';
+      }
+      function quickSave() {
+        const name = $('qname').value.trim(),
+          m = Number(minutes);
+        if (!name || !Number.isInteger(m) || m < 0 || m > 1440) {
+          $('qname').value = name || quickDraft.name;
+          $('mins').value = '';
+          $('mins').placeholder = 'Ange 0–1440 min';
+          minutes = 0;
+          return;
+        }
+        const finishTime = new Date(quickDay + 'T' + $('qtime').value + ':00').getTime();
+        if (!Number.isFinite(finishTime) || finishTime > Date.now()) {
+          $('qtime').setCustomValidity('Välj en sluttid som har passerat.');
+          $('qtime').reportValidity();
+          $('qtime').oninput = () => $('qtime').setCustomValidity('');
+          return;
+        }
+        addQuickLog(quickDraft, { name, day: quickDay, end: finishTime, minutes: m, effort: effortValue() });
+        closePop();
+        focusDay = quickDay;
+        go('history');
+        toast('Passet sparat');
+      }
+      const strengthTypes = ['Styrka', 'Helkropp', 'Överkropp', 'Underkropp', 'Kroppsvikt'];
+      function addQuickLog(d, { name = d.name, day = nowKey(), end = Date.now(), minutes = 0, effort = '' } = {}) {
+        const entry = {
+          day,
+          name,
+          start: end - minutes * 60000,
+          end,
+          minutes,
+          quick: true,
+          finishedAt: end,
+          effort,
+          strength: strengthTypes.includes(d.name),
+          regions: d.regions,
+          note: '',
+          ex: d.ex.filter((e) => !e.off).map((e) => ({ name: e.name, groups: groups(e), n: e.n, sets: [] })),
+        };
+        db.log.push(entry);
+        db.log.sort((a, b) => b.start - a.start);
+        save();
+        return entry;
+      }
+      function logToday(i) {
+        const entry = addQuickLog({ ...cards()[i], name: tag(i) });
+        render();
+        toast(entry.name + ' loggat', () => {
+          const at = db.log.indexOf(entry);
+          if (at >= 0) {
+            db.log.splice(at, 1);
+            save();
+            render();
+          }
+        });
+      }
+      function todayLog() {
+        const logged = logsAt(nowKey());
+        if (logged.length)
+          return `<div class="bar sub"><h2>Dagens pass</h2><button class="link" onclick="chooser('log')">＋ Lägg till</button></div>${logged.map(logRow).join('')}`;
+        if (db.active) return '';
+        const all = cards(),
+          order = [today(), ...all.keys()].filter((i, j, a) => all[i] && a.indexOf(i) === j);
+        return `<div class="bar sub"><h2>Vad körde du idag?</h2><button class="link" onclick="chooser('log')">Annat</button></div>
+ <div class="chips scroll todayChips">${order.map((i) => `<button onclick="logToday(${i})">${esc(tag(i))}</button>`).join('')}</div>`;
+      }
+      function home() {
+        const d = db.active || picked();
+        const title = db.active ? d.name : d ? tag(choice) : 'Vilodag';
+        const head = db.active ? 'Pågående pass' : choice === today() ? 'Dagens förslag' : 'Valt pass';
+        return (
+          topbar() +
+          `<div class="bar todayline"><span>${sv[today()]} ${date(Date.now())}</span><span class="row"><button class="streak trophy" aria-label="Personliga rekord" onclick="recordMenu()">${icon('trophy', 20)}<span>${records().length}</span></button><button class="streak" onclick="focusDay=nowKey();go('history')">${flame()}</button></span></div>
+ <div class="hero todayHero"><div class="bar"><div class="grow"><div class="caps">${head}</div><strong>${esc(title)}</strong><p>${d ? summary(d) : 'Inget pass planerat'}</p></div>${db.active ? '' : d ? `<button class="heroLink" onclick="chooser('pick')">Byt pass ${icon('swap', 17)}</button>` : icon('rest', 47)}</div>
+ ${d && !db.active ? passTime(d) : ''}<button class="btn" onclick="${db.active ? "go('live')" : d ? 'start()' : "chooser('pick')"}">${db.active ? 'Fortsätt pass' : d ? 'Starta pass' : 'Välj pass'} ${icon('arrow', 18)}</button></div>
+ ${todayLog()}
+ ${d ? `<div class="bar sub"><h2>Övningar</h2><button class="link" onclick="${db.active ? "go('live',true)" : 'buildPlan(choice)'}">Redigera</button></div>${exerciseRows(d)}` : ''}` +
+          nav()
+        );
+      }
+
+      function flame(n = chain()) {
+        const palette =
+          n === 0
+            ? ['#959a9c', '#959a9c']
+            : n < 3
+              ? ['#f5ba52', '#fff4ba']
+              : n < 6
+                ? ['#ff8044', '#ffdf77']
+                : n < 10
+                  ? ['#fc5775', '#ffc3a0']
+                  : n < 16
+                    ? ['#b28bff', '#e1d3ff']
+                    : ['#52c9ff', '#cdfff3'];
+        const h = n === 0 ? 21 : 27 + Math.min(19, n * 1.6);
+        return `<svg aria-hidden="true" width="${h * 0.84}" height="${h}" viewBox="0 0 42 50"><path fill="${palette[0]}" d="M21 49C4 49 -5 33 8 15C8 22 12 23 12 23C12 13 23 11 19 1C34 8 34 19 32 23C35 22 36 18 36 16C47 36 36 49 21 49Z"/><path fill="${palette[1]}" d="M21 48C12 48 9 39 15 31C15 36 18 36 18 36C18 30 25 27 23 22C36 33 33 48 21 48Z"/></svg><span>x${n}</span>`;
+      }
+      function historyView() {
+        const ds = monthDays(),
+          a = ds[0],
+          b = nowKey();
+        if (!ds.includes(focusDay) || focusDay > b) focusDay = b;
+        const offset = (new Date(atNoon(a)).getDay() + 6) % 7;
+        return (
+          topbar('Kalender') +
+          `<div class="panel cal"><button class="fire" aria-label="Veckostreak" onclick="chainInfo()">${flame()}</button><div class="grid7">${'<span></span>'.repeat(offset)}${ds.map((k) => `<button ${k > b ? 'disabled' : ''} aria-label="${k} ${markerText(k)}" onclick="focusDay='${k}';render()"><i class="dot ${marker(k)}"></i></button>`).join('')}</div></div>
+ <div class="bar"><h2>${focusDay === b ? 'Idag' : date(atNoon(focusDay))}</h2><button class="link" onclick="chooser('log',focusDay)">＋ Logga pass</button></div>
+ ${logsAt(focusDay).map(logRow).join('')}
+ <div class="bar sub"><h2>Alla pass</h2><small>${db.log.length} sparade</small></div><button class="btn soft" onclick="openPast()">${db.past ? 'Fortsätt med gammalt pass' : '＋ Lägg in gammalt pass'}</button>${db.log.map(logRow).join('') || '<p>Inga sparade pass än.</p>'}` +
+          nav()
+        );
+      }
+
+      const pastRow = (n = '', reps = '', kg = '') => ({ n: String(n), reps, kg });
+      const pastFilled = (d) => d.ex.some((e) => e.rows.some((s) => s.reps || s.kg));
+      function openPast() {
+        if (!db.past) {
+          db.past = { day: focusDay < nowKey() ? focusDay : shift(nowKey(), -1), name: '', note: '', ex: [] };
+          save();
+        }
+        go('past');
+      }
+      function groupSets(sets) {
+        const rows = [];
+        for (const s of sets) {
+          const last = rows.at(-1),
+            reps = String(s.reps);
+          if (last?.reps === reps && last.kg === s.kg) last.n = String(+last.n + 1);
+          else rows.push(pastRow(1, reps, s.kg));
+        }
+        return rows.length ? rows : [pastRow()];
+      }
+      function editPast(i) {
+        const a = db.log[i];
+        const open = () => {
+          db.past = {
+            day: a.day,
+            name: a.name,
+            note: a.note || '',
+            from: { start: a.start, name: a.name },
+            ex: a.ex.map((e) => ({ name: e.name, groups: groups(e), bare: !e.sets.length, rows: groupSets(e.sets) })),
+          };
+          save();
+          closePop();
+          go('past');
+        };
+        if (db.past && pastFilled(db.past))
+          confirmAct('Kasta utkastet?', 'Du har ett gammalt pass som inte är sparat.', 'Kasta och fortsätt', open);
+        else open();
+      }
+      function fillPast(i) {
+        const d = cards()[i];
+        db.past.name ||= tag(i);
+        db.past.ex.push(
+          ...d.ex.map((e) => ({ name: e.name, groups: groups(e), target: e.target, rows: [pastRow(e.n)] })),
+        );
+        save();
+        render();
+      }
+      function pastView() {
+        const d = db.past;
+        return `<div class="bar"><button class="link" onclick="cancelPast()">Avbryt</button><h2>${d.from ? 'Redigera pass' : 'Gammalt pass'}</h2><button class="link" onclick="storePast()">Spara</button></div>
+ <div class="space"><label>Datum<input class="pastDate" type="date" aria-label="Datum" max="${nowKey()}" value="${d.day}" onchange="db.past.day=this.value;save()"></label><input aria-label="Passnamn" maxlength="70" placeholder="Passnamn, t.ex. Push" value="${esc(d.name)}" oninput="db.past.name=this.value;save()"></div>
+ ${d.ex
+   .map(
+     (
+       e,
+       i,
+     ) => `<section class="panel"><div class="liveTitle"><button class="grow item" onclick="changeMove(${i})">${esc(e.name)}</button><button class="round" aria-label="Ta bort ${esc(e.name)}" onclick="dropPast(${i})">${icon('trash', 18)}</button></div>
+ <div class="pastRow"><span class="caps">Set</span><span class="caps">Reps</span><span class="caps">Kg</span><span></span></div>
+ ${e.rows
+   .map(
+     (s, j) =>
+       `<div class="pastRow">${['n', 'reps', 'kg'].map((k) => `<input aria-label="${{ n: 'Set', reps: 'Reps', kg: 'Kg' }[k]} rad ${j + 1}" inputmode="${k === 'kg' ? 'decimal' : 'numeric'}" autocomplete="off" maxlength="8" placeholder="${k === 'reps' && /\d/.test(e.target || '') ? esc(e.target) : '–'}" value="${esc(s[k].replace('.', ','))}" onfocus="this.select()" oninput="typePast(${i},${j},'${k}',this.value)">`).join('')}${e.rows.length > 1 ? `<button aria-label="Ta bort rad ${j + 1}" onclick="db.past.ex[${i}].rows.splice(${j},1);save();render()">${icon('close', 16)}</button>` : ''}</div>`,
+   )
+   .join('')}
+ <button class="link small" onclick="db.past.ex[${i}].rows.push(pastRow(1));save();render()">＋ Set med annan vikt eller reps</button></section>`,
+   )
+   .join('')}
+ <button class="btn soft topspace" onclick="browseMoves(-1)">＋ Lägg till övning</button>
+ ${d.ex.length ? `<textarea class="topspace" rows="3" style="min-height:90px" maxlength="3000" placeholder="Anteckningar om passet" oninput="db.past.note=this.value;save()">${esc(d.note)}</textarea><button class="btn topspace" onclick="storePast()">Spara pass</button>` : `<button class="link" onclick="chooser('past')">Hämta övningar från ett pass</button>`}`;
+      }
+      function typePast(i, j, key, value) {
+        db.past.ex[i].rows[j][key] = value.trim().replace(',', '.');
+        save();
+      }
+      function dropPast(i) {
+        const e = db.past.ex[i];
+        db.past.ex.splice(i, 1);
+        save();
+        render();
+        toast(e.name + ' borttagen', () => {
+          if (!db.past) return;
+          db.past.ex.splice(i, 0, e);
+          save();
+          render();
+        });
+      }
+      function cancelPast() {
+        const leave = () => {
+          db.past = null;
+          save();
+          go('history');
+        };
+        if (pastFilled(db.past)) confirmAct('Kasta ändringarna?', 'Det du har fyllt i sparas inte.', 'Kasta', leave);
+        else leave();
+      }
+      function storePast() {
+        const d = db.past,
+          name = d.name.trim();
+        if (!/^\d{4}-\d\d-\d\d$/.test(d.day) || d.day < '1950-01-01' || d.day > nowKey())
+          return toast('Välj ett datum som har varit.');
+        if (!name) return toast('Ange ett passnamn.');
+        if (!d.ex.length) return toast('Lägg till en övning.');
+        const ex = [];
+        for (const e of d.ex) {
+          const sets = [],
+            rows = e.rows.filter((s) => s.reps || s.kg);
+          if (!rows.length && !e.bare) return toast('Fyll i reps för ' + e.name + ' eller ta bort övningen.');
+          for (const s of rows) {
+            if (!/^[1-9]\d?$/.test(s.n) || +s.n > 40) return toast(e.name + ': ange 1–40 set.');
+            if (!/^[1-9]\d{0,2}$/.test(s.reps)) return toast(e.name + ': ange antal reps.');
+            if (s.kg && !/^\d{1,4}(\.\d{1,3})?$/.test(s.kg)) return toast(e.name + ': kontrollera vikten, t.ex. 17,5.');
+            for (let n = 0; n < +s.n; n++) sets.push({ kg: s.kg, reps: s.reps, ok: true });
+          }
+          ex.push({ name: e.name, groups: groups(e), sets });
+        }
+        const at = d.from ? db.log.findIndex((l) => l.start === d.from.start && l.name === d.from.name) : -1,
+          old = db.log[at],
+          entry = { ...old, day: d.day, name, note: d.note, ex };
+        if (old?.day !== d.day) {
+          entry.start = entry.end = d.day === nowKey() ? Date.now() : atNoon(d.day);
+          entry.past = true;
+          for (const k of ['quick', 'minutes', 'finishedAt']) delete entry[k];
+        } else if (old.quick && ex.some((e) => e.sets.length)) {
+          entry.past = !old.minutes || !old.finishedAt;
+          for (const k of ['quick', 'minutes', 'finishedAt']) delete entry[k];
+        }
+        if (old) db.log[at] = entry;
+        else db.log.push(entry);
+        db.log.sort((a, b) => b.start - a.start);
+        db.past = null;
+        focusDay = d.day;
+        save();
+        go('history');
+        toast(savedText(entry));
+      }
+
+      function chainInfo() {
+        pop(
+          'Veckostreak',
+          '<p>Veckor med minst ett sparat pass räknas. En missad vecka nollställer streaken på måndag.</p>',
+        );
+      }
+      function logStats(a) {
+        return a.quick
+          ? 'Snabblogg' + (a.minutes ? ' · ' + a.minutes + ' min' : '')
+          : completed(a) + ' set' + (a.end > a.start ? ' · ' + clock((a.end - a.start) / 1000) : '');
+      }
+      function logRow(a) {
+        return `<button class="item" onclick="detail(${db.log.indexOf(a)})"><span class="tool">${icon('check')}</span><span class="grow">${esc(a.name)}<small>${a.day} · ${logStats(a)}</small></span>${icon('next')}</button>`;
+      }
+      function detail(i) {
+        const a = db.log[i];
+        pop(
+          a.name,
+          `<p>${a.day} · ${logStats(a)}${a.effort ? ' · ' + esc(a.effort) : ''}</p>${a.ex.map((e) => `<div class="item"><span>${esc(e.name)}<small>${e.sets.map((s) => (s.kg ? s.kg.replace('.', ',') + ' kg × ' : '') + s.reps + ' reps').join(' · ')}</small></span></div>`).join('')}<p class="break">${esc(a.note)}</p><div class="bar topspace"><button class="link" onclick="editPast(${i})">Redigera pass</button><button class="link danger" onclick="removeLog(${i})">Radera pass</button></div>`,
+        );
+      }
+
+      let draft,
+        draftStart = '',
+        slot,
+        returnTo,
+        searchTarget,
+        filter = '',
+        buffer,
+        activeIndex = -1;
+      const restSecs = (e) => e.rest ?? db.rest,
+        restLabel = (e) => (restSecs(e) ? 'Vila ' + clock(restSecs(e)) : 'Timer av');
+      function planView() {
+        return (
+          topbar('Schema') +
+          `<div class="bar sub"><h2>Veckoschema</h2><button class="link" onclick="planMenu()">Mer</button></div>
+ ${db.plan.map((d, i) => routineRow(d, i, 'plan')).join('')}
+ <div class="bar sub"><h2>Passbibliotek</h2><button class="link" onclick="buildPlan(-1)">＋ Ny mall</button></div>
+ ${db.extra.map((d, i) => routineRow(d, i, 'extra')).join('')}
+` +
+          nav()
+        );
+      }
+      function planMenu() {
+        pop(
+          'Veckoschema',
+          menuItem('import', 'Importera split', 'closePop();editor(false)') +
+            menuItem('text', 'Redigera som text', 'closePop();editor(true)') +
+            menuItem('share', 'Dela schema', 'closePop();share(exportPlan(db.plan))'),
+        );
+      }
+      function templateMenu(i) {
+        pop(
+          tag(i),
+          menuItem('check', 'Välj pass', `closePop();pick(${i})`) +
+            menuItem('edit', 'Redigera', `buildPlan(${i})`) +
+            menuItem('trash', 'Ta bort mall', `deleteTemplate(${i})`, 'danger'),
+        );
+      }
+      function deleteTemplate(i) {
+        confirmAct('Ta bort mall?', cards()[i].name, 'Ta bort', () => {
+          db.extra.splice(i - 7, 1);
+          choice = today();
+          save();
+          render();
+        });
+      }
+      function dayMenu(i) {
+        const d = db.plan[i];
+        pop(
+          sv[i],
+          (d ? menuItem('check', `Välj ${esc(tag(i))} idag`, `closePop();pick(${i})`) : '') +
+            menuItem(d ? 'edit' : 'plus', d ? 'Redigera pass' : 'Skapa pass', `buildPlan(${i})`) +
+            menuItem('swap', 'Kopiera från annat pass', `assignMenu(${i})`) +
+            (d
+              ? menuItem('copy', 'Spara kopia i biblioteket', `saveCopy(${i})`) +
+                menuItem('rest', 'Gör till vilodag', `setPlan(${i},-1)`)
+              : ''),
+        );
+      }
+      function saveCopy(i) {
+        db.extra.push(clone(cards()[i]));
+        save();
+        closePop();
+        render();
+        toast('Kopia sparad');
+      }
+      function assignMenu(i) {
+        pop(
+          'Kopiera till ' + sv[i].toLowerCase(),
+          cards()
+            .map((d, j) =>
+              !d || i === j
+                ? ''
+                : `<button class="item" onclick="setPlan(${i},${j})"><span class="grow">${esc(tag(j))}<small>${summary(d)}</small></span>${icon('next')}</button>`,
+            )
+            .join(''),
+        );
+      }
+      function setPlan(i, j) {
+        const update = () => {
+          db.plan[i] = j === -1 ? null : clone(cards()[j]);
+          save();
+          closePop();
+          render();
+        };
+        if (db.plan[i])
+          confirmAct(
+            'Ersätt ' + sv[i].toLowerCase() + '?',
+            db.plan[i].name + ' ersätts av ' + (j < 0 ? 'vila' : tag(j)) + '. Historiken finns kvar.',
+            'Ersätt',
+            update,
+          );
+        else update();
+      }
+      function buildPlan(i) {
+        closePop();
+        returnTo = view;
+        slot = i;
+        draft = clone(cards()[i] || { name: 'Eget pass', ex: [] });
+        draftStart = JSON.stringify(draft);
+        go('builder');
+      }
+      function cancelPlan() {
+        const leave = () => go(returnTo);
+        if (JSON.stringify(draft) === draftStart) leave();
+        else confirmAct('Kasta ändringarna?', 'Ändringarna i passet sparas inte.', 'Kasta', leave);
+      }
+      function buildView() {
+        return `<div class="bar"><button class="link" onclick="cancelPlan()">Avbryt</button><h2>Redigera pass</h2><button class="link" onclick="storePlan()">Spara</button></div><div class="space"><input aria-label="Passnamn" maxlength="60" value="${esc(draft.name)}" oninput="draft.name=this.value"></div>
+ ${exerciseRows(draft)}
+ <button class="btn soft topspace" onclick="browseMoves(-1)">＋ Lägg till övning</button>`;
+      }
+      function storePlan() {
+        if (!draft.name.trim() || /[:\n]/.test(draft.name) || !draft.ex.length)
+          return toast('Ange namn utan kolon och lägg till en övning.');
+        draft.name = draft.name.trim();
+        if (slot < 0) {
+          db.extra.push(draft);
+          choice = 6 + db.extra.length;
+        } else if (slot < 7) db.plan[slot] = draft;
+        else db.extra[slot - 7] = draft;
+        save();
+        go(returnTo);
+        toast('Passet sparat');
+      }
+      function changeMove(i) {
+        activeIndex = i;
+        buffer = clone(working().ex[i]);
+        buffer.groups = groups(buffer);
+        movePanel();
+      }
+      function movePanel() {
+        const e = buffer,
+          i = activeIndex;
+        const values = [
+          'valfritt',
+          '1',
+          '2',
+          '3',
+          '4',
+          '5',
+          '6',
+          '7',
+          '8',
+          '9',
+          '10',
+          '11',
+          '12',
+          '13',
+          '14',
+          '15',
+          '16',
+          '18',
+          '20',
+          '25',
+          '30',
+          '5-8',
+          '6-8',
+          '6-10',
+          '8-10',
+          '8-12',
+          '10-12',
+          '10-15',
+          '12-15',
+          '15-20',
+          e.target,
+        ];
+        pop(
+          e.name,
+          `${view === 'live' || view === 'past' ? '' : `<div class="bar">Set<div class="row"><button class="round" onclick="increment(-1)">−</button><b id="numset">${e.n}</b><button class="round" onclick="increment(1)">+</button></div></div>`}
+ ${view === 'past' ? '' : `<div class="row topspace"><label class="grow">Reps<select onchange="buffer.target=this.value">${[...new Set(values)].map((t) => `<option ${t === e.target ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label><label class="grow">Vila<select onchange="buffer.rest=this.value===''?null:+this.value"><option value="">Standard</option>${[0, 15, 30, 45, 60, 75, 90, 120, 150, 180, 210, 240, 300].map((t) => `<option value="${t}" ${t === e.rest ? 'selected' : ''}>${t ? clock(t) : 'Av'}</option>`).join('')}</select></label></div>`}
+ <h3 class="topspace">Muskelgrupper</h3><div class="chips">${Object.entries(labels)
+   .map(
+     ([k, label]) =>
+       `<button class="${e.groups.includes(k) ? 'on' : ''}" onclick="flipMuscle('${k}',this)">${label}</button>`,
+   )
+   .join('')}</div>
+ <button class="btn" onclick="saveMove()">Spara ändringar</button><div class="bar topspace"><button class="link" onclick="browseMoves(${i})">Byt övning</button><button class="link danger" onclick="removeMove()">Ta bort övning</button></div>`,
+        );
+      }
+      function flipMuscle(k, b) {
+        const a = buffer.groups;
+        if (a.includes(k)) a.splice(a.indexOf(k), 1);
+        else a.push(k);
+        b.classList.toggle('on');
+      }
+      function increment(n) {
+        buffer.n = buffer.max = Math.max(1, Math.min(40, buffer.n + n));
+        $('numset').textContent = buffer.n;
+      }
+      function changed() {
+        if (view === 'live' || view === 'past') save();
+        closePop();
+        render();
+      }
+      function saveMove() {
+        working().ex[activeIndex] = buffer;
+        changed();
+      }
+      function removeMove() {
+        const a = working().ex;
+        confirmAct(
+          'Ta bort övning?',
+          a[activeIndex].name + ' och dess set tas bort ur det här passet.',
+          'Ta bort',
+          () => {
+            a.splice(activeIndex, 1);
+            changed();
+          },
+        );
+      }
+      function browseMoves(i) {
+        searchTarget = i;
+        filter = '';
+        pop(
+          i === -1 ? 'Lägg till övning' : 'Byt övning',
+          `<input placeholder="Sök eller ange eget namn" id="findMove" oninput="moveResults()"><div class="chips scroll"><button class="on" onclick="filterMoves('',this)">Alla</button>${Object.entries(
+            labels,
+          )
+            .map(([k, n]) => `<button onclick="filterMoves('${k}',this)">${n}</button>`)
+            .join('')}</div><div id="results"></div>`,
+        );
+        moveResults();
+      }
+      function filterMoves(k, b) {
+        filter = k;
+        for (const c of b.parentNode.children) c.classList.toggle('on', b === c);
+        moveResults();
+      }
+      const library = () => [...catalog, ...db.custom];
+      function moveResults() {
+        const q = $('findMove').value.trim().toLowerCase();
+        $('results').innerHTML =
+          library()
+            .map(({ name, g }, i) =>
+              (!filter || filter === g) && (!q || (name + ' ' + (labels[g] || '')).toLowerCase().includes(q))
+                ? `<button class="item" onclick="addMove(${i})"><span class="grow">${esc(name)}<small>${labels[g] || 'Egen övning'}</small></span>${icon('plus', 17)}</button>`
+                : '',
+            )
+            .join('') + (q ? '<button class="btn soft topspace" onclick="addMove(-1)">Skapa egen övning</button>' : '');
+      }
+      function addMove(i) {
+        let obj = library()[i];
+        if (i < 0) {
+          const name = $('findMove').value.trim().replace(/[,;:]/g, ' ').slice(0, 80).trim();
+          if (!name) return;
+          obj = { name, g: filter || infer(name)[0] || '' };
+          db.custom.push(obj);
+          save();
+        }
+        const a = working().ex,
+          old = a[searchTarget],
+          e = {
+            name: obj.name,
+            n: old?.n || 1,
+            max: old?.max || 1,
+            target: old?.target || 'valfritt',
+            rest: old?.rest ?? null,
+          };
+        e.groups = [...new Set([...infer(e.name), obj.g].filter(Boolean))];
+        if (view === 'past') e.rows = old?.rows || [pastRow()];
+        if (view === 'live') e.sets = Array.from({ length: old?.sets?.length || e.n }, blank);
+        const replace = () => {
+          if (old) a[searchTarget] = e;
+          else a.push(e);
+          changed();
+          if (i < 0) changeMove(old ? searchTarget : a.length - 1);
+        };
+        if (old?.sets?.some((s) => s.ok || s.reps || s.kg))
+          confirmAct('Byt övning?', 'Redan ifyllda set för den här övningen raderas.', 'Byt', replace);
+        else replace();
+      }
+      function exInfo(i) {
+        const e = (db.active || picked()).ex[i],
+          ls = histEx(e.name);
+        pop(
+          e.name,
+          `<p>${esc(prescription(e))} · ${restLabel(e)}</p><p>${muscleNames({ ex: [e] })}</p>${ls
+            .slice(0, 5)
+            .map(
+              (l) =>
+                `<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`,
+            )
+            .join('')}`,
+        );
+      }
+      function saveActiveTemplate() {
+        const active = db.active;
+        if (!active?.ex.length) return toast('Lägg till en övning först.');
+        pop(
+          'Spara som mall',
+          '<input id="templateName" maxlength="60" aria-label="Namn på mall" value="' +
+            esc(active.name) +
+            '"><button class="btn topspace" id="saveActive">Spara i biblioteket</button>',
+        );
+        $('saveActive').onclick = () => {
+          const name = $('templateName').value.trim();
+          if (!name || name.includes(':')) return $('templateName').focus();
+          db.extra.push({
+            name,
+            ex: active.ex.map(({ sets, ...e }) => ({ ...clone(e), n: sets.length, max: sets.length })),
+          });
+          save();
+          closePop();
+          toast('Mall sparad i biblioteket');
+        };
+      }
+      function freeStart() {
+        closePop();
+        if (db.active) return go('live');
+        begin({ name: 'Fritt pass', ex: [] });
+        browseMoves(-1);
+      }
+      function start() {
+        if (db.active) return go('live');
+        if (picked()) begin({ ...picked(), name: tag(choice) });
+      }
+      function begin(d) {
+        db.active = {
+          name: d.name,
+          start: Date.now(),
+          until: 0,
+          note: '',
+          ex: d.ex.map((e) => ({ ...clone(e), sets: Array.from({ length: e.n }, blank) })),
+        };
+        save();
+        go('live');
+      }
+      function adjustRest(n) {
+        const a = db.active;
+        a.until = n ? Math.max(Date.now(), a.until) + n * 1000 : 0;
+        save();
+        tick();
+      }
+      function timerMenu() {
+        pop(
+          'Setvila',
+          `<div class="bar"><button class="btn soft" onclick="adjustRest(-15);closePop()">−15 s</button><button class="btn soft" onclick="adjustRest(15);closePop()">+15 s</button></div><div class="chips">${[30, 60, 90, 120, 180].map((n) => `<button onclick="adjustRest(0);adjustRest(${n});closePop()">${clock(n)}</button>`).join('')}</div><button class="btn" onclick="adjustRest(0);closePop()">Avsluta vila</button>`,
+        );
+      }
+
+      const fmt = (n) => n.toLocaleString('sv-SE', { maximumFractionDigits: 2 });
+      function loadOf(ex) {
+        let sets = 0,
+          reps = 0,
+          volume = 0;
+        for (const e of ex)
+          for (const set of e.sets || []) {
+            const r = Number(set.reps),
+              kg = Number(String(set.kg ?? '').replace(',', '.'));
+            if (set.ok === false || !Number.isInteger(r) || r <= 0 || !Number.isFinite(kg) || kg < 0) continue;
+            sets++;
+            reps += r;
+            volume += Math.round(kg * 1000) * r;
+          }
+        return { sets, reps, volume: volume / 1000, units: reps * 10000 + volume };
+      }
+      const tiers = [
+        [0, 'Ologgad', '#729993'],
+        [1, 'Bronze', '#e6a070'],
+        [500, 'Silver', '#cbd8e1'],
+        [2000, 'Gold', '#ffd363'],
+        [5000, 'Platinum', '#76e6c1'],
+        [10000, 'Diamond', '#73cbff'],
+        [25000, 'World Class', '#d5a5ff'],
+      ];
+      const breaks = [
+        [0, 'Ingen tid', '#729993'],
+        [1, 'Över 24 h', '#fc9d8b'],
+        [2, 'Upp till 24 h', '#ffd27e'],
+        [3, 'Tid passerad', '#91efc9'],
+      ];
+      let mapMode = 'levels',
+        mapTick = 0;
+      const hour = 3600000;
+      const muscleHours = Object.freeze({
+        ch: 72,
+        sh: 60,
+        bi: 60,
+        tri: 60,
+        fo: 48,
+        abs: 48,
+        tr: 60,
+        lat: 60,
+        low: 60,
+        gl: 72,
+        q: 60,
+        ham: 72,
+        inner: 48,
+        hip: 48,
+        calf: 60,
+      });
+      const evidence = {
+        ch: [
+          'Efter åtta set bänkpress till utmattning var bröstmusklernas maximala kraft fortfarande nedsatt vid 72 timmar. Ett vanligt pass kan ge ett annat resultat.',
+          'https://pubmed.ncbi.nlm.nih.gov/28029681/',
+        ],
+        sh: [
+          'En studie av styrkelyftare följde tryckömhet i främre delen av axeln i 48 timmar. Den säger mindre om sidan och baksidan av axeln.',
+          'https://pmc.ncbi.nlm.nih.gov/articles/PMC8152222/',
+        ],
+        bi: [
+          'Efter preacher curls var styrkan fortfarande nedsatt efter 24 timmar. Efter rodd var den tillbaka på utgångsnivån vid samma mätning.',
+          'https://pubmed.ncbi.nlm.nih.gov/25807025/',
+        ],
+        tri: [
+          'Efter ett tungt bänkpass var triceps arbetskapacitet lägre vid 48 timmar, trots att maximal kraft kom tillbaka tidigare. Studien visade ingen säker skillnad i återhämtning mellan bröst och triceps.',
+          'https://pubmed.ncbi.nlm.nih.gov/28029681/',
+        ],
+        fo: [
+          'Efter bromsande handledsövningar var styrkan lägre vid 24 timmar. Vissa uppgifter kändes fortfarande jobbigare efter 48 timmar.',
+          'https://pubmed.ncbi.nlm.nih.gov/20145740/',
+        ],
+        abs: [
+          'I en studie av nio muskelgrupper gav samma bromsande träning mindre påverkan andra gången. Studien ger ingen exakt vilotid för vanliga crunches.',
+          'https://pubmed.ncbi.nlm.nih.gov/30663816/',
+        ],
+        tr: [
+          'Olika delar av övre kappmuskeln reagerade olika efter bromsande träning. Forskarna mätte bland annat stelhet efter 24 timmar, vilket inte visar när all styrka är tillbaka.',
+          'https://pubmed.ncbi.nlm.nih.gov/29395631/',
+        ],
+        lat: [
+          'Efter träning med svänghjul var breda ryggmuskeln ömmare både efter 24 och 48 timmar. Ömhet och nedsatt styrka är olika mått.',
+          'https://pmc.ncbi.nlm.nih.gov/articles/PMC13343284/',
+        ],
+        low: [
+          'Efter ryggövningar som gav träningsvärk var ryggsträckarnas styrka lägre vid mätningen 24–36 timmar senare.',
+          'https://pubmed.ncbi.nlm.nih.gov/30859320/',
+        ],
+        gl: [
+          'En studie mätte hur stora sätesmuskeln arbetade under knäböj dagen efter ett benpass. Den fastställde ingen sluttid för återhämtning. Setlog använder ett längre riktmärke för tunga flerledsövningar.',
+          'https://pubmed.ncbi.nlm.nih.gov/31156751/',
+        ],
+        q: [
+          'I ett försök var maximal kraft tillbaka efter 24 timmar för benspark och 48 timmar för benpress. Svullnaden i en del av muskeln varade längre.',
+          'https://pmc.ncbi.nlm.nih.gov/articles/PMC10286608/',
+        ],
+        ham: [
+          'Efter en krävande kombination av hopp och lårcurl var styrkan som mest påverkad efter 24–48 timmar. Vissa mått tog mer än tre dygn att återställa.',
+          'https://pmc.ncbi.nlm.nih.gov/articles/PMC3772585/',
+        ],
+        inner: [
+          'I en studie av unga fotbollsspelare var styrkan i ett test tillbaka efter 24 timmar. Det går inte att direkt överföra resultatet till höftadduktion i maskin.',
+          'https://pmc.ncbi.nlm.nih.gov/articles/PMC13215229/',
+        ],
+        hip: [
+          'Efter löpintervaller hade en grupp löpare fortfarande nedsatt styrka utåt i höften nästa dag. Studien gällde löpning, så underlaget för höftabduktion i maskin är indirekt.',
+          'https://doi.org/10.3389/fspor.2022.830278',
+        ],
+        calf: [
+          'Efter gång baklänges i nedförsbacke var vadmuskelns passiva spänning som högst vid 24 timmar och lägre vid 48 timmar. Det visar inte exakt när du kan göra tåhävningar igen.',
+          'https://pubmed.ncbi.nlm.nih.gov/17468585/',
+        ],
+      };
+      function averageGap(hist) {
+        const sessions = hist
+          .filter((h) => h.strength && !h.estimated && Number.isFinite(h.start) && h.start <= h.at)
+          .sort((a, b) => a.start - b.start);
+        let end = 0,
+          sum = 0,
+          count = 0;
+        for (const h of sessions) {
+          if (end && h.start > end) {
+            sum += h.start - end;
+            count++;
+          }
+          end = Math.max(end, h.at);
+        }
+        return count ? { hours: Math.round(sum / hour / count), count } : null;
+      }
+      function logTime(l) {
+        return l.finishedAt ?? (l.quick ? l.start : l.end || l.start);
+      }
+      const fullDose = 6,
+        guessedSets = 3,
+        effortFactor = { Lätt: 0.75, Lagom: 1, Tungt: 1.25 };
+      function doseOf(l, ex, g) {
+        const sets = ex.length
+          ? ex.reduce((sum, e) => sum + (e.sets.length ? loadOf([e]).sets : e.n || guessedSets) * shareOf(e, g), 0)
+          : guessedSets;
+        return sets * (effortFactor[l.effort] || 1);
+      }
+      const restHours = (g, dose) => Math.round(muscleHours[g] * Math.min(1, (dose / fullDose) ** 0.8));
+      function muscleStats(now = Date.now(), logs = db.log) {
+        const out = Object.fromEntries(
+          Object.keys(labels).map((g) => [
+            g,
+            { g, history: [], sets: 0, reps: 0, volume: 0, units: 0, last: 0, until: 0, hours: 0, dose: 0 },
+          ]),
+        );
+        const todayKey = keyDay(now);
+        for (const l of logs) {
+          const day = l.day || keyDay(l.start);
+          if (day > todayKey) continue;
+          for (const g of targets(l)) {
+            const stat = out[g];
+            if (!stat) continue;
+            const ex = l.ex.filter((e) => groups(e).includes(g));
+            const load = loadOf(ex);
+            const at = logTime(l);
+            const strength = !!ex.length || l.strength === true;
+            const dose = doseOf(l, ex, g),
+              hours = restHours(g, dose);
+            stat.history.push({
+              name: l.name,
+              day,
+              at,
+              ...load,
+              start: l.start,
+              estimated: l.past || (l.quick && (!l.finishedAt || !l.minutes)),
+              quick: l.quick,
+              strength,
+              rest: strength ? hours : 0,
+              effort: l.effort || '',
+            });
+            stat.sets += load.sets;
+            stat.reps += load.reps;
+            stat.volume += load.volume;
+            stat.units += load.units;
+            if (!strength || !Number.isFinite(at)) continue;
+            stat.last = Math.max(stat.last, at);
+            const until = at + hours * hour;
+            if (until > stat.until) {
+              Object.assign(stat, { until, hours, dose, source: l.name });
+              stat.estimated = l.past || (l.quick && !l.finishedAt);
+            }
+          }
+        }
+        for (const s of Object.values(out)) {
+          s.history.sort((a, b) => b.at - a.at);
+          s.xp = Math.floor(s.units / 10000);
+          s.tier = tiers.filter((t) => s.xp >= t[0]).at(-1);
+          s.next = tiers.find((t) => s.xp < t[0]);
+          s.left = Math.max(0, s.until - now);
+          s.break = breaks[!s.last ? 0 : s.left > 24 * hour ? 1 : s.left > 0 ? 2 : 3];
+        }
+        return out;
+      }
+      function remaining(s) {
+        if (!s.last) return 'Ingen tid';
+        if (!s.left) return 'Tid passerad';
+        const m = Math.ceil(s.left / 60000);
+        return (
+          (s.estimated ? 'ca ' : '') +
+          (m >= 60 ? Math.floor(m / 60) + ' h ' : '') +
+          (m % 60 ? (m % 60) + ' min ' : '') +
+          'kvar'
+        );
+      }
+      const timestamp = (t) =>
+        new Date(t).toLocaleString('sv-SE', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+      const legend = (entries) =>
+        `<div class="key">${entries.map(([, name, c]) => `<span><i style="background:${c}"></i>${name}</span>`).join('')}</div>`;
+      function passTime(d) {
+        if (!db.log.length) return '';
+        const stats = muscleStats(),
+          last = targets(d)
+            .map((g) => stats[g])
+            .filter((s) => s?.last)
+            .sort((a, b) => b.until - a.until)[0];
+        return last?.left ? `<p class="passTime">Vila · ${remaining(last)} · ${labels[last.g]}</p>` : '';
+      }
+      function mapHelp() {
+        if (mapMode === 'levels') {
+          pop(
+            'Nivåer',
+            `<p>XP per set = reps × (1 + kg ÷ 10). Varje markerad muskel får setets poäng.</p>${tiers
+              .slice(1)
+              .map(
+                ([threshold, name, c]) =>
+                  `<div class="item"><i class="swatch" style="background:${c}"></i>${name}<small class="right">${fmt(threshold)} XP</small></div>`,
+              )
+              .join('')}`,
+          );
+        } else
+          pop(
+            'Så räknas vilan',
+            `<p>Ju fler set muskeln får, desto längre vila. En muskel som bara hjälper till räknas som en del av ett set. Lätt pass ger kortare vila och tungt pass längre.</p>
+ <p class="restNote">Full vila från ungefär sex hela set:</p>
+ ${[48, 60, 72]
+   .map(
+     (t) =>
+       `<div class="item"><strong>${t} h</strong><span class="grow">${Object.keys(labels)
+         .filter((g) => muscleHours[g] === t)
+         .map((g) => labels[g])
+         .join(', ')}</span></div>`,
+   )
+   .join('')}
+ <p class="restNote">Uppskattade tider. Vila längre vid behov.</p>
+ <p class="restNote">Snittet räknas från passets slut till nästa start för samma muskel.</p>`,
+          );
+      }
+
+      function atlas() {
+        const rank = mapMode === 'levels',
+          stats = muscleStats(),
+          values = Object.values(stats);
+        const paint = Object.fromEntries(values.map((s) => [s.g, (rank ? s.tier : s.break)[2]]));
+        const rows = values.sort((a, b) => (rank ? b.units - a.units : b.until - a.until));
+        return (
+          topbar('Muskler') +
+          `<div class="segments">${['levels', 'rest'].map((m, i) => `<button aria-pressed="${mapMode === m}" onclick="mapMode='${m}';render();scrollTo(0,0)">${['Nivåer', 'Vila'][i]}</button>`).join('')}</div>
+ <div class="atlas"><div class="mapSides"><span>Fram</span><span>Bak</span></div>${shape(paint)}${legend(rank ? tiers.slice(1) : breaks)}</div>
+ <div class="bar sub"><h2>Alla muskler</h2><button class="link" onclick="mapHelp()">${rank ? 'Nivågränser' : 'Så räknas vilan'}</button></div>
+ <div class="parts">${rows.map((s) => `<button class="item" onclick="muscleDetail('${s.g}')"><i class="swatch" style="background:${paint[s.g]}"></i><span class="grow">${labels[s.g]}<small>${rank ? (s.sets ? fmt(s.xp) + ' XP · ' + fmt(s.sets) + ' set' : '–') : s.last ? s.hours + ' h vila · ' + date(s.last) : '–'}</small></span><span class="levelName">${rank ? s.tier[1] : remaining(s)}</span>${icon('next', 15)}</button>`).join('')}</div>` +
+          nav()
+        );
+      }
+      function muscleDetail(g) {
+        const s = muscleStats()[g],
+          rank = mapMode === 'levels';
+        const hist = rank ? s.history : s.history.filter((h) => h.strength),
+          avg = averageGap(hist);
+        const windows = Array.from({ length: 8 }, (_, i) => shift(monday(nowKey()), (i - 7) * 7));
+        const points = windows.map(
+          (w) => hist.filter((h) => monday(h.day) === w).reduce((a, h) => a + h.units, 0) / 10000,
+        );
+        const max = Math.max(1, ...points);
+        const more = `<h3 class="topspace">Senaste passen</h3>${
+          hist
+            .slice(0, 8)
+            .map(
+              (h) =>
+                `<div class="item"><span class="grow">${esc(h.name)}<small>${date(atNoon(h.day))} · ${h.quick ? 'Snabblogg' : h.sets + ' set · ' + fmt(h.reps) + ' reps · ' + fmt(h.volume) + ' kg'}${h.effort ? ' · ' + esc(h.effort) : ''}${!rank && h.rest ? ' · ' + h.rest + ' h vila' : ''}</small></span></div>`,
+            )
+            .join('') || '<p class="restNote">Inget pass har registrerats för den här muskelgruppen.</p>'
+        }`;
+        pop(
+          labels[g],
+          `<div class="levelSummary"><span class="swatch" style="background:${(rank ? s.tier : s.break)[2]}"></span><strong>${rank ? s.tier[1] : remaining(s)}</strong></div>
+ ${
+   rank
+     ? `<div class="earned"><b>${fmt(s.xp)} XP</b><span>${s.next ? s.next[1] + ' · ' + fmt(s.next[0]) + ' XP' : ''}</span></div>
+ <div class="rankMeter"><i style="width:${s.next ? (100 * (s.xp - s.tier[0])) / (s.next[0] - s.tier[0]) : 100}%"></i></div>
+ <p>${fmt(s.sets)} set · ${fmt(s.reps)} reps · ${fmt(s.volume)} kg totalt</p><h3 class="topspace">XP per vecka</h3><div class="bars8">${points.map((v, i) => `<div><b>${v >= 1000 ? fmt(Math.floor(v / 100) / 10) + 'k' : Math.floor(v)}</b><i style="height:${v ? Math.max(4, (70 * v) / max) : 2}px"></i><small>${i === 7 ? 'Nu' : +windows[i].slice(-2) + '/' + Number(windows[i].slice(5, 7))}</small></div>`).join('')}</div>`
+     : `${s.last ? `<div class="item"><span class="grow">Vila efter passet<small>${esc(s.source)} · motsvarar ${fmt(Math.round(s.dose * 10) / 10)} hela set</small></span><strong>${s.hours} h</strong></div>` : ''}<div class="item">Vila efter hård träning<strong class="right">${muscleHours[g]} h</strong></div>
+ ${s.last ? `<p class="topspace">Senast · ${date(s.last)}, ${timestamp(s.last)}</p><p>${s.left ? 'Vilotiden går ut' : 'Vilotiden gick ut'} ${date(s.until)}, ${timestamp(s.until)}.</p>` : '<p>Ingen styrkelogg ännu.</p>'}
+ <div class="item">Ditt snitt mellan pass<strong class="right">${avg ? (avg.hours || '&lt;1') + ' h' : '–'}</strong></div>
+ <details class="evidence"><summary>Vad säger forskningen?</summary><p>${esc(evidence[g][0])}</p><p class="restNote">${muscleHours[g]} h är en uppskattning.</p><a rel="noreferrer" href="${evidence[g][1]}">Öppna studien ↗</a></details>`
+ }${more}`,
+        );
+      }
+      function effortPicker() {
+        return `<div class="effort"><p>Hur kändes passet? · valfritt</p><div class="chips">${['Lätt', 'Lagom', 'Tungt'].map((t) => `<button type="button" aria-pressed="false" onclick="pickEffort(this)">${t}</button>`).join('')}</div></div>`;
+      }
+      function pickEffort(b) {
+        const previous = b.getAttribute('aria-pressed') === 'true';
+        for (const x of b.parentNode.children) {
+          x.setAttribute('aria-pressed', String(x === b && !previous));
+          x.classList.toggle('on', x === b && !previous);
+        }
+      }
+      const effortValue = () => $('modal').querySelector('.effort .on')?.textContent || '';
+
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches.length > 1) e.preventDefault();
+        },
+        { passive: false },
+      );
+      function render() {
+        if (drag) endDrag(false);
+        $('app').innerHTML = {
+          home,
+          atlas,
+          plan: planView,
+          editor: editView,
+          settings,
+          history: historyView,
+          chart,
+          live,
+          builder: buildView,
+          past: pastView,
+        }[view]();
+        if (view === 'settings') native?.postMessage({ checkWidget: true });
+        if (view === 'live') {
+          progress();
+          tick();
+        }
+        if (view === 'atlas' || view === 'home') mapTick = Date.now();
+      }
+      render();
+      syncMonth(true);
+      if (damaged)
+        toast(
+          db.log.length
+            ? 'En skadad kopia hoppades över. Dina pass finns kvar.'
+            : 'Sparad data gick inte att läsa. Läs in en säkerhetskopia i Inställningar.',
+        );
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          tick();
+          syncMonth(true);
+        }
+      });
+    </script>
+  </body>
+</html>

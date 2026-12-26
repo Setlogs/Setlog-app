@@ -1,0 +1,217 @@
+import SwiftUI
+import WidgetKit
+import AppIntents
+
+struct CalendarOptions: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Setlog"
+    static var description = IntentDescription("Lämna koden tom för automatisk uppdatering.")
+    @Parameter(title: "Kalenderkod (reserv)")
+    var fallback: String?
+}
+
+struct CalendarEntry: TimelineEntry {
+    let date: Date
+    let snapshot: MonthSnapshot?
+    var loading = false
+}
+
+enum CalendarSource {
+    static func sample() -> CalendarEntry {
+        let now = Date()
+        let today = Civil.day(now)
+        let days = [0,3,7,10,14,17,21].map { offset -> String in
+            let date = Date(timeIntervalSince1970:Double(today-offset)*86400)
+            let c = Civil.utc.dateComponents([.year,.month,.day],from:date)
+            return String(format:"%04d-%02d-%02d",c.year!,c.month!,c.day!)
+        }
+        return CalendarEntry(date:now,snapshot:MonthSnapshot(days:days,today:today,prs:12))
+    }
+    static func current(_ fallback: String? = nil) -> CalendarEntry {
+        CalendarEntry(date: Date(), snapshot: SharedStore.snapshot(fallback: fallback))
+    }
+    static func timeline(_ fallback: String? = nil) -> Timeline<CalendarEntry> {
+        if let shared = SharedStore.snapshot() {
+            SharedStore.write(String(shared.stamp), to: SharedStore.seen)
+        }
+        let cal = Calendar(identifier: .gregorian)
+        let now = current(fallback)
+        let start = cal.startOfDay(for: now.date)
+        let later = (1...8).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
+            .map { CalendarEntry(date: $0, snapshot: now.snapshot) }
+        return Timeline(entries: [now] + later, policy: .after(now.date.addingTimeInterval(3600)))
+    }
+}
+
+struct AutomaticProvider: TimelineProvider {
+    func placeholder(in context: Context) -> CalendarEntry {
+        CalendarEntry(date: Date(), snapshot: nil, loading: true)
+    }
+    func getSnapshot(in context: Context, completion: @escaping (CalendarEntry) -> Void) {
+        completion(context.isPreview ? CalendarSource.sample() : CalendarSource.current())
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<CalendarEntry>) -> Void) {
+        completion(CalendarSource.timeline())
+    }
+}
+
+struct CodeProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> CalendarEntry {
+        CalendarEntry(date: Date(), snapshot: nil, loading: true)
+    }
+    func snapshot(for configuration: CalendarOptions, in context: Context) async -> CalendarEntry {
+        context.isPreview ? CalendarSource.sample() : CalendarSource.current(configuration.fallback)
+    }
+    func timeline(for configuration: CalendarOptions, in context: Context) async -> Timeline<CalendarEntry> {
+        CalendarSource.timeline(configuration.fallback)
+    }
+}
+
+private struct Flame: Shape {
+    func path(in rect:CGRect) -> Path {
+        var path = Path()
+        func p(_ x:CGFloat,_ y:CGFloat) -> CGPoint {
+            CGPoint(x:rect.minX+x*rect.width/42,y:rect.minY+y*rect.height/50)
+        }
+        path.move(to:p(21,49))
+        path.addCurve(to:p(8,15),control1:p(4,49),control2:p(-5,33))
+        path.addCurve(to:p(12,23),control1:p(8,22),control2:p(12,23))
+        path.addCurve(to:p(19,1),control1:p(12,13),control2:p(23,11))
+        path.addCurve(to:p(32,23),control1:p(34,8),control2:p(34,19))
+        path.addCurve(to:p(36,16),control1:p(35,22),control2:p(36,18))
+        path.addCurve(to:p(21,49),control1:p(47,36),control2:p(36,49))
+        path.closeSubpath()
+        return path
+    }
+}
+private extension Color {
+    init(rgb:Int) {
+        self.init(red:Double(rgb>>16 & 255)/255,green:Double(rgb>>8 & 255)/255,blue:Double(rgb & 255)/255)
+    }
+}
+struct MonthView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: CalendarEntry
+    private var day: Int { Civil.day(entry.date) }
+    private var weeks: Int { entry.snapshot?.streak(on:day) ?? 0 }
+    private var colors: (Int,Int) {
+        switch weeks {
+        case 0: return (0x969a9d,0x969a9d)
+        case 1...2: return (0xf5ba52,0xfff4ba)
+        case 3...5: return (0xff8044,0xffdf77)
+        case 6...9: return (0xfc5775,0xffc3a0)
+        case 10...15: return (0xb28bff,0xe1d3ff)
+        default: return (0x52c9ff,0xcdfff3)
+        }
+    }
+
+    private func mark(_ scale:CGFloat) -> some View {
+        let length: CGFloat = (weeks == 0 ? 23 : 30 + min(20,CGFloat(weeks)*1.7))*scale
+        return ZStack(alignment:.bottom) {
+            Flame().fill(Color(rgb:colors.0)).frame(width:length*0.84,height:length)
+            if weeks > 0 { Flame().fill(Color(rgb:colors.1)).frame(width:length*0.41,height:length*0.54)
+                .padding(.bottom,length*0.02) }
+        }
+    }
+
+    private func counter(_ size:CGFloat) -> some View {
+        Text(verbatim:"x\(weeks)").font(.system(size:size,weight:.bold,design:.rounded))
+            .foregroundStyle(Color(rgb:0xfffefa)).lineLimit(1).minimumScaleFactor(0.55)
+    }
+
+    private func trophies(_ size: CGFloat) -> some View {
+        HStack(spacing: size*0.25) {
+            Image(systemName: "trophy.fill").foregroundStyle(Color(rgb: 0xffd363))
+            Text(verbatim: "\(entry.snapshot?.prs ?? 0)").foregroundStyle(Color(rgb: 0xfffefa))
+        }
+        .font(.system(size: size, weight: .bold, design: .rounded))
+        .lineLimit(1).minimumScaleFactor(0.55)
+    }
+
+    private var dots: some View {
+        let month = Civil.month(day)
+        let offset = month.first-Civil.monday(month.first)
+        let rows = (offset+month.length+6)/7
+        return GeometryReader { geo in
+            let step = min(geo.size.width/7,geo.size.height/CGFloat(rows))
+            let diameter = step*0.55
+            ZStack {
+                ForEach(0..<month.length,id:\.self) { i in
+                    let index = i+offset
+                    let on = month.first+i <= day && entry.snapshot?.trained(on:month.first+i) == true
+                    Circle().fill(Color(rgb:on ? 0xa6f5c9 : 0x477c74))
+                        .frame(width:diameter,height:diameter)
+                        .position(x:geo.size.width/2+CGFloat(index%7-3)*step,
+                                  y:geo.size.height/2+(CGFloat(index/7)-CGFloat(rows-1)/2)*step)
+                }
+            }
+        }
+    }
+
+    var body: some View {
+        Group {
+            if entry.loading {
+                VStack(spacing:8) {
+                    Text("Laddar …").font(.caption).foregroundStyle(.white)
+                    dots
+                }.padding(14)
+            } else if entry.snapshot == nil {
+                VStack(spacing:5) {
+                    Image(systemName:"calendar")
+                    Text("Öppna Setlog").font(.headline)
+                    Text("Inställningar → Hemskärm").font(.caption2)
+                }.multilineTextAlignment(.center).foregroundStyle(.white)
+            } else if family == .systemMedium {
+                HStack(spacing:8) {
+                    VStack(spacing:4) { mark(1);counter(27);trophies(17) }.frame(maxWidth:82)
+                    dots
+                }.padding(.horizontal,16).padding(.vertical,14)
+            } else {
+                let small = family == .systemSmall
+                VStack(spacing:small ? 5 : 10) {
+                    HStack(spacing:6) {
+                        mark(small ? 0.57 : 1.15)
+                        counter(small ? 18 : 30)
+                        Spacer(minLength:4)
+                        trophies(small ? 16 : 27)
+                    }
+                    dots
+                }.padding(small ? 12 : 21)
+            }
+        }
+        .containerBackground(for:.widget) { Color(rgb:0x084f47) }
+        .widgetURL(URL(string:"setlog://today"))
+        .accessibilityElement(children:.ignore)
+        .accessibilityLabel(entry.snapshot == nil ? "Öppna inställningarna i Setlog" : "Setlog, \(weeks) veckor i rad, \(entry.snapshot?.prs ?? 0) PR")
+    }
+}
+
+private extension WidgetConfiguration {
+    func setlogStyle(_ name: String, _ info: String) -> some WidgetConfiguration {
+        configurationDisplayName(name)
+            .description(info)
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+            .contentMarginsDisabled()
+    }
+}
+
+struct AutomaticWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SetlogCalendar", provider: AutomaticProvider()) { MonthView(entry: $0) }
+            .setlogStyle("Setlog", "Månadens pass, veckostreak och antal PR.")
+    }
+}
+
+struct CodeWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "SetlogMonth", intent: CalendarOptions.self, provider: CodeProvider()) { MonthView(entry: $0) }
+            .setlogStyle("Setlog med kod", "Reserv om den vanliga widgeten inte får kontakt med appen.")
+    }
+}
+
+@main
+struct SetlogWidgets: WidgetBundle {
+    var body: some Widget {
+        AutomaticWidget()
+        CodeWidget()
+    }
+}

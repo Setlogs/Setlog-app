@@ -1,0 +1,51 @@
+name: Build Setlog
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Test calendar and build app with WidgetKit extension
+        run: bash Tools/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Setlog-iPhone
+          path: build/Setlog-3.2.ipa
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  release:
+    needs: ios
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Setlog-iPhone
+      - name: Publish latest IPA
+        run: |
+          notes="Senaste bygget från commit $GITHUB_SHA"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest Setlog-3.2.ipa --clobber
+            gh release edit latest --notes "$notes"
+          else
+            gh release create latest Setlog-3.2.ipa --title "Setlog för iPhone" --notes "$notes"
+          fi
