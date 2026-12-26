@@ -114,7 +114,7 @@ struct MonthView: View {
     }
 
     private func counter(_ size:CGFloat) -> some View {
-        Text(verbatim:"x\(weeks)").font(.system(size:size,weight:.bold,design:.rounded))
+        Text(verbatim:"V.\(weeks)").font(.system(size:size,weight:.bold,design:.rounded))
             .foregroundStyle(Color(rgb:0xfffefa)).lineLimit(1).minimumScaleFactor(0.55)
     }
 
@@ -131,17 +131,36 @@ struct MonthView: View {
         let month = Civil.month(day)
         let offset = month.first-Civil.monday(month.first)
         let rows = (offset+month.length+6)/7
+        let small = family == .systemSmall, large = family == .systemLarge
+        let side: CGFloat = small ? 17 : large ? 30 : 22
+        let header: CGFloat = small ? 11 : large ? 20 : 14
+        let weekFont: CGFloat = small ? 7 : large ? 11 : 8.5
         return GeometryReader { geo in
-            let step = min(geo.size.width/7,geo.size.height/CGFloat(rows))
+            let step = min((geo.size.width-side)/7,(geo.size.height-header)/CGFloat(rows))
             let diameter = step*0.55
+            let left = (geo.size.width-side-step*7)/2
+            let top = (geo.size.height-header-step*CGFloat(rows))/2
             ZStack {
+                Text(verbatim: Civil.monthName(day))
+                    .font(.system(size: small ? 9 : large ? 15 : 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color(rgb: 0xc5e1d5))
+                    .frame(width: 44, alignment: .leading)
+                    .position(x: left+22, y: top+header/2)
+                ForEach(0..<rows, id: \.self) { row in
+                    Text(verbatim: "v.\(Civil.week(month.first+max(0,row*7-offset)))")
+                        .font(.system(size: weekFont, design: .rounded))
+                        .foregroundStyle(Color(rgb: 0xa3c7ba))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(width: side, alignment: .leading)
+                        .position(x: left+side/2, y: top+header+(CGFloat(row)+0.5)*step)
+                }
                 ForEach(0..<month.length,id:\.self) { i in
                     let index = i+offset
                     let on = month.first+i <= day && entry.snapshot?.trained(on:month.first+i) == true
                     Circle().fill(Color(rgb:on ? 0xa6f5c9 : 0x477c74))
                         .frame(width:diameter,height:diameter)
-                        .position(x:geo.size.width/2+CGFloat(index%7-3)*step,
-                                  y:geo.size.height/2+(CGFloat(index/7)-CGFloat(rows-1)/2)*step)
+                        .position(x:left+side+(CGFloat(index%7)+0.5)*step,
+                                  y:top+header+(CGFloat(index/7)+0.5)*step)
                 }
             }
         }

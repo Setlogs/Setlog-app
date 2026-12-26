@@ -86,9 +86,9 @@ second.goto(Path("App/index.html").resolve().as_uri())
 assert second.evaluate("db.active.name")=="Push"
 assert second.evaluate("window.testShares[0].calendar.length")==1
 second.evaluate("save()")
-assert second.evaluate("window.testShares.length")==2
+assert second.evaluate("window.testShares.filter(o=>o.save).length")==1
 second.evaluate("db.log=[];save()")
-assert second.evaluate("window.testShares.at(-1).calendar.length")==0
+assert second.evaluate("window.testShares.filter(o=>o.calendar).at(-1).calendar.length")==0
 second.evaluate("go('settings');setCalendarState('missing');copyCalendar()")
 assert second.evaluate('window.testShares.at(-1).copyMonth')
 assert 'reservkoden' in second.locator('#widgetState').inner_text()

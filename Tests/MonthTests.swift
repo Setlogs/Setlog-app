@@ -11,6 +11,10 @@ struct Tests {
         precondition(Civil.month(d("2028-02-29")).length == 29)
         precondition(Civil.month(d("2027-02-10")).length == 28)
         precondition(Civil.parse("2026-02-31") == nil)
+        for (key, week) in [("2026-12-26",52),("2026-12-28",53),("2027-01-03",53),("2027-01-04",1),("2025-12-29",1),("2024-12-30",1),("2026-06-15",25)] {
+            precondition(Civil.week(d(key)) == week)
+        }
+        precondition(Civil.monthName(december) == "dec" && Civil.monthName(jan) == "jan" && Civil.monthName(d("2026-05-31")) == "maj")
         let history = ["2026-12-07","2026-12-14","2026-12-21","2026-12-22","2026-12-31","2026-12-31","2027-02-01"]
         let s = MonthSnapshot(days:history, today:jan-1)
         precondition(s.trained(on:jan-1))

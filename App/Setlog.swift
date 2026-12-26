@@ -1,9 +1,20 @@
 import UIKit
+import UserNotifications
 import WebKit
 import WidgetKit
 
 @main
-final class AppDelegate: UIResponder, UIApplicationDelegate {}
+final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        done([.banner, .sound])
+    }
+}
 
 @objc(LogScene)
 final class LogScene: UIResponder, UIWindowSceneDelegate {
@@ -37,6 +48,7 @@ final class LogController: UIViewController, WKNavigationDelegate {
     private var web: WKWebView!
     private var lastDays: [String]?
     private var lastPRs = 0
+    private var notices: [[String: Any]] = []
     private var snapshot: MonthSnapshot?
     private let defaults = UserDefaults.standard
 
@@ -86,6 +98,10 @@ final class LogController: UIViewController, WKNavigationDelegate {
             lastPRs = data["prs"] as? Int ?? 0
             refreshCalendar(force:true)
         }
+        if let items = data["notices"] as? [[String: Any]] { schedule(items) }
+        if data["openSettings"] as? Bool == true, let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
         if data["checkWidget"] as? Bool == true { checkWidget() }
         if let s = data["share"] as? String { share(s) }
         if let text = data["file"] as? String, let name = data["name"] as? String { shareFile(text, name: name) }
@@ -93,6 +109,31 @@ final class LogController: UIViewController, WKNavigationDelegate {
             UIPasteboard.general.setItems([["public.utf8-plain-text":code]],
                 options:[.localOnly:true,.expirationDate:Date().addingTimeInterval(300)])
             web.evaluateJavaScript("toast('Kalenderkoden är kopierad')",completionHandler:nil)
+        }
+    }
+
+    private func schedule(_ items: [[String: Any]]) {
+        notices = items
+        let center = UNUserNotificationCenter.current()
+        guard !items.isEmpty else { center.removeAllPendingNotificationRequests(); return }
+        center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.web.evaluateJavaScript("window.setNoticeState?.('\(granted ? "granted" : "denied")')", completionHandler: nil)
+                center.removeAllPendingNotificationRequests()
+                guard granted else { return }
+                for (index, item) in self.notices.prefix(60).enumerated() {
+                    guard let at = (item["at"] as? NSNumber)?.doubleValue else { continue }
+                    let content = UNMutableNotificationContent()
+                    content.title = item["title"] as? String ?? "Setlog"
+                    content.body = item["body"] as? String ?? ""
+                    content.sound = .default
+                    let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute],
+                                                                from: Date(timeIntervalSince1970: at / 1000))
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+                    center.add(UNNotificationRequest(identifier: "rest-\(index)", content: content, trigger: trigger))
+                }
+            }
         }
     }
 

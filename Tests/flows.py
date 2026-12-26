@@ -33,7 +33,8 @@ assert ev('chain()')==1
 assert page.locator('.grid7 .gym').count()==1
 assert page.locator('.grid7 button').count()==31
 assert page.locator('.grid7 button:disabled').count()==5
-assert page.locator('.grid7').inner_text().strip()==''
+assert page.locator('.month > small').inner_text()=='dec'
+assert page.locator('.grid7 > small').all_inner_texts()==['v.49','v.50','v.51','v.52','v.53']
 el('.grid7 button')
 click('＋ Logga pass')
 click('Simning')
@@ -80,7 +81,7 @@ page.clock.fast_forward(6*86400000)
 ev('tick()')
 assert ev('nowKey()')=='2027-01-01'
 assert page.locator('.grid7 .gym').count()==0
-assert page.locator('.grid7 > span').count()==4
+assert page.locator('.grid7 > .gap').count()==4
 assert ev('chain()')==1
 prev=b.new_page()
 prev.add_init_script("""localStorage.setItem('setlog.v1',JSON.stringify({plan:Array(7).fill(null),log:[{name:'Previous',start:Date.now(),end:Date.now(),ex:[]}],updated:1,active:null,rest:90}))""")

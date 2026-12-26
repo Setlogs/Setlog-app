@@ -25,6 +25,15 @@ enum Civil {
         return number(c)
     }
     static func monday(_ day: Int) -> Int { day - ((day + 3) % 7 + 7) % 7 }
+    static func week(_ day: Int) -> Int {
+        let thursday = monday(day) + 3
+        let date = Date(timeIntervalSince1970: Double(thursday) * 86400)
+        return (utc.ordinality(of: .day, in: .year, for: date)! - 1) / 7 + 1
+    }
+    static func monthName(_ day: Int) -> String {
+        let names = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+        return names[utc.component(.month, from: Date(timeIntervalSince1970: Double(day) * 86400)) - 1]
+    }
     static func month(_ day: Int) -> (first: Int, length: Int) {
         let d = Date(timeIntervalSince1970: Double(day) * 86400)
         let first = day - utc.component(.day, from: d) + 1
