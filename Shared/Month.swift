@@ -38,8 +38,10 @@ struct MonthSnapshot: Equatable {
     let latest: Int
     let weeks: Int
     let stamp: Int
+    let prs: Int
 
-    init(days: [String], today: Int, stamp: Int = 0) {
+    init(days: [String], today: Int, prs: Int = 0, stamp: Int = 0) {
+        self.prs = max(0, prs)
         self.stamp = stamp
         let days = Set(days.compactMap(Civil.parse).filter { $0 <= today })
         let beginning = Civil.month(today).first
@@ -55,23 +57,24 @@ struct MonthSnapshot: Equatable {
     }
 
     var code: String {
-        [first,bits,latest,weeks,stamp].map { String($0, radix: 36, uppercase: true) }.joined(separator: ".")
+        [first,bits,latest,weeks,stamp,prs].map { String($0, radix: 36, uppercase: true) }.joined(separator: ".")
     }
     init?(code: String) {
         let parts = code.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: ".")
         let n = parts.compactMap { Int($0, radix: 36) }
-        guard n.count == parts.count, (4...5).contains(n.count), (0...3000000).contains(n[0]),
+        guard n.count == parts.count, (4...6).contains(n.count), (0...3000000).contains(n[0]),
               (0...2147483647).contains(n[1]), (0...3000000).contains(n[2]),
               (0...100000).contains(n[3]), Civil.month(n[0]).first == n[0],
-              n.count == 4 || n[4] >= 0 else { return nil }
+              n.dropFirst(4).allSatisfy({ $0 >= 0 }) else { return nil }
         first = n[0]; bits = n[1]; latest = n[2]; weeks = n[3]
-        stamp = n.count == 5 ? n[4] : 0
+        stamp = n.count > 4 ? n[4] : 0
+        prs = n.count > 5 ? n[5] : 0
     }
     static func newest(_ codes: [String]) -> MonthSnapshot? {
         codes.compactMap { MonthSnapshot(code: $0) }.max { $0.stamp < $1.stamp }
     }
-    func sameDays(as other: MonthSnapshot) -> Bool {
-        first == other.first && bits == other.bits && latest == other.latest && weeks == other.weeks
+    func sameContent(as other: MonthSnapshot) -> Bool {
+        first == other.first && bits == other.bits && latest == other.latest && weeks == other.weeks && prs == other.prs
     }
     func streak(on day: Int) -> Int {
         let delta = Civil.monday(day) - latest

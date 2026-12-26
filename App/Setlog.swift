@@ -36,6 +36,7 @@ final class MessageRelay: NSObject, WKScriptMessageHandler {
 final class LogController: UIViewController, WKNavigationDelegate {
     private var web: WKWebView!
     private var lastDays: [String]?
+    private var lastPRs = 0
     private var snapshot: MonthSnapshot?
     private let defaults = UserDefaults.standard
 
@@ -82,6 +83,7 @@ final class LogController: UIViewController, WKNavigationDelegate {
         if let text = data["save"] as? String { defaults.set(text,forKey:"diary") }
         if let days = data["calendar"] as? [String] {
             lastDays = days
+            lastPRs = data["prs"] as? Int ?? 0
             refreshCalendar(force:true)
         }
         if data["checkWidget"] as? Bool == true { checkWidget() }
@@ -103,12 +105,12 @@ final class LogController: UIViewController, WKNavigationDelegate {
         guard let lastDays else { return }
         let today = Civil.day(Date())
         let saved = SharedStore.snapshot()
-        var next = MonthSnapshot(days: lastDays, today: today)
-        if let saved, saved.sameDays(as: next) {
+        var next = MonthSnapshot(days: lastDays, today: today, prs: lastPRs)
+        if let saved, saved.sameContent(as: next) {
             next = saved
         } else {
             let stamp = max(Int(Date().timeIntervalSince1970), (saved?.stamp ?? 0) + 1)
-            next = MonthSnapshot(days: lastDays, today: today, stamp: stamp)
+            next = MonthSnapshot(days: lastDays, today: today, prs: lastPRs, stamp: stamp)
         }
         if force || next != snapshot {
             SharedStore.write(next.code, to: SharedStore.month)

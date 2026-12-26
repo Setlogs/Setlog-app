@@ -950,6 +950,12 @@
         }
       }
 
+      .trophy {
+        color: #a06a00;
+      }
+      .tool.trophy {
+        background: #fbf0d2;
+      }
       [hidden] {
         display: none !important;
       }
@@ -1457,6 +1463,37 @@ Sunday: Rest`;
           action();
         };
       }
+      const topWeight = (sets) => Math.max(0, ...sets.filter((s) => s.ok !== false).map((s) => Number(s.kg) || 0));
+      function records(log = db.log) {
+        const best = new Map(),
+          found = [];
+        for (const entry of [...log].sort((a, b) => a.start - b.start))
+          for (const e of entry.ex) {
+            const key = e.name.trim().toLowerCase(),
+              kg = topWeight(e.sets),
+              from = best.get(key);
+            if (!kg) continue;
+            if (from && kg > from) found.push({ name: e.name, kg, from, entry });
+            if (!from || kg > from) best.set(key, kg);
+          }
+        return found;
+      }
+      function savedText(entry) {
+        const n = records().filter((r) => r.entry === entry).length;
+        return 'Passet sparat' + (n ? ' · ' + n + (n === 1 ? ' nytt PR' : ' nya PR') : '');
+      }
+      function recordMenu() {
+        const all = records().reverse();
+        pop(
+          'PR · ' + all.length,
+          all
+            .map(
+              (r) =>
+                `<div class="item"><span class="tool trophy">${icon('trophy')}</span><span class="grow">${esc(r.name)}<small>${date(r.entry.start)} · från ${fmt(r.from)} kg</small></span><strong>${fmt(r.kg)} kg</strong></div>`,
+            )
+            .join('') || '<p>Du får en trofé varje gång du höjer din högsta vikt i en övning.</p>',
+        );
+      }
       function histEx(name) {
         return db.log
           .map((l) => ({ date: l.start, sets: l.ex.filter((e) => e.name === name).flatMap((e) => e.sets) }))
@@ -1468,6 +1505,7 @@ Sunday: Rest`;
       paths.trash = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13';
       paths.share = 'M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8';
       paths.text = 'M4 6h16M4 12h16M4 18h10';
+      paths.trophy = 'M7 4h10v6a5 5 0 0 1-10 0V4M7 6H3v1a4 4 0 0 0 4 4m10-5h4v1a4 4 0 0 1-4 4M12 15v5m-4 0h8';
       paths.swap = 'M3 8h17l-4-4m4 4-4 4M21 16H4l4 4m-4-4 4-4';
       const grip = (type, i, name) =>
         `<button class="grip" aria-label="Flytta ${esc(name)}" data-kind="${type}" data-index="${i}" onpointerdown="grab(event,this)" onclick="moveMenu(this,event)"><svg width="16" height="22" viewBox="0 0 16 22" fill="currentColor">${[4, 11, 18].map((y) => `<circle cx="5" cy="${y}" r="1.6"/><circle cx="11" cy="${y}" r="1.6"/>`).join('')}</svg></button>`;
@@ -1772,6 +1810,11 @@ Sunday: Rest`;
           if (!/^[1-9]\d{0,2}$/.test(s.reps)) return toast('Ange antal reps först.');
           if (s.kg && !/^\d{1,4}(\.\d{1,3})?$/.test(s.kg)) return toast('Kontrollera vikten, t.ex. 17,5.');
           a.until = Date.now() + restSecs(a.ex[i]) * 1000;
+          const e = a.ex[i],
+            key = e.name.trim().toLowerCase(),
+            done = [...db.log.flatMap((l) => l.ex), ...a.ex].filter((x) => x.name.trim().toLowerCase() === key),
+            best = topWeight(done.flatMap((x) => x.sets.filter((t) => t !== s && (t.ok || !a.ex.includes(x)))));
+          if (best && Number(s.kg) > best) toast('Nytt PR! ' + e.name + ' ' + fmt(Number(s.kg)) + ' kg');
         }
         s.ok = !s.ok;
         save();
@@ -1862,7 +1905,7 @@ Sunday: Rest`;
             db.active = null;
             save();
             go('history');
-            toast('Passet sparat');
+            toast(savedText(db.log[0]));
           },
         );
         $('yes').insertAdjacentHTML('beforebegin', effortPicker());
@@ -1898,9 +1941,10 @@ Sunday: Rest`;
       function syncMonth(force = false) {
         if (!native) return;
         const calendar = [...new Set(db.log.map((l) => l.day).filter(Boolean))].sort();
-        const signature = JSON.stringify(calendar);
+        const prs = records().length;
+        const signature = JSON.stringify([calendar, prs]);
         if (force || signature !== lastPosted) {
-          native.postMessage({ calendar });
+          native.postMessage({ calendar, prs });
           lastPosted = signature;
         }
       }
@@ -2363,7 +2407,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         const head = db.active ? 'Pågående pass' : choice === today() ? 'Dagens förslag' : 'Valt pass';
         return (
           topbar() +
-          `<div class="bar todayline"><span>${sv[today()]} ${date(Date.now())}</span><button class="streak" onclick="focusDay=nowKey();go('history')">${flame()}</button></div>
+          `<div class="bar todayline"><span>${sv[today()]} ${date(Date.now())}</span><span class="row"><button class="streak trophy" aria-label="Personliga rekord" onclick="recordMenu()">${icon('trophy', 20)}<span>${records().length}</span></button><button class="streak" onclick="focusDay=nowKey();go('history')">${flame()}</button></span></div>
  <div class="hero todayHero"><div class="bar"><div class="grow"><div class="caps">${head}</div><strong>${esc(title)}</strong><p>${d ? summary(d) : 'Inget pass planerat'}</p></div>${db.active ? '' : d ? `<button class="heroLink" onclick="chooser('pick')">Byt pass ${icon('swap', 17)}</button>` : icon('rest', 47)}</div>
  ${d && !db.active ? passTime(d) : ''}<button class="btn" onclick="${db.active ? "go('live')" : d ? 'start()' : "chooser('pick')"}">${db.active ? 'Fortsätt pass' : d ? 'Starta pass' : 'Välj pass'} ${icon('arrow', 18)}</button></div>
  ${todayLog()}
@@ -2536,7 +2580,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         focusDay = d.day;
         save();
         go('history');
-        toast('Passet sparat');
+        toast(savedText(entry));
       }
 
       function chainInfo() {
