@@ -25,8 +25,12 @@ def click(t):page.get_by_text(t,exact=True).first.click()
 page.screenshot(path='/tmp/atlas-home.png')
 click('Muskler')
 page.screenshot(path='/tmp/atlas.png')
-assert ev("new Set([...document.querySelectorAll('[data-area]')].map(e=>e.dataset.area)).size")==15
-page.locator('[data-area=ch]').first.click()
+ev("loadFilm()");page.wait_for_function("document.querySelector('canvas.bodymap')?.dataset.done")
+def tap(g):
+ x,y=ev("g=>{for(let y=.05;y<.98;y+=.012)for(let x=.02;x<.98;x+=.012)if(areaAt(x,y)===g&&areaAt(x+.01,y)===g)return [x,y]}",g)
+ page.locator('canvas.bodymap').first.click(position={k:v*page.locator('canvas.bodymap').first.bounding_box()[s] for k,v,s in (('x',x,'width'),('y',y,'height'))})
+assert ev("(()=>{const s=new Set();for(let y=.02;y<1;y+=.015)for(let x=.01;x<1;x+=.015)s.add(areaAt(x,y));s.delete('');return s.size})()")==15
+tap('ch')
 assert page.locator('#sheetTitle').inner_text()=='Bröst'
 page.screenshot(path='/tmp/atlas-part.png')
 page.get_by_role('button',name='Stäng').click()
@@ -46,7 +50,7 @@ assert ev("Object.keys(labels).every(k=>[48,60,72].includes(muscleHours[k]))")
 click('Så räknas vilan')
 assert page.locator('dialog button').count()==1
 page.get_by_role('button',name='Stäng').click()
-page.locator('[data-area=ch]').first.click()
+tap('ch')
 assert 'Ditt snitt mellan pass' in page.locator('dialog').inner_text()
 click('Vad säger forskningen?')
 page.screenshot(path='/tmp/atlas-time.png')

@@ -23,7 +23,7 @@ def dragrow(k,a,b,cancel=False):
  page.mouse.up()
  assert not page.locator('dialog[open]').count()
  assert not page.locator('.dragLabel').count()
-def nomap():assert not page.locator('svg.bodymap').count()
+def nomap():assert not page.locator('canvas.bodymap').count()
 ev('pick(0)')
 assert not page.locator('#app .grip,#app .swap').count()
 click('Redigera')
@@ -93,9 +93,9 @@ click('Spara pass')
 assert ev("muscleStats().ch.xp===22")
 nomap()
 ev("pick(2);go('atlas')")
-a=page.locator('svg.bodymap').inner_html()
+a=page.locator('canvas.bodymap').get_attribute('data-paint')
 ev("pick(0);go('atlas')")
-assert page.locator('svg.bodymap').inner_html()==a
+assert page.locator('canvas.bodymap').get_attribute('data-paint')==a
 assert page.locator('.parts .item').count()==15
 click('Vila')
 assert page.locator('.parts .item').count()==15
