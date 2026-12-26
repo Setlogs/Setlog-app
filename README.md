@@ -104,7 +104,9 @@ Hela gränssnittet ligger i `App/index.html` och visas av en liten Swift-app. Wi
 
 **Bygg:** GitHub Actions bygger varje PR mot `main`. När något mergas till `main` läggs en ny IPA ut under Releases. På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Sätt `SETLOG_ID` och `SETLOG_GROUP` om du använder egna ID:n. Kör `python3 Tools/project.py` om du lägger till filer eller ändrar versionen.
 
-**Kroppen i 3D** är grundkroppen från [MakeHuman](https://github.com/makehumancommunity/makehuman), som är fri att använda (CC0). Musklerna, fibrerna och rörelserna är Setlogs egna. Skripten i `Tools/body` skapar modellen: sätt `MAKEHUMAN` till en kopia av deras repo och kör `paint.py`, `pack.py` och `embed.py body.json`.
+**Kroppen i 3D** bygger på [Human Male Base Mesh with armature](https://www.blendswap.com/blends/view/91879) från Blend Swap (nr 91879, licens CC0). Själva grundformen är skulpterad av Nick Zuccarello. Muskelområdena och hur huden följer skelettet är överförda från appens tidigare kropp, som kom från [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0). Fibrerna och rörelserna är Setlogs egna.
+
+Skripten i `Tools/body/rig` skapar modellen i en egen arbetsmapp utanför repot. Blender-filen ligger inte i repot. Kör `reduce.py` och `unwrap.py` i Blender och därefter `old.py`, `patches.py`, `hand.py`, `joints.py`, `register.py`, `stage1.py`, `stage2.py` och `../embed.py out/body.json`. `check.py` mäter alla övningar i 17 lägen (krockar, fötter, leder och mjukhet) och `shots.py` gör bildark från tre håll.
 
 **Testa:** Webbtesterna behöver Python, Playwright och WebKit.
 
