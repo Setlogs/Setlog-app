@@ -26,7 +26,7 @@ Behåll tidigare app-ID och signeringsteam vid en uppdatering om möjligt. Expor
 
 ## Funktioner och integritet
 
-Under **Vad körde du idag?** på startsidan loggar du dagens pass med ett tryck. Tryck på Ångra om det blev fel. Välj **Annat** för andra träningsformer eller för att ange tid och känsla. **Byt pass** frångår dagens förslag och innehåller även Fritt pass. Import, textredigering och delning av schemat finns under **Schema → Mer**. Muskelkartan visar uppskattade muskelgrupper och kan ändras per övning.
+Under **Vad körde du idag?** på startsidan loggar du dagens pass med ett tryck. Tryck på Ångra om det blev fel. Välj **Annat** för andra träningsformer eller för att ange tid och känsla. Under **Kalender → Lägg in gammalt pass** väljer du datum och fyller i övning, set, reps och vikt. Sparade pass kan rättas med **Redigera pass**. **Byt pass** frångår dagens förslag och innehåller även Fritt pass. Import, textredigering och delning av schemat finns under **Schema → Mer**. Muskelkartan visar uppskattade muskelgrupper och kan ändras per övning.
 
 Båda kartorna finns under **Muskler**. De visar alla 15 muskelgrupper oavsett vilket pass du valt. Varje sparat set ger varje markerad muskelgrupp reps × (1 + kg / 10) XP. Tre set med 8 reps och 20 kg ger 72 XP. Utan angiven vikt räknas en poäng per rep. Seten summeras över hela loggen innan poängen avrundas nedåt till ett heltal. Snabbloggar utan set påverkar kalendern och kan påverka vilan, men ger ingen XP. Spelnivån beskriver loggad träningsvolym och mäter inte muskeltillväxt.
 
@@ -63,6 +63,6 @@ Timmarna är avrundade planeringsvärden som Setlog använder, inte genomsnitt f
 ## Tester
 
 - `swiftc -parse-as-library Shared/Month.swift Tests/MonthTests.swift -o /tmp/setlog-check && /tmp/setlog-check`
-- Med Python, Playwright och WebKit installerade, kör `python3 Tests/test.py`, `python3 Tests/flows.py`, `python3 Tests/atlas.py`, `python3 Tests/reorder.py` och `python3 Tests/today.py`.
+- Med Python, Playwright och WebKit installerade, kör `python3 Tests/test.py`, `python3 Tests/flows.py`, `python3 Tests/atlas.py`, `python3 Tests/reorder.py`, `python3 Tests/past.py` och `python3 Tests/today.py`.
 - Byggskriptet kör även kalenderproven på macOS, verifierar appens tillägg, plattform, appgruppsinställning, binärformat, paketering och lokala signaturer. De kontrollerna ersätter inte en fysisk installation.
 
