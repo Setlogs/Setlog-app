@@ -37,8 +37,10 @@ struct MonthSnapshot: Equatable {
     let bits: Int
     let latest: Int
     let weeks: Int
+    let stamp: Int
 
-    init(days: [String], today: Int) {
+    init(days: [String], today: Int, stamp: Int = 0) {
+        self.stamp = stamp
         let days = Set(days.compactMap(Civil.parse).filter { $0 <= today })
         let beginning = Civil.month(today).first
         first = beginning
@@ -53,15 +55,23 @@ struct MonthSnapshot: Equatable {
     }
 
     var code: String {
-        [first,bits,latest,weeks].map { String($0, radix: 36, uppercase: true) }.joined(separator: ".")
+        [first,bits,latest,weeks,stamp].map { String($0, radix: 36, uppercase: true) }.joined(separator: ".")
     }
     init?(code: String) {
         let parts = code.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: ".")
         let n = parts.compactMap { Int($0, radix: 36) }
-        guard parts.count == 4, n.count == 4, (0...3000000).contains(n[0]),
+        guard n.count == parts.count, (4...5).contains(n.count), (0...3000000).contains(n[0]),
               (0...2147483647).contains(n[1]), (0...3000000).contains(n[2]),
-              (0...100000).contains(n[3]), Civil.month(n[0]).first == n[0] else { return nil }
+              (0...100000).contains(n[3]), Civil.month(n[0]).first == n[0],
+              n.count == 4 || n[4] >= 0 else { return nil }
         first = n[0]; bits = n[1]; latest = n[2]; weeks = n[3]
+        stamp = n.count == 5 ? n[4] : 0
+    }
+    static func newest(_ codes: [String]) -> MonthSnapshot? {
+        codes.compactMap { MonthSnapshot(code: $0) }.max { $0.stamp < $1.stamp }
+    }
+    func sameDays(as other: MonthSnapshot) -> Bool {
+        first == other.first && bits == other.bits && latest == other.latest && weeks == other.weeks
     }
     func streak(on day: Int) -> Int {
         let delta = Civil.monday(day) - latest
@@ -72,19 +82,3 @@ struct MonthSnapshot: Equatable {
         return (0..<31).contains(index) && Civil.month(day).first == first && bits & (1 << index) != 0
     }
 }
-
-enum SetlogGroup {
-    static let kind = "SetlogMonth"
-    #if os(iOS)
-    static var file: URL? {
-        guard let group = Bundle.main.object(forInfoDictionaryKey: "SetlogGroup") as? String else { return nil }
-        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
-            .appendingPathComponent("setlog-month-v3.txt")
-    }
-    static func read() -> MonthSnapshot? {
-        guard let file, let value = try? String(contentsOf: file, encoding: .utf8) else { return nil }
-        return MonthSnapshot(code: value)
-    }
-    #endif
-}
-

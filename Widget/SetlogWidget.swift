@@ -12,13 +12,11 @@ struct CalendarOptions: WidgetConfigurationIntent {
 struct CalendarEntry: TimelineEntry {
     let date: Date
     let snapshot: MonthSnapshot?
+    var loading = false
 }
 
-struct Provider: AppIntentTimelineProvider {
-    typealias Entry = CalendarEntry
-    typealias Intent = CalendarOptions
-
-    private func sample() -> CalendarEntry {
+enum CalendarSource {
+    static func sample() -> CalendarEntry {
         let now = Date()
         let today = Civil.day(now)
         let days = [0,3,7,10,14,17,21].map { offset -> String in
@@ -28,26 +26,43 @@ struct Provider: AppIntentTimelineProvider {
         }
         return CalendarEntry(date:now,snapshot:MonthSnapshot(days:days,today:today))
     }
-    private func load(_ intent:CalendarOptions) -> MonthSnapshot? {
-        SetlogGroup.read() ?? intent.fallback.flatMap { MonthSnapshot(code:$0) }
+    static func current(_ fallback: String? = nil) -> CalendarEntry {
+        CalendarEntry(date: Date(), snapshot: SharedStore.snapshot(fallback: fallback))
     }
-    func placeholder(in context:Context) -> CalendarEntry { sample() }
-    func snapshot(for configuration:Intent,in context:Context) async -> CalendarEntry {
-        if context.isPreview { return sample() }
-        return CalendarEntry(date:Date(),snapshot:load(configuration))
-    }
-    func timeline(for configuration:Intent,in context:Context) async -> Timeline<CalendarEntry> {
-        let cal = Calendar(identifier:.gregorian)
-        let now = Date()
-        let start = cal.startOfDay(for:now)
-        let data = load(configuration)
-        var entries = [CalendarEntry(date:now,snapshot:data)]
-        for n in 1...8 {
-            if let date = cal.date(byAdding:.day,value:n,to:start) {
-                entries.append(CalendarEntry(date:date,snapshot:data))
-            }
+    static func timeline(_ fallback: String? = nil) -> Timeline<CalendarEntry> {
+        if let shared = SharedStore.snapshot() {
+            SharedStore.write(String(shared.stamp), to: SharedStore.seen)
         }
-        return Timeline(entries:entries,policy:.after(cal.date(byAdding:.day,value:1,to:start) ?? now.addingTimeInterval(86400)))
+        let cal = Calendar(identifier: .gregorian)
+        let now = current(fallback)
+        let start = cal.startOfDay(for: now.date)
+        let later = (1...8).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
+            .map { CalendarEntry(date: $0, snapshot: now.snapshot) }
+        return Timeline(entries: [now] + later, policy: .after(now.date.addingTimeInterval(3600)))
+    }
+}
+
+struct AutomaticProvider: TimelineProvider {
+    func placeholder(in context: Context) -> CalendarEntry {
+        CalendarEntry(date: Date(), snapshot: nil, loading: true)
+    }
+    func getSnapshot(in context: Context, completion: @escaping (CalendarEntry) -> Void) {
+        completion(context.isPreview ? CalendarSource.sample() : CalendarSource.current())
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<CalendarEntry>) -> Void) {
+        completion(CalendarSource.timeline())
+    }
+}
+
+struct CodeProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> CalendarEntry {
+        CalendarEntry(date: Date(), snapshot: nil, loading: true)
+    }
+    func snapshot(for configuration: CalendarOptions, in context: Context) async -> CalendarEntry {
+        context.isPreview ? CalendarSource.sample() : CalendarSource.current(configuration.fallback)
+    }
+    func timeline(for configuration: CalendarOptions, in context: Context) async -> Timeline<CalendarEntry> {
+        CalendarSource.timeline(configuration.fallback)
     }
 }
 
@@ -125,7 +140,12 @@ struct MonthView: View {
 
     var body: some View {
         Group {
-            if entry.snapshot == nil {
+            if entry.loading {
+                VStack(spacing:8) {
+                    Text("Laddar …").font(.caption).foregroundStyle(.white)
+                    dots
+                }.padding(14)
+            } else if entry.snapshot == nil {
                 VStack(spacing:5) {
                     Image(systemName:"calendar")
                     Text("Öppna Setlog").font(.headline)
@@ -151,16 +171,33 @@ struct MonthView: View {
     }
 }
 
-@main
-struct SetlogCalendarWidget: Widget {
-    var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind:SetlogGroup.kind,intent:CalendarOptions.self,provider:Provider()) { entry in
-            MonthView(entry:entry)
-        }
-        .configurationDisplayName("Setlog")
-        .description("Månadens pass och veckostreak.")
-        .supportedFamilies([.systemSmall,.systemMedium,.systemLarge])
-        .contentMarginsDisabled()
+private extension WidgetConfiguration {
+    func setlogStyle(_ name: String, _ info: String) -> some WidgetConfiguration {
+        configurationDisplayName(name)
+            .description(info)
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+            .contentMarginsDisabled()
     }
 }
 
+struct AutomaticWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SetlogCalendar", provider: AutomaticProvider()) { MonthView(entry: $0) }
+            .setlogStyle("Setlog", "Månadens pass och veckostreak.")
+    }
+}
+
+struct CodeWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "SetlogMonth", intent: CalendarOptions.self, provider: CodeProvider()) { MonthView(entry: $0) }
+            .setlogStyle("Setlog med kod", "Reserv om den vanliga widgeten inte får kontakt med appen.")
+    }
+}
+
+@main
+struct SetlogWidgets: WidgetBundle {
+    var body: some Widget {
+        AutomaticWidget()
+        CodeWidget()
+    }
+}

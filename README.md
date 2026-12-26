@@ -12,7 +12,7 @@ På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Resultatet b
 
 ## Installation och signering
 
-Byggskriptet ger appen och tillägget en lokal ad hoc-signatur för omsignering. Det ger ingen signeringsprofil för din iPhone. Vid omsignering måste huvudappen och PlugIns/SetlogWidget.appex båda finnas kvar och signeras korrekt. Automatisk delning kräver att samma appgrupp är godkänd i båda profilerna. Det är inte verifierat vilka inställningar Signulous bevarar.
+Byggskriptet ger appen och tillägget en lokal ad hoc-signatur för omsignering. Det ger ingen signeringsprofil för din iPhone. Vid omsignering måste huvudappen och PlugIns/SetlogWidget.appex båda finnas kvar och signeras korrekt. Automatisk delning kräver att appen och tillägget har en gemensam appgrupp eller nyckelringsgrupp. Det är inte verifierat vilka inställningar Signulous bevarar.
 
 För egen Apple-signering kan du öppna Setlog.xcodeproj och välja team för båda målen. Sätt SETLOG_ID och SETLOG_GROUP till dina registrerade värden i projektets Build Settings. Standard är se.setlog.diary och group.se.setlog.diary. Kontrollera App Groups under Signing & Capabilities för båda målen. Vid användning av byggskriptet kan samma värden sättas med miljövariabler.
 
@@ -20,9 +20,9 @@ Behåll tidigare app-ID och signeringsteam vid en uppdatering om möjligt. Expor
 
 ## Lägg till widgeten
 
-1. Öppna den installerade appen en gång. Öppna sedan iPhones widgetmeny och välj Setlog i liten, mellan eller stor storlek.
-2. Lämna Kalenderkod tom vid fungerande delning. När du lägger till eller tar bort ett pass uppdateras den delade datan. iOS bestämmer när widgeten ritas om.
-3. Om widgeten visar ”Öppna Setlog”, gå till Inställningar → Hemskärm → Reservkod i Setlog. Kopiera koden, håll in widgeten, välj Redigera widget och klistra in koden. Den manuella koden är en ögonblicksbild. Kopiera en ny efter ändringar eller vid ny månad. Koden innehåller bara kalenderprickar och veckosammanställning. Den är inte krypterad. Om tillägget helt har tagits bort vid signeringen kan ingen kod återställa det.
+1. Öppna appen en gång. Ta bort widgetar från äldre versioner och lägg till **Setlog** i liten, mellan eller stor storlek.
+2. Under Inställningar → Hemskärm står det om widgeten har hämtat dina senaste pass. Appen provar appgruppen i byggets inställningar, grupperna i signeringsprofilen och nyckelringen. Minst en av dem måste vara gemensam för appen och tillägget efter signeringen.
+3. Om appen inte når widgeten lägger du till **Setlog med kod**, kopierar reservkoden i Inställningar → Hemskärm, håller in widgeten, väljer Redigera widget och klistrar in den. Koden är en ögonblicksbild, så kopiera en ny efter varje pass. Den är inte krypterad och innehåller bara kalenderprickar och veckosammanställning. Om tillägget togs bort vid signeringen hjälper ingen kod.
 
 ## Funktioner och integritet
 

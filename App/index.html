@@ -1878,10 +1878,11 @@ Sunday: Rest`;
       function widgetStatus() {
         if (!native) return 'Widgeten är tillgänglig i iPhone-appen.';
         return {
-          ready: 'Kalendern är sparad i den delade appgruppen. iOS styr när widgeten ritas om.',
-          waiting: 'Kontrollerar delningen …',
-          failed: 'Kunde inte spara i den delade appgruppen. Använd reservkoden.',
-          missing: 'Appgruppen saknas. Använd reservkoden om widgeten finns på hemskärmen.',
+          ready: 'Widgeten har hämtat dina senaste pass.',
+          waiting: 'Väntar på att widgeten ska hämta dina senaste pass.',
+          unseen: 'Ingen widget har hämtat data än. Lägg till widgeten ”Setlog” på hemskärmen.',
+          missing: 'Appen når inte widgeten med den här signeringen. Lägg till ”Setlog med kod” och använd reservkoden.',
+          removed: 'Widgeten togs bort när appen signerades. Signera om och behåll apptillägg (PlugIns).',
         }[calendarState];
       }
       window.setCalendarState = (state) => {
@@ -1897,7 +1898,7 @@ Sunday: Rest`;
           back('home', 'Inställningar') +
           `<div class="space"><label for="rest">Vilotimer efter markerat set</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0, 30, 60, 90, 120, 150, 180, 240, 300].map((t) => `<option value="${t}" ${t === db.rest ? 'selected' : ''}>${t ? t + ' sekunder' : 'Av'}</option>`).join('')}</select>
  <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
-${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Om du ser ”Öppna Setlog” i widgeten kan du kopiera koden här. Håll in widgeten, välj Redigera widget och klistra in koden i Kalenderkod. Upprepa efter ändringar. Koden innehåller bara kalenderprickar och veckostreak.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
+${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Lägg till widgeten ”Setlog med kod”. Kopiera koden här, håll in widgeten, välj Redigera widget och klistra in den. Koden uppdateras inte själv, så kopiera en ny efter varje pass.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
  <h2>Träningslogg</h2><button class="btn" onclick="exportLog()">Exportera pass som CSV</button></div>`
         );
       }
@@ -3036,6 +3037,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           live,
           builder: buildView,
         }[view]();
+        if (view === 'settings') native?.postMessage({ checkWidget: true });
         if (view === 'live') {
           progress();
           tick();
