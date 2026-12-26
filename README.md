@@ -1,4 +1,4 @@
-# Setlog 3.1 · WidgetKit
+# Setlog 3.2 · WidgetKit
 
 Detta är källkod för iOS 17 eller senare. Setlog och kalenderwidgeten byggs tillsammans. Ingen extra widgetapp krävs. Projektet innehåller en Swift-värd för den tidigare lokala träningsloggen, en SwiftUI-widget och ett arbetsflöde för GitHub Actions.
 
@@ -8,7 +8,7 @@ Kör `bash Tools/bazzite.sh` från den uppackade projektmappen. Du behöver Git 
 
 Om du redan använder ett privat GitHub-repo, lägg projektets innehåll inklusive .github/workflows/ios.yml i roten på grenen main. Pusha till main eller välj Actions → Build Setlog → Run workflow. Hämta Setlog-iPhone under Artifacts och packa upp zip-filen.
 
-På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Resultatet blir build/Setlog-3.1.ipa. Tools/project.py återskapar det inkluderade Xcode-projektet om du ändrar projektstrukturen.
+På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Resultatet blir build/Setlog-3.2.ipa. Tools/project.py återskapar det inkluderade Xcode-projektet om du ändrar projektstrukturen.
 
 ## Installation och signering
 
@@ -28,7 +28,11 @@ Behåll tidigare app-ID och signeringsteam vid en uppdatering om möjligt. Expor
 
 Tryck på Byt pass för att frångå dagens förslag, Fritt pass för att välja övningar eller Idag körde jag … för att logga i efterhand. Din tidigare PPL och textimport finns kvar. Muskelkartan visar uppskattade muskelgrupper och kan ändras per övning.
 
-Under **Muskler** visar Nivåer dina aktiva veckor per muskelgrupp och åtta veckor med loggade set. En vecka räknas högst en gång per grupp. Nivåerna är för skojs skull. Vila visar en separat uppskattning efter styrkepass för varje grupp. Välj Senaste för de övningar du faktiskt loggade eller en mall för att se tiden för ett planerat pass.
+Båda kartorna finns under **Muskler**. De visar alla 15 muskelgrupper oavsett vilket pass du valt. Varje sparat set ger varje markerad muskelgrupp reps × (1 + kg / 10) XP. Tre set med 8 reps och 20 kg ger 72 XP. Utan angiven vikt räknas en poäng per rep. Seten summeras över hela loggen innan poängen avrundas nedåt till ett heltal. Snabbloggar utan set påverkar kalendern och kan påverka vilan, men ger ingen XP. Spelnivån beskriver loggad träningsvolym och mäter inte muskeltillväxt.
+
+Vila visar tiden per muskelgrupp. På startsidan visas återstående tid för den muskel som har längst tid kvar i det valda passet.
+
+Dra i de sex prickarna för att flytta en övning, en veckodag i splitten eller en mall i biblioteket. Du kan också trycka på handtaget och välja plats. **Byt** visar alternativ för samma primära muskelgrupp. Under pågående pass ligger ifyllda set kvar på den gamla övningen. Tomma set går till den nya övningen. Ändringar i ett pågående pass påverkar bara det passet. På startsidan utan pågående pass sparas ändringarna direkt i det valda passet. I redigeraren väljer du Spara.
 
 De fasta tiderna 48, 60 och 72 timmar är appens planeringsvärden. [ACSM:s vägledning för unga](https://acsm.org/wp-content/uploads/2025/02/NYSHSI-Youth-Resistance-Training-PDF.pdf#page=2) ger ett allmänt intervall. [Översikten om återhämtning mellan styrkepass](https://pubmed.ncbi.nlm.nih.gov/38689583/) beskriver hur träningsvolym och val av övningar kan påverka tiden. Fördelningen per muskel är en uppskattning. Under en muskel visas också ditt eget genomsnitt från slutet av ett styrkepass till början av nästa med samma muskel. Pass utan känd start- och sluttid utelämnas från snittet.
 
@@ -36,7 +40,7 @@ Kalendern visar enbart aktuell månad med måndag i vänstra kolumnen. Ljusgrön
 
 ## Underlag per muskelgrupp
 
-Timmarna är avrundade planeringsvärden som Setlog använder, inte genomsnitt från studierna. 60 timmar är mitten av det allmänna intervallet. Flera av studierna gäller vuxna och ovanligt krävande träningspass. En enskild mätning av muskelstyrka, ömhet eller svullnad kan inte avgöra när du är återhämtad. Riktmärkena är fasta och förblir desamma oavsett veckonivå eller hur snabbt du återkommer till gymmet.
+Timmarna är avrundade planeringsvärden som Setlog använder, inte genomsnitt från studierna. 60 timmar är mitten av det allmänna intervallet. Flera av studierna gäller vuxna och ovanligt krävande träningspass. En enskild mätning av muskelstyrka, ömhet eller svullnad kan inte avgöra när du är återhämtad. Riktmärkena är fasta och förblir desamma oavsett spelnivå eller hur snabbt du återkommer till gymmet.
 
 | Muskelgrupp | Setlog | Vad forskarna undersökte |
 |---|---|---|
@@ -59,6 +63,6 @@ Timmarna är avrundade planeringsvärden som Setlog använder, inte genomsnitt f
 ## Tester
 
 - `swiftc -parse-as-library Shared/Month.swift Tests/MonthTests.swift -o /tmp/setlog-check && /tmp/setlog-check`
-- Med Python, Playwright och WebKit installerade, kör `python3 Tests/test.py`, `python3 Tests/flows.py` och `python3 Tests/atlas.py`.
+- Med Python, Playwright och WebKit installerade, kör `python3 Tests/test.py`, `python3 Tests/flows.py`, `python3 Tests/atlas.py` och `python3 Tests/reorder.py`.
 - Byggskriptet kör även kalenderproven på macOS, verifierar appens tillägg, plattform, appgruppsinställning, binärformat, paketering och lokala signaturer. De kontrollerna ersätter inte en fysisk installation.
 

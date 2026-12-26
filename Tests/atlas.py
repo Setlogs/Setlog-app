@@ -35,7 +35,13 @@ page.screenshot(path='/tmp/atlas-rest.png')
 assert ev("muscleStats().ch.break[0]")==1
 assert ev("muscleStats().abs.break[0]")==2
 assert ev("muscleStats().ham.break[0]")==3
-assert '71 h' in page.locator('.readout b').inner_text()
+assert '71 h' in page.locator('.parts .item').first.inner_text()
+assert page.locator('.parts .item').count()==15
+assert not page.locator('select').count()
+assert ev("muscleStats().ch.xp") == 210
+assert ev("muscleStats().ch.volume") == 1050
+assert ev("muscleStats().ch.reps") == 105
+assert ev("muscleStats().ch.sets") == 15
 assert ev("Object.keys(labels).every(k=>[48,60,72].includes(muscleHours[k]))")
 click('Så räknas vilan')
 assert page.locator('dialog button').count()==1
@@ -76,11 +82,21 @@ page.locator('dialog .item').first.click()
 click('Lagom')
 click('Spara pass')
 assert ev("db.log[0].effort==='Lagom'")
-assert ev("muscleStats().ch.tier[1]")== 'Bronze'
+assert ev("muscleStats().ch.tier[1]")== 'Ologgad'
 assert ev("muscleStats().ch.sets")==0
-assert ev("muscleStats().ch.weeks.size")==1
+assert ev("muscleStats().ch.xp")==0
 ev("db.log.push(db.log[0])")
-assert ev("muscleStats().ch.weeks.size")==1
+assert ev("muscleStats().ch.xp")==0
+assert ev("""()=>{
+ let sets=[{kg:'17,5',reps:'8',ok:true},{kg:'30',reps:10,ok:true},{kg:'',reps:8,ok:true},{kg:'250',reps:12,ok:false}];
+ let log=[{start:Date.now(),name:'Log',ex:[{name:'Press',groups:['sh','tri'],sets}]}];
+ let s=muscleStats(Date.now(),log);
+ return s.sh.xp===70&&s.sh.volume===440&&s.sh.sets===3&&s.sh.reps===26&&s.tri.xp===70&&s.ch.xp===0
+}""")
+assert ev("""()=>tiers.slice(1).every(([xp,name])=>{
+ const l={start:Date.now(),name:'Curl',ex:[{name:'Biceps Curl',groups:['bi'],sets:Array.from({length:xp},()=>({kg:'',reps:1,ok:true}))}]};
+ return muscleStats(Date.now(),[l]).bi.tier[1]===name
+})""")
 assert not errors,errors
 print('Muscle areas, time estimates, rank, modal, effort, navigation, responsive layouts passed')
 b.close()

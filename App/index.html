@@ -10,11 +10,11 @@ body,h1,h2,h3,p{margin:0}body{padding:calc(var(--top) + 12px) 18px calc(var(--sa
 h1,h2,.hero strong{font:500 36px/1.1 Georgia,'Times New Roman',serif;letter-spacing:-1.4px;overflow-wrap:anywhere}h2{font-size:26px;letter-spacing:-.7px}h3{font-size:16px;letter-spacing:-.3px;line-height:1.28;overflow-wrap:anywhere}p,.muted,small{font-size:14px;line-height:1.45;color:var(--muted);font-weight:400}small{font-size:13px}.caps,.num{font:600 11px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.1px}.caps{color:var(--muted)}.num{font-size:13px;letter-spacing:-.3px;text-transform:none;color:var(--green);white-space:nowrap}.round,.tool{width:42px;height:42px;justify-content:center;border-radius:50%;background:var(--faint);color:var(--green);flex-shrink:0}.tool{border-radius:13px;background:#e8f0ea}.right{margin-left:auto}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:17px 0 18px}.week button{display:grid;place-items:center;gap:5px;border-radius:16px;padding:8px 0 6px;font-size:17px;border:1px solid transparent}.week small{font-size:11px;font-weight:500}.week b{height:5px;width:5px;border-radius:50%;background:transparent}.week .today{border-color:#9bb8ac}.week .sel{background:var(--green);color:white}.sel small{color:var(--mint)}.week .logged{background:#54be95}
 .hero{background:var(--green);position:relative;overflow:hidden;border-radius:24px;padding:21px;color:white;isolation:isolate}.hero .caps{color:var(--mint)}.hero strong{display:block;font-size:46px;margin:12px 0 5px;max-width:96%}.hero p{color:#e1f3eb}.hero>svg{position:absolute;right:-58px;top:-28px;z-index:-1;opacity:.5}.btn{padding:0 16px;justify-content:center;min-height:50px;background:var(--green);color:white;border-radius:15px;width:100%;font-size:15px}.hero .btn{margin-top:22px;background:var(--mint);color:#093e38}.soft{background:#e3efe8;color:var(--green)}.sub{margin:22px 0 7px}.link{color:var(--green);font-size:14px;padding:10px 0}.item{width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35;letter-spacing:-.25px}.item span{overflow-wrap:anywhere}.grow{flex:1;min-width:0}.item small{display:block;margin-top:3px}.item .tool{width:38px;height:38px}.tabs,.foot{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;max-width:620px;margin:auto;background:#fffefaef;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 14px calc(9px + var(--safe))}.tabs button{flex-direction:column;gap:4px;font-size:11px;color:var(--muted);width:25%;padding:5px;border-radius:14px}.tabs .on{color:var(--green);background:#e5f2ea}.foot{gap:12px;align-items:center}.foot .btn{flex:1}.foot .link{min-width:70px}.panel{margin:14px 0;background:var(--surface);padding:16px;border:1px solid var(--line);border-radius:20px}.space{display:grid;gap:12px;margin-top:18px}.empty{padding:34px 14px;text-align:center}.empty p{margin:12px 0}.field,textarea,select,input{border-radius:12px;background:var(--surface);border:1px solid #d5dad3;padding:12px;font-size:16px;outline-color:var(--green);width:100%}textarea{resize:vertical;min-height:150px;line-height:1.45}select{color:var(--green)}.sets{display:grid;grid-template-columns:22px minmax(61px,1fr) 1fr 1fr 40px;gap:7px;align-items:center;text-align:center;margin-top:9px}.sets input{text-align:center;padding:11px 1px;background:var(--paper)}.sets .caps{letter-spacing:0;font-size:10px}.sets button{min-height:42px;font-size:12px;color:var(--green);letter-spacing:-.35px}.sets .tick{display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:#889890}.done .tick{background:var(--green);color:white}.done input{background:#e6f5eb;border-color:#cfeadc}.danger{color:#944332}.small{font-size:13px}.progress{height:5px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:#14886e}.sticky{position:sticky;top:var(--top);z-index:4;background:var(--paper);box-shadow:0 calc(-1 * var(--top)) var(--paper);padding:6px 0 1px}#toast{display:none;position:fixed;bottom:calc(94px + var(--safe));left:50%;transform:translateX(-50%);border-radius:15px;background:#153e37;color:white;padding:13px 18px;font-size:14px;z-index:20;width:max-content;max-width:90%}dialog{border:none;background:var(--surface);color:var(--ink);padding:22px;border-radius:24px;width:min(90%,420px);max-height:80dvh}dialog::backdrop{background:#042c2455}dialog h2{margin-bottom:14px}.break{overflow-wrap:anywhere;white-space:pre-wrap}.metric{font-size:32px;letter-spacing:-1px}.plot{height:124px;display:flex;align-items:end;gap:6px}.plot>div{flex:1;text-align:center;min-width:0;font-size:11px}.plot i{display:block;background:var(--green);margin:5px auto;width:75%;border-radius:5px;max-width:32px}.plot small{font-size:10px}#notice{color:#95432d;font-size:14px}.item:last-child{border:0}.topspace{margin-top:22px}@media(max-width:360px){body{padding-left:12px;padding-right:12px}.panel{padding:11px}.sets{gap:4px}.num{font-size:12px}.hero strong{font-size:39px}}
 
-.todayline{margin:8px 0 12px;color:var(--muted);font-size:14px}.streak{display:inline-flex;align-items:center;gap:6px;border-radius:22px;padding:8px 11px;background:#e1eee6;color:var(--green);font-size:13px;font-weight:600}.todayHero{padding:18px}.todayHero .btn{margin-top:16px}.todayHero strong{font-size:clamp(32px,9vw,44px);line-height:1.04}.todayHero .bar{gap:4px}.todayHero p{font-size:13px}.heroLink{display:flex;align-items:center;gap:5px;border-bottom:1px solid #94b5ac;color:var(--mint);font-size:14px;padding:6px 0;margin-top:8px}.mapBtn{width:48%;max-width:205px}.bodymap{width:100%;height:auto}.muscles{line-height:1.55;border-top:1px solid #387269;padding-top:10px;margin-top:10px;font-size:13px;color:#dcf6e8}.mapFull{background:#084f47;border-radius:18px;padding:13px;margin:12px auto;width:100%}.mapFull svg{max-height:250px}.mapFull .bar{min-height:20px;justify-content:space-around}.mapFull small{color:#c7f4e0}.pair{display:grid;grid-template-columns:1.85fr 1fr;gap:10px;margin:12px 0}.pair .btn{padding:0 6px;font-size:14px;gap:6px}.neutral{background:var(--surface);border:1px solid var(--line);color:var(--green)}.pair+.sub{margin-top:16px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}.chips button{font-size:13px;border-radius:30px;background:var(--faint);padding:11px 13px}.chips .on{background:var(--green);color:white}.scroll{overflow:auto;flex-wrap:nowrap}.scroll button{white-space:nowrap;flex-shrink:0}.tool.off{background:var(--faint);color:var(--muted)}dialog{max-height:84dvh}dialog .item{text-align:left}.panel select{padding:10px}.liveRow{margin-top:8px}.liveRow button{padding:7px;font-size:13px}.liveRow .round{height:36px;width:36px}.hero .bar>.grow{flex:1}.todayHero .caps{font-size:10px}.bar .grow h3{overflow-wrap:anywhere}#timer{white-space:nowrap}.panel .num{white-space:normal;overflow-wrap:anywhere}.sub h2{flex:1}.caps{font-family:ui-monospace,Menlo,monospace}.btn:disabled{opacity:.4}
-@media(max-width:370px){.hero{padding:14px}.mapBtn{width:45%}.todayHero .caps{font-size:9px}.todayHero p{font-size:12px}.cal{padding:10px}.streak{font-size:11px;padding:8px}.grid7 button{height:36px}.pair .btn{font-size:13px}.sub h2{font-size:22px}}
+.todayline{margin:8px 0 12px;color:var(--muted);font-size:14px}.streak{display:inline-flex;align-items:center;gap:6px;border-radius:22px;padding:8px 11px;background:#e1eee6;color:var(--green);font-size:13px;font-weight:600}.todayHero{padding:18px}.todayHero .btn{margin-top:16px}.todayHero strong{font-size:clamp(32px,9vw,44px);line-height:1.04}.todayHero .bar{gap:4px}.todayHero p{font-size:13px}.heroLink{display:flex;align-items:center;gap:5px;border-bottom:1px solid #94b5ac;color:var(--mint);font-size:14px;padding:6px 0;margin-top:8px}.bodymap{width:100%;height:auto}.pair{display:grid;grid-template-columns:1.85fr 1fr;gap:10px;margin:12px 0}.pair .btn{padding:0 6px;font-size:14px;gap:6px}.neutral{background:var(--surface);border:1px solid var(--line);color:var(--green)}.pair+.sub{margin-top:16px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}.chips button{font-size:13px;border-radius:30px;background:var(--faint);padding:11px 13px}.chips .on{background:var(--green);color:white}.scroll{overflow:auto;flex-wrap:nowrap}.scroll button{white-space:nowrap;flex-shrink:0}.tool.off{background:var(--faint);color:var(--muted)}dialog{max-height:84dvh}dialog .item{text-align:left}.panel select{padding:10px}.liveRow{margin-top:8px}.liveRow button{padding:7px;font-size:13px}.liveRow .round{height:36px;width:36px}.hero .bar>.grow{flex:1}.todayHero .caps{font-size:10px}.bar .grow h3{overflow-wrap:anywhere}#timer{white-space:nowrap}.panel .num{white-space:normal;overflow-wrap:anywhere}.sub h2{flex:1}.caps{font-family:ui-monospace,Menlo,monospace}.btn:disabled{opacity:.4}
+@media(max-width:370px){.hero{padding:14px}.todayHero .caps{font-size:9px}.todayHero p{font-size:12px}.cal{padding:10px}.streak{font-size:11px;padding:8px}.grid7 button{height:36px}.pair .btn{font-size:13px}.sub h2{font-size:22px}}
 
 
-.cal{display:flex;align-items:center;justify-content:space-between;gap:6%;background:#084f47;border:0;padding:24px 6%;border-radius:26px}.fire,.streak{display:flex;align-items:center;justify-content:center;gap:7px}.fire{flex-direction:column;color:#fffefa;font-size:28px;font-weight:650;letter-spacing:-1px;flex:0 0 23%}.streak{background:transparent;font-size:18px;padding:0 5px}.streak svg{max-height:30px;max-width:23px}.grid7{display:grid;grid-template-columns:repeat(7,1fr);flex:1;align-items:center;justify-items:center}.grid7 button{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:50%}.grid7 button:active{background:#ffffff33}.grid7 .dot{display:block;width:52%;aspect-ratio:1;border-radius:50%;background:#477c74}.grid7 .gym{background:#a6f5c9}.grid7 button:disabled{opacity:1}.grid7 button:disabled:active{background:none}.mapFull .bar{margin-top:5px}
+.cal{display:flex;align-items:center;justify-content:space-between;gap:6%;background:#084f47;border:0;padding:24px 6%;border-radius:26px}.fire,.streak{display:flex;align-items:center;justify-content:center;gap:7px}.fire{flex-direction:column;color:#fffefa;font-size:28px;font-weight:650;letter-spacing:-1px;flex:0 0 23%}.streak{background:transparent;font-size:18px;padding:0 5px}.streak svg{max-height:30px;max-width:23px}.grid7{display:grid;grid-template-columns:repeat(7,1fr);flex:1;align-items:center;justify-items:center}.grid7 button{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:50%}.grid7 button:active{background:#ffffff33}.grid7 .dot{display:block;width:52%;aspect-ratio:1;border-radius:50%;background:#477c74}.grid7 .gym{background:#a6f5c9}.grid7 button:disabled{opacity:1}.grid7 button:disabled:active{background:none}
 
 
 html,body{touch-action:pan-x pan-y;overscroll-behavior-x:none}
@@ -45,11 +45,11 @@ dialog::backdrop{background:#07251f66;-webkit-backdrop-filter:blur(4px);backdrop
 .key span,.levelSummary{display:flex;align-items:center;gap:7px}
 .key i,.swatch{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%}
 .swatch{width:13px;height:13px;border:1px solid #0001}
-.repeat{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px 16px 16px}
-.repeat select{background:#f5f6f1;margin:7px 0}
-.readout b,.levelSummary{font-size:21px;letter-spacing:-.6px;color:var(--green)}
+
+
+.levelSummary{font-size:21px;letter-spacing:-.6px;color:var(--green)}
 .levelSummary{margin-bottom:5px}
-.readout small{white-space:nowrap}
+
 .evidence{margin:14px 0 0;background:#f0f4ee;padding:0 12px;border-radius:14px}
 .evidence summary,.evidence a{font-size:14px;font-weight:600;line-height:1.35;color:var(--green);padding:14px 0}
 .evidence a{display:inline-block}
@@ -63,8 +63,42 @@ dialog::backdrop{background:#07251f66;-webkit-backdrop-filter:blur(4px);backdrop
 .parts .item{gap:9px}
 .parts .item small{font-size:12px}
 @media(min-width:500px){.atlas .bodymap{max-height:388px}.mapSides{max-width:405px;margin:0 auto 10px}}
-@media(max-width:365px){.key{font-size:10px}.key span{gap:4px}.key i{width:8px;height:8px}.sheetContent{padding:14px}.sheetTitle h2{font-size:21px}.bars8 small{font-size:9px}.parts .item{font-size:14px}.readout b{font-size:17px}}
+@media(max-width:365px){.key{font-size:10px}.key span{gap:4px}.key i{width:8px;height:8px}.sheetContent{padding:14px}.sheetTitle h2{font-size:21px}.bars8 small{font-size:9px}.parts .item{font-size:14px}}
 
+[hidden]{display:none!important}
+.sortRow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);position:relative}
+.sortRow .item{border:none;min-height:68px;padding:12px 0}
+.sortRow .item small{font-size:12px;letter-spacing:0}
+.sortRow .item .tool{width:36px;height:36px}
+.grip{width:40px;height:48px;display:grid;place-items:center;cursor:grab;color:#788b82;touch-action:none;flex:none;margin-right:-8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grip svg{pointer-events:none}
+.grip:active{color:var(--green)}
+.swap{display:flex;align-items:center;height:44px;flex:none}
+.swap span{display:flex;gap:4px;align-items:center;color:var(--green);font-size:13px;font-weight:600;background:#e1eee6;padding:8px 10px;border-radius:11px}
+.swapList .item{min-height:54px;padding:10px 0;color:var(--green)}
+.swapList .grow{color:var(--ink)}
+.swapFrom{font-size:14px;margin-bottom:8px}
+.dragging{user-select:none;-webkit-user-select:none;overflow-anchor:none}
+.lifting{opacity:.42}
+.insertBefore,.insertAfter{position:relative}
+.insertBefore:before,.insertAfter:after{content:'';position:absolute;left:2px;right:2px;height:4px;border-radius:4px;background:#19ac82;z-index:3}
+.insertBefore:before{top:-3px}.insertAfter:after{bottom:-3px}
+.dragLabel{position:fixed;left:50%;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:12px;background:var(--green);color:white;pointer-events:none;border-radius:15px;box-shadow:0 6px 20px #103f3b35;width:min(78vw,440px);padding:14px;font-weight:600}
+.dragLabel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dragLabel b{font-size:13px;color:var(--mint)}
+.liveTitle{display:flex;align-items:center;gap:8px}
+.liveTitle h3{flex:1}
+.liveRow{margin-top:0;min-height:32px}
+.liveRow button{padding:5px 0}
+.todayHero .heroLink{border:none;border-radius:20px;padding:11px 14px;background:#ffffff16;margin:0;font-size:13px}
+.todayHero .bar{gap:12px}
+.todayHero .heroLink svg{width:13px}
+.todayHero .heroLink{flex-shrink:0}
+.todayHero .passTime{margin-top:12px;font-size:13px;color:var(--mint)}
+.earned{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--green);gap:10px;margin:12px 0}
+.rankMeter{height:6px;background:#e2ece4;border-radius:8px;overflow:hidden;margin:13px 0}
+.rankMeter i{display:block;height:100%;background:#368974;border-radius:8px}
+@media(max-width:365px){.sortRow .item .tool{width:31px;height:34px}.sortRow .item{font-size:14px;gap:7px}.sortRow .item small{font-size:11px}.swap span{padding:8px}.grip{width:35px}.sortRow{gap:4px}.liveTitle{gap:6px}.liveTitle h3{font-size:15px}}
 </style></head>
 <body><main id="app"></main><dialog id="modal"></dialog><div id="toast" role="status"></div>
 <script>
@@ -149,11 +183,158 @@ function closePop(){$('modal').close()}
 function confirmAct(t,info,label,action){pop(t,`<p>${esc(info)}</p><button class="btn topspace" id="yes">${esc(label)}</button>`);$('yes').onclick=()=>{closePop();action()}}
 function histEx(name){return db.log.map(l=>({date:l.start,sets:l.ex.filter(e=>e.name===name).flatMap(e=>e.sets)})).filter(l=>l.sets.length)}
 const showSet=s=>(s.kg!==''?s.kg.replace('.',',')+' × ':'')+s.reps;
-function calfButton(e,i,live){return /calf raise/i.test(e.name)?`<button class="link small" onclick="swap(${i},${live})">Byt vadövning</button>`:''}
-function swap(i,live){const e=live?db.active.ex[i]:picked().ex[i];if(live&&e.sets.some(s=>s.ok))return toast('Avmarkera gjorda set före byte.');e.name=/seated/i.test(e.name)?'Leg Press Calf Raise':'Seated Calf Raise';e.groups=['calf'];closePop();save();render();toast(e.name)}
+paths.swap='M3 8h17l-4-4m4 4-4 4M21 16H4l4 4m-4-4 4-4';
+const grip=(type,i,name)=>`<button class="grip" aria-label="Flytta ${esc(name)}" data-kind="${type}" data-index="${i}" onpointerdown="grab(event,this)" onclick="moveMenu(this,event)"><svg width="16" height="22" viewBox="0 0 16 22" fill="currentColor">${[4,11,18].map(y=>`<circle cx="5" cy="${y}" r="1.6"/><circle cx="11" cy="${y}" r="1.6"/>`).join('')}</svg></button>`;
+const swapButton=(i,quick=false)=>`<button class="swap" aria-label="Byt övning" onclick="swapMenu(${i},${quick})"><span>${icon('swap',15)}Byt</span></button>`;
+function exerciseRows(d){
+ return d.ex.map((e,i)=>`<div class="sortRow" data-sort="exercise">
+ <button class="item grow" onclick="${view==='builder'?'changeMove':'exInfo'}(${i})"><span class="tool">${visual(e.name)}</span><span class="grow">${esc(e.name)}<small>${esc(prescription(e))} · ${restLabel(e)}</small></span></button>
+ ${swapButton(i)}${grip('exercise',i,e.name)}</div>`).join('')
+}
+function routineRow(d,i,kind){
+ const day=kind==='plan',j=day?i:i+7,name=tag(j);
+ return `<div class="sortRow" data-sort="${kind}"><button class="item grow" onclick="${day?'dayMenu':'templateMenu'}(${j})"><span class="tool">${day?sv[i].slice(0,2):icon('bell')}</span><span class="grow">${esc(name)}<small>${d?summary(d):sv[i]}</small></span></button>${grip(kind,i,name)}</div>`
+}
+const currentWorkout=()=>view==='builder'?draft:db.active||picked();
+const sortList=k=>k==='plan'?db.plan:k==='extra'?db.extra:currentWorkout().ex;
+function reorder(kind,from,to){
+ const arr=sortList(kind);
+ if(from===to||from<0||to<0||to>=arr.length||from>=arr.length)return;
+ const chosen=picked();
+ if(kind!=='exercise'){
+  const all=cards();
+  for(let i=0;i<all.length;i++)if(all[i])all[i].orderLabel=tag(i,all)
+ }
+ arr.splice(to,0,arr.splice(from,1)[0]);
+ if(kind!=='exercise'&&chosen)choice=cards().indexOf(chosen);
+ if(view!=='builder')save();
+ render()
+}
+function moveMenu(handle,event){
+ if(event.detail&&performance.now()<suppressClick)return;
+ const {kind,index}=handle.dataset,from=+index;
+ pop('Flytta till',sortList(kind).map((d,i)=>`<button class="item" ${i===from?'disabled':''} onclick="closePop();reorder('${kind}',${from},${i})"><span class="tool">${kind==='plan'?sv[i].slice(0,2):i+1}</span><span class="grow">${esc(kind==='exercise'?d.name:tag(i+(kind==='extra'?7:0)))}</span>${i===from?icon('check'):''}</button>`).join(''))
+}
+let drag=null,suppressClick=0;
+function grab(e,handle){
+ if(drag||!e.isPrimary||e.button!==0)return;
+ const {kind,index}=handle.dataset,from=+index;
+ const rows=Array.from(document.querySelectorAll('[data-sort="'+kind+'"]'));
+ const id=e.pointerId;
+ handle.setPointerCapture(id);
+ drag={handle,id,kind,from,to:from,rows,x:e.clientX,y:e.clientY,start:e.clientY};
+ handle.onlostpointercapture=()=>{if(drag?.id===id)endDrag(false)}
+}
+function drawDrop(){
+ const d=drag;if(!d?.pill)return;
+ const top=document.querySelector('.sticky')?.getBoundingClientRect().bottom||0;
+ const bottom=document.querySelector('.tabs,.foot')?.getBoundingClientRect().top||innerHeight;
+ const y=Math.max(top,Math.min(bottom,d.y));
+ const delta=Math.min(16,Math.max(0,50-(bottom-d.y))*.34)-Math.min(16,Math.max(0,50-(d.y-top))*.34);
+ if(delta)window.scrollBy(0,delta);
+ let next=d.from;
+ d.rows.forEach((row,i)=>{
+  const box=row.getBoundingClientRect(),mid=box.top+Math.min(42,box.height/2);
+  if(i<d.from&&y<mid+6)next=Math.min(next,i);
+  if(i>d.from&&y>=mid-6)next=i;
+ });
+ if(next!==d.to){
+  d.rows[d.to].classList.remove('insertBefore','insertAfter');
+  d.to=next;
+  if(next!==d.from)d.rows[next].classList.add(next<d.from?'insertBefore':'insertAfter')
+ }
+ d.pill.style.top=(y-24)+'px';
+ d.pill.querySelector('b').textContent=d.kind==='plan'?sv[next]:String(next+1);
+ d.frame=requestAnimationFrame(drawDrop)
+}
+document.addEventListener('pointermove',e=>{
+ const d=drag;if(!d||e.pointerId!==d.id)return;
+ d.y=e.clientY;
+ if(!d.pill&&Math.abs(d.y-d.start)>4){
+  d.pill=document.createElement('div');d.pill.className='dragLabel';
+  d.pill.innerHTML='<b></b><span></span>';
+  d.pill.querySelector('span').textContent=d.handle.getAttribute('aria-label').slice(7);
+  document.body.appendChild(d.pill);d.rows[d.from].classList.add('lifting');
+  document.body.classList.add('dragging');drawDrop()
+ }
+});
+function endDrag(commit){
+ const d=drag;if(!d)return;
+ drag=null;d.handle.onlostpointercapture=null;
+ if(!d.pill)return;
+ cancelAnimationFrame(d.frame);d.pill.remove();
+ document.body.classList.remove('dragging');
+ d.rows[d.from].classList.remove('lifting');
+ d.rows[d.to].classList.remove('insertBefore','insertAfter');
+ suppressClick=performance.now()+350;
+ if(commit&&d.handle.isConnected)reorder(d.kind,d.from,d.to)
+}
+document.addEventListener('pointerup',e=>{
+ if(e.pointerId!==drag?.id)return;
+ if(drag.pill){cancelAnimationFrame(drag.frame);drag.y=e.clientY;drawDrop()}
+ endDrag(true)
+});
+document.addEventListener('pointercancel',e=>{if(e.pointerId===drag?.id)endDrag(false)});
+window.addEventListener('blur',()=>endDrag(false));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endDrag(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')endDrag(false)});
+let replacement=null;
+function swapMenu(i,quick=false){
+ const list=quick?quickDraft.ex:currentWorkout().ex,e=list[i];
+ const muscles=groups(e),main=library().find(o=>o.name===e.name)?.g;
+ const primary=muscles.includes(main)?main:muscles[0];
+ const used=new Set(list.map(x=>x.name.toLowerCase()));
+ const choices=new Map();
+ for(const x of [...library(),...cards().flatMap(d=>d?.ex||[])]){
+  const key=x.name.toLowerCase();
+  if(key===e.name.toLowerCase()||choices.has(key))continue;
+  const gs=x.groups||[...new Set([x.g,...infer(x.name)].filter(Boolean))];
+  const match=gs.includes(primary);
+  if(muscles.length&&!match)continue;
+  choices.set(key,{name:x.name,groups:gs,score:(used.has(key)?4:0)+(gs[0]===primary?0:2)-gs.filter(k=>muscles.includes(k)).length/10})
+ }
+ const items=[...choices.values()].sort((a,b)=>a.score-b.score);
+ replacement={i,list,e,quick,items};
+ const body=`<p class="swapFrom">${esc(e.name)}${e.sets?.some(hasEntry)?' · Ifyllda set behålls':''}</p>
+ ${primary?'':`<div class="chips scroll">${Object.entries(labels).map(([k,n])=>`<button onclick="filterSwap('${k}',this)">${n}</button>`).join('')}</div>`}
+ <div class="swapList">${items.map((o,j)=>`<button class="item" onclick="replaceExercise(${j})"><span class="tool">${visual(o.name)}</span><span class="grow">${esc(o.name)}${used.has(o.name.toLowerCase())?'<small>Redan i passet</small>':''}</span>${icon('swap',18)}</button>`).join('')||'<p class="topspace">Inga alternativ</p>'}</div>`;
+ const title='Byt övning'+(primary?' · '+labels[primary]:'');
+ if(quick){
+  const box=$('modal');replacement.scroll=box.scrollTop;
+  for(const node of box.children)node.hidden=true;
+  box.insertAdjacentHTML('beforeend',`<div id="quickSwap"><div class="sheetTitle"><h2>${esc(title)}</h2><button class="round" onclick="backToQuick()" aria-label="Tillbaka">${icon('back')}</button></div><div class="sheetContent">${body}</div></div>`);
+  box.scrollTop=0
+ }else pop(title,body)
+}
+const hasEntry=s=>s.ok||s.reps!==''||s.kg!=='';
+function filterSwap(group,b){
+ for(const el of b.parentNode.children)el.classList.toggle('on',el===b);
+ Array.from($('modal').querySelector('.swapList').children).forEach((el,j)=>el.hidden=!replacement.items[j].groups.includes(group))
+}
+function backToQuick(){
+ $('quickSwap').remove();
+ for(const node of $('modal').children)node.hidden=false;
+ $('modal').scrollTop=replacement.scroll
+}
+function replaceExercise(j){
+ const {list,i,e,items,quick}=replacement,alt=items[j];
+ if(list[i]!==e||!alt)return;
+ const next={...e,name:alt.name,groups:alt.groups};
+ if(e.sets){
+  const kept=e.sets.filter(hasEntry),count=Math.max(1,e.sets.length-kept.length);
+  next.sets=Array.from({length:count},blank);
+  if(kept.length){
+   e.sets=kept;e.n=e.max=kept.length;
+   next.n=next.max=count;list.splice(i+1,0,next)
+  }else list[i]=next
+ }else list[i]=next;
+ if(quick){backToQuick();qExercises();return}
+ if(view!=='builder')save();
+ closePop();render()
+}
 function share(s){if(native)return native.postMessage({share:s});pop('Kopiera text','<textarea readonly onclick="this.select()">'+esc(s)+'</textarea>')}
 function editor(edit){editText=edit?exportPlan(db.plan):'';go('editor')}
-function editView(){return back('plan','Veckoschema')+`<div class="space"><p>Ett pass per rad. Utan veckodagar börjar schemat på måndag. Tomma dagar blir vilodagar.</p><textarea id="src" spellcheck="false" rows="12" placeholder="Push: Bench Press 3x8, Lateral Raise 2x10-12&#10;Pull: Lat Pulldown 3x10&#10;Legs: Leg Press 2x10">${esc(editText)}</textarea><div id="notice"></div><button class="btn" onclick="preview()">Förhandsgranska</button><button class="link" onclick="$('src').value=preset">Fyll i ursprunglig PPL</button></div>`}
+function editView(){return back('plan','Veckoschema')+`<div class="space"><textarea id="src" spellcheck="false" rows="12" placeholder="Push: Bench Press 3x8, Lateral Raise 2x10-12&#10;Pull: Lat Pulldown 3x10&#10;Legs: Leg Press 2x10">${esc(editText)}</textarea><div id="notice"></div><button class="btn" onclick="preview()">Förhandsgranska</button><button class="link" onclick="$('src').value=preset">Fyll i ursprunglig PPL</button></div>`}
 function preview(){
  try{pending=parse($('src').value);$('notice').textContent=''}catch(e){$('notice').textContent=e.message;return}
  pop('Nytt schema',pending.map((d,i)=>`<div class="item"><span>${sv[i]} · ${d?esc(d.name):'Vila'}<small>${d?summary(d):''}</small></span></div>`).join('')+'<p>Hela schemat ersätts. Historik och pågående pass finns kvar.</p><button class="btn topspace" onclick="db.plan=pending;choice=today();save();closePop();go(\'plan\')">Spara schema</button>')
@@ -165,7 +346,13 @@ const completed=a=>a.ex.reduce((n,e)=>n+e.sets.filter(s=>s.ok).length,0);
 function clock(seconds){seconds=Math.max(0,Math.floor(seconds));return [Math.floor(seconds/60),seconds%60].map(i=>String(i).padStart(2,'0')).join(':')}
 function tick(){
  if(dateKey!==new Date().toDateString()){dateKey=new Date().toDateString();syncMonth(true);choice=today();focusDay=nowKey();if(view==='home'||view==='history'||view==='atlas')render()}
- if(view==='atlas'&&mapMode==='rest'&&!$('modal').open&&document.activeElement?.tagName!=='SELECT'&&Date.now()-mapTick>=30000){mapTick=Date.now();render()}
+ if(!drag&&!$('modal').open&&Date.now()-mapTick>=30000){
+  if(view==='atlas'&&mapMode==='rest')render();
+  if(view==='home'&&document.querySelector('.passTime')){
+   mapTick=Date.now();
+   document.querySelector('.passTime').outerHTML=passTime(picked())
+  }
+ }
  const a=db.active;if(!a||!$('elapsed'))return;
  $('elapsed').textContent=clock((Date.now()-a.start)/1000);
  const left=Math.ceil((a.until-Date.now())/1000);
@@ -188,10 +375,11 @@ function again(i,j){const e=db.active.ex[i],prev=histEx(e.name)[0]?.sets[j];if(p
 function resizeSets(i,delta){const e=db.active.ex[i];if(delta===1&&e.sets.length<40)e.sets.push(blank());if(delta<0&&e.sets.length>1){let s=e.sets.at(-1);if(s.ok||s.reps||s.kg)return confirmAct('Ta bort set?','Ditt sista set i övningen tas bort.','Ta bort',()=>{e.sets.pop();save();render()});e.sets.pop()}save();render()}
 function live(){
  const a=db.active;
- return `<div class="sticky"><div class="bar"><button class="round" onclick="go('home')" aria-label="Minimera">${icon('back')}</button><div class="grow"><h3>${esc(a.name)}</h3><span class="num" id="elapsed"></span></div><button class="link" id="timer" onclick="timer()"></button></div><div class="progress"><i id="progress"></i></div></div><div class="bar"><button class="link" onclick="mapInfo(db.active)">Muskelkarta</button><button class="link" onclick="browseMoves(-1)">＋ Övning</button></div>`+
+ return `<div class="sticky"><div class="bar"><button class="round" onclick="go('home')" aria-label="Minimera">${icon('back')}</button><div class="grow"><h3>${esc(a.name)}</h3><span class="num" id="elapsed"></span></div><button class="link" id="timer" onclick="timer()"></button></div><div class="progress"><i id="progress"></i></div></div><div class="bar"><h2>Övningar</h2><button class="link" onclick="browseMoves(-1)">＋ Övning</button></div>`+
  a.ex.map((e,i)=>{
  const prev=histEx(e.name)[0]?.sets||[];
- return `<section class="panel"><div class="bar"><h3>${esc(e.name)}</h3><span class="num">${esc(prescription(e))}</span></div><div class="bar liveRow"><button class="link row" onclick="changeMove(${i})" aria-label="Redigera övning">${icon('gear',16)} ${restLabel(e)} · Ändra</button></div>${calfButton(e,i,true)}
+ return `<section class="panel" data-sort="exercise"><div class="liveTitle"><h3>${esc(e.name)}</h3>${swapButton(i)}${grip('exercise',i,e.name)}</div>
+ <div class="bar liveRow"><button class="link row" onclick="changeMove(${i})" aria-label="Redigera övning">${icon('gear',16)} ${restLabel(e)}</button><span class="num">${esc(prescription(e))}</span></div>
  <div class="sets"><span class="caps">Set</span><span class="caps">Senast</span><span class="caps">kg</span><span class="caps">Reps</span><span class="caps">Klar</span></div>
  ${e.sets.map((s,j)=>`<div class="sets ${s.ok?'done':''}" id="set${i}-${j}"><small>${j+1}</small><button aria-label="Kopiera senaste set" onclick="again(${i},${j})" ${prev[j]?'':'disabled'}>${prev[j]?showSet(prev[j]):'–'}</button>
  ${['kg','reps'].map(k=>`<input aria-label="${k} set ${j+1}" inputmode="${k==='kg'?'decimal':'numeric'}" value="${esc(s[k].replace('.',','))}" autocomplete="off" placeholder="–" onfocus="this.select()" maxlength="9" oninput="change(${i},${j},'${k}',this.value)">`).join('')}
@@ -231,10 +419,10 @@ function widgetStatus(){
 window.setCalendarState=state=>{calendarState=state;if($('widgetState'))$('widgetState').textContent=widgetStatus()};
 function copyCalendar(){syncMonth(true);native?.postMessage({copyMonth:true})}
 function settings(){
- return back('home','Inställningar')+`<div class="space"><label for="rest">Vilotimer efter markerat set</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0,30,60,90,120,150,180,240,300].map(t=>`<option value="${t}" ${t===db.rest?'selected':''}>${t?t+' sekunder':'Av'}</option>`).join('')}</select><p>Timern visas i passet. Inga notiser skickas.</p>
- <div class="panel"><h2>Hemskärm</h2><p class="topspace">Lägg till Setlog via widgetmenyn på iPhone. Med delad lagring uppdateras kalendern när du sparar eller tar bort ett pass.</p><p class="topspace" id="widgetState">${widgetStatus()}</p>
+ return back('home','Inställningar')+`<div class="space"><label for="rest">Vilotimer efter markerat set</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0,30,60,90,120,150,180,240,300].map(t=>`<option value="${t}" ${t===db.rest?'selected':''}>${t?t+' sekunder':'Av'}</option>`).join('')}</select>
+ <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
 ${native?'<details class="topspace"><summary>Reservkod</summary><p class="topspace">Om du ser ”Öppna Setlog” i widgeten kan du kopiera koden här. Håll in widgeten, välj Redigera widget och klistra in koden i Kalenderkod. Upprepa efter ändringar. Koden innehåller bara kalenderprickar och veckostreak.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>':''}</div>
- <h2>Träningslogg</h2><p>Dina pass sparas lokalt på enheten. Exportera loggen innan du tar bort appen.</p><button class="btn" onclick="exportLog()">Exportera pass som CSV</button><button class="link" onclick="share(exportPlan(db.plan))">Dela schema som text</button></div>`
+ <h2>Träningslogg</h2><button class="btn" onclick="exportLog()">Exportera pass som CSV</button><button class="link" onclick="share(exportPlan(db.plan))">Dela schema som text</button></div>`
 }
 function exportLog(){
  if(!db.log.length)return toast('Inga sparade pass ännu.');
@@ -258,22 +446,26 @@ const catalogGroups=[
  ['ham','Lying Leg Curl|Seated Leg Curl|Romanian Deadlift (Barbell/Dumbbell)|Nordic Curl'],
  ['gl','Hip Thrust|Glute Bridge|Cable Kickback|Sumo Deadlift'],
  ['low','45° Back Extension|Deadlift|Back Extension'],
- ['inner','Hip Adduction Machine'],['hip','Hip Abduction Machine|Lateral Band Walk'],
+ ['inner','Hip Adduction Machine|Cable Hip Adduction|Side-Lying Hip Adduction'],['hip','Hip Abduction Machine|Lateral Band Walk|Cable Hip Abduction'],
  ['calf','Leg Press Calf Raise|Seated Calf Raise|Standing Calf Raise']
 ];
 const catalog=catalogGroups.flatMap(([g,s])=>s.split('|').map(name=>({name,g})));
 const matchers=[
- [/calf|vadpress|tåhäv/,'calf'],[/abduc|abduk/,'hip gl'],[/adduc|adduk/,'inner'],[/leg curl|lårcurl|nordic curl/,'ham'],[/leg extension|benspark/,'q'],[/romanian|rdl|rumänska/,'ham gl low'],[/deadlift|marklyft/,'gl ham low tr'],[/squat|lunge|leg press|benpress|knäböj|utfall|step.up/,'q gl'],[/hip thrust|glute|kickback/,'gl'],[/back extension|ryggres/,'low gl ham'],[/wrist|handled|reverse curl|farmer/,'fo'],[/hammer/,'bi fo'],[/curl|biceps/,'bi'],[/shrug/,'tr'],[/row\b|rodd/,'tr lat bi'],[/straight.arm/,'lat'],[/lat pull|pulldown|pull.up|chin.up|latsdrag/,'lat bi'],[/reverse pec|rear delt|face pull/,'sh tr'],[/shoulder press|military|arnold|axelpress|overhead press/,'sh tri'],[/lateral|front raise|sidolyft/,'sh'],[/tricep|pushdown|skull/,'tri'],[/pec deck|fly|flyes/,'ch'],[/press|push.up|armhäv|dip|bänk/,'ch tri sh'],[/sit.up|knee raise|crunch|dead bug|twist|plank|mage/,'abs']
+ [/calf|vadpress|tåhäv/,'calf'],[/abduc|abduk/,'hip gl'],[/adduc|adduk/,'inner'],[/leg curl|lårcurl|nordic curl/,'ham'],[/leg extension|benspark/,'q'],[/romanian|rdl|rumänska/,'ham gl low'],[/deadlift|marklyft/,'gl ham low tr'],[/squat|lunge|leg press|benpress|knäböj|utfall|step.up/,'q gl'],[/hip thrust|glute|kickback/,'gl'],[/back extension|ryggres/,'low gl ham'],[/wrist|handled|reverse curl|farmer/,'fo'],[/hammer/,'bi fo'],[/curl|biceps/,'bi'],[/shrug/,'tr'],[/row\b|rodd/,'tr lat bi'],[/straight.arm/,'lat'],[/lat pull|pulldown|pull.up|chin.up|latsdrag/,'lat bi'],[/reverse pec|rear delt|face pull/,'sh tr'],[/shoulder press|military|arnold|axelpress|overhead press/,'sh tri'],[/lateral raise|cuff lateral|front raise|sidolyft/,'sh'],[/tricep|pushdown|skull/,'tri'],[/pec deck|fly|flyes/,'ch'],[/press|push.up|armhäv|dip|bänk|incline db|incline dumbbell/,'ch tri sh'],[/sit.up|knee raise|crunch|dead bug|twist|plank|mage/,'abs']
 ];
-const infer=name=>(matchers.find(([r])=>r.test(name))?.[1]||catalog.find(c=>c.name===name)?.g||'').split(' ').filter(Boolean);
+function infer(name){
+ const key=name.toLowerCase(),first=catalog.find(c=>c.name.toLowerCase()===key)?.g;
+ const guess=matchers.find(([r])=>r.test(key))?.[1]||'';
+ return [...new Set([first,...guess.split(' ')].filter(Boolean))]
+}
 const groups=e=>e.groups??infer(e.name);
 const targets=d=>[...new Set(d?.regions??(d?.ex||[]).flatMap(groups))].filter(k=>labels[k]);
 const muscleNames=d=>targets(d).map(k=>labels[k]).join(' · ');
 // Muscle panels of a neutral, front/back anatomical mannequin.
-function shape(d,paint=null){
- const active=new Set(targets(d)),outline=paint?'#103f3b':'#084f47';
+function shape(paint){
+ const outline='#103f3b';
  function piece(group,path,defaultColor='#51877e'){
-  const shade=group?(paint?paint[group]:(active.has(group)?'#acf6d0':defaultColor)):defaultColor;
+  const shade=group?paint[group]:defaultColor;
   return `<path ${group&&paint?`data-area="${group}" onclick="muscleDetail('${group}')"`:''} fill="${shade}" d="${path}"/>`
  }
  const half=piece('','M80 34L72 32 70 43Q63 49 48 52C38 53 34 61 34 72L29 90 27 105Q20 114 19 124L12 145 19 149Q32 132 35 123L39 108 49 82Q58 105 56 123L51 146C46 170 50 193 54 210L56 225Q50 239 57 258L62 280 61 292 53 303Q51 308 58 308L71 305 73 300 71 287Q70 277 76 252L74 227 77 207 79 183 80 165Z','#40736d')
@@ -304,13 +496,8 @@ function shape(d,paint=null){
  +piece('ham','M50 162Q47 185 57 216L62 200 59 166Z M61 167Q64 191 64 198L72 216 72 166Z')
  +piece('calf','M57 228Q49 243 59 263L65 267 64 243Z M67 233L72 227Q83 248 70 269L66 258Z')
  +piece('','M60 264L65 269 70 267 68 289 64 289Z','#6c948e');
- return `<svg class="bodymap" viewBox="0 0 328 315" role="img" aria-label="${paint?'Muskelgrupper framifrån och bakifrån':muscleNames(d)||'Muskelkarta'}"><g stroke="${outline}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">${[front,back].map((parts,i)=>`<g transform="translate(${168*i} 2)">${half+parts}<g transform="translate(160 0) scale(-1 1)">${half+parts}</g><path fill="#79a59a" d="M66 21C62 -4 98 -4 94 21L96 20 94 28 92 29Q88 41 80 41Q72 41 68 29L66 28 64 20Z"/></g>`).join('')}</g></svg>`;
+ return `<svg class="bodymap" viewBox="0 0 328 315" role="img" aria-label="Muskelgrupper framifrån och bakifrån"><g stroke="${outline}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">${[front,back].map((parts,i)=>`<g transform="translate(${168*i} 2)">${half+parts}<g transform="translate(160 0) scale(-1 1)">${half+parts}</g><path fill="#79a59a" d="M66 21C62 -4 98 -4 94 21L96 20 94 28 92 29Q88 41 80 41Q72 41 68 29L66 28 64 20Z"/></g>`).join('')}</g></svg>`;
 }
-
-function mapBlock(d){return `<div class="mapFull">${shape(d)}<div class="bar"><small>Fram</small><small>Bak</small></div></div><p>${muscleNames(d)||'Inga muskelgrupper angivna.'}</p>`}
-function mapInfo(d){pop(d.name,mapBlock(d)+d.ex.map(e=>`<div class="item"><span>${esc(e.name)}<small>${groups(e).map(g=>labels[g]).join(', ')||'Ej angivet'}</small></span></div>`).join(''))}
-
-
 
 const clone=o=>JSON.parse(JSON.stringify(o));
 const keyDay=t=>{let d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -341,8 +528,16 @@ const routines=[
  ['Underkropp',['Leg Press','Lying Leg Curl','Hip Thrust','Seated Calf Raise']],
  ['Kroppsvikt',['Push-Up','Squat','Glute Bridge','Dead Bug']]
 ].map(([name,names])=>({name,ex:names.map(name=>({name,n:1,max:1,target:'valfritt'}))}));
-const cards=()=>[...db.plan,...db.extra,...routines];
-const tag=(i,list=cards())=>{const d=list[i];if(!d)return 'Vila';const matches=list.map((a,j)=>a?.name===d.name?j:-1).filter(j=>j>=0);return d.name+(matches.length>1?' '+String.fromCharCode(65+matches.indexOf(i)):'')};
+if(!db.includesDefaults){db.extra.push(...clone(routines));db.includesDefaults=true}
+const cards=()=>[...db.plan,...db.extra];
+function tag(i,list=cards()){
+ const d=list[i];if(!d)return 'Vila';
+ const matches=list.filter(a=>a?.name===d.name);
+ if(matches.length<2)return d.name;
+ const names=matches.map(a=>a.orderLabel);
+ if(names.every(n=>n?.startsWith(d.name+' '))&&new Set(names).size===matches.length)return d.orderLabel;
+ return d.name+' '+String.fromCharCode(65+matches.indexOf(d))
+}
 let choice=today(),focusDay=nowKey(),quickDay=nowKey(),quickDraft=null,minutes=0;
 const picked=()=>cards()[choice];
 const markerText=k=>marker(k)?'Tränat':'Ej loggat';
@@ -365,13 +560,13 @@ function quickOpen(d){if(!d.ex.length)d.regions??=[];
 function toggleArea(k,b){
  const a=quickDraft.regions;
  if(a.includes(k))a.splice(a.indexOf(k),1);else a.push(k);
- b.classList.toggle('on');$('quickMap').innerHTML=shape(quickDraft)
+ b.classList.toggle('on')
 }
 function qExercises(){
  if(!quickDraft.ex.length){
-  $('qex').innerHTML='<details class="topspace"><summary>Muskelgrupper · valfritt</summary><div id="quickMap" class="mapFull">'+shape(quickDraft)+'</div><div class="chips">'+Object.entries(labels).map(([k,label])=>`<button class="${quickDraft.regions.includes(k)?'on':''}" onclick="toggleArea('${k}',this)">${label}</button>`).join('')+'</div></details>';return
+  $('qex').innerHTML='<details class="topspace"><summary>Muskelgrupper · valfritt</summary><div class="chips">'+Object.entries(labels).map(([k,label])=>`<button class="${quickDraft.regions.includes(k)?'on':''}" onclick="toggleArea('${k}',this)">${label}</button>`).join('')+'</div></details>';return
  }
- $('qex').innerHTML=quickDraft.ex.length?`<p class="topspace">Avmarkera övningar du hoppade över. Inga vikter eller set registreras.</p>${quickDraft.ex.map((e,i)=>`<button class="item" onclick="quickDraft.ex[${i}].off=!quickDraft.ex[${i}].off;qExercises()"><span class="tool ${e.off?'off':''}">${e.off?'–':icon('check')}</span>${esc(e.name)}</button>`).join('')}`:''
+ $('qex').innerHTML=quickDraft.ex.length?`<h3 class="topspace">Övningar</h3>${quickDraft.ex.map((e,i)=>`<div class="sortRow"><button class="item grow" onclick="quickDraft.ex[${i}].off=!quickDraft.ex[${i}].off;qExercises()"><span class="tool ${e.off?'off':''}">${e.off?'–':icon('check')}</span><span class="grow">${esc(e.name)}</span></button>${swapButton(i,true)}</div>`).join('')}`:''
 }
 function setMinutes(t,b){minutes=t;for(const x of $('duration').children)x.classList.toggle('on',x===b);if(b)$('mins').value=''}
 function quickSave(){
@@ -388,11 +583,11 @@ function home(){
  const title=db.active?d.name:d?tag(choice):'Vilodag';
  const head=db.active?'Pågående pass':choice===today()?'Dagens förslag':'Valt pass';
  return topbar()+`<div class="bar todayline"><span>${sv[today()]} ${date(Date.now())}</span><button class="streak" onclick="focusDay=nowKey();go('history')">${flame()}</button></div>
- <div class="hero todayHero"><div class="bar"><div class="grow"><div class="caps">${head}</div><strong>${esc(title)}</strong><p>${d?summary(d):'Inget pass planerat'}</p><button class="heroLink" onclick="${db.active?'mapInfo(db.active)':"chooser('pick')"}">${db.active?'Visa muskler':'Byt pass'} ${icon('next',14)}</button></div>${d?`<button aria-label="Visa muskelkarta" class="mapBtn" onclick="mapInfo(db.active||picked())">${shape(d)}</button>`:icon('rest',63)}</div>
- ${d&&targets(d).length?`<div class="muscles">${muscleNames(d)}</div>`:''}<button class="btn" onclick="${db.active?"go('live')":d?'start()':"chooser('pick')"}">${db.active?'Fortsätt pass':d?'Starta pass':'Välj pass'} ${icon('arrow',18)}</button></div>
+ <div class="hero todayHero"><div class="bar"><div class="grow"><div class="caps">${head}</div><strong>${esc(title)}</strong><p>${d?summary(d):'Inget pass planerat'}</p></div>${db.active?'':d?`<button class="heroLink" onclick="chooser('pick')">Byt pass ${icon('swap',17)}</button>`:icon('rest',47)}</div>
+ ${d&&!db.active?passTime(d):''}<button class="btn" onclick="${db.active?"go('live')":d?'start()':"chooser('pick')"}">${db.active?'Fortsätt pass':d?'Starta pass':'Välj pass'} ${icon('arrow',18)}</button></div>
  <div class="pair" style="${db.active?'grid-template-columns:1fr':''}"><button class="btn soft" onclick="chooser('log')">${icon('plus',18)}Idag körde jag …</button>${db.active?'':'<button class="btn neutral" onclick="freeStart()">Fritt pass</button>'}</div>
  ${rest?`<button class="item" onclick="focusDay=nowKey();go('history')">${icon('check')}<span class="grow">${done.length?done.map(l=>esc(l.name)).join(' · '):markerText(k)}</span>${icon('next')}</button>`:''}
- ${d?`<div class="bar sub"><h2>Övningar</h2><button class="link" onclick="${db.active?"go('live')":'buildPlan(choice)'}">Redigera</button></div>${d.ex.map((e,i)=>`<button class="item" onclick="exInfo(${i})"><span class="tool">${visual(e.name)}</span><span class="grow">${esc(e.name)}<small>${restLabel(e)}</small></span><span class="num">${esc(prescription(e))}</span></button>`).join('')}`:''}`+nav()
+ ${d?`<div class="bar sub"><h2>Övningar</h2><button class="link" onclick="${db.active?"go('live')":'buildPlan(choice)'}">Redigera</button></div>${exerciseRows(d)}`:''}`+nav()
 }
 
 function flame(n=chain()){
@@ -410,11 +605,11 @@ function historyView(){
  <div class="bar sub"><h2>Alla pass</h2><small>${db.log.length} sparade</small></div>${db.log.map(logRow).join('')||'<p>Inga sparade pass än.</p>'}`+nav()
 }
 
-function chainInfo(){pop('Veckostreak','<p>Veckor med minst ett sparat pass räknas. En pågående vecka utan pass bryter inte följden förrän söndagen är slut. Vilodagar påverkar inte en vecka där du har tränat.</p>')}
+function chainInfo(){pop('Veckostreak','<p>Veckor med minst ett sparat pass räknas. En missad vecka nollställer streaken på måndag.</p>')}
 function logStats(a){return a.quick?'Snabblogg'+(a.minutes?' · '+a.minutes+' min':''):completed(a)+' set · '+clock((a.end-a.start)/1000)}
 function logRow(a){return `<button class="item" onclick="detail(${db.log.indexOf(a)})"><span class="tool">${icon('check')}</span><span class="grow">${esc(a.name)}<small>${a.day} · ${logStats(a)}</small></span>${icon('next')}</button>`}
 function detail(i){
- const a=db.log[i];pop(a.name,`<p>${a.day} · ${logStats(a)}${a.effort?' · '+esc(a.effort):''}</p>${a.ex.length||a.regions?.length?mapBlock(a):''}${a.ex.map(e=>`<div class="item"><span>${esc(e.name)}<small>${e.sets.map(s=>(s.kg?s.kg.replace('.',',')+' kg × ':'')+s.reps+' reps').join(' · ')}</small></span></div>`).join('')}<p class="break">${esc(a.note)}</p><button class="link danger topspace" onclick="removeLog(${i})">Radera pass</button>`)
+ const a=db.log[i];pop(a.name,`<p>${a.day} · ${logStats(a)}${a.effort?' · '+esc(a.effort):''}</p>${a.ex.map(e=>`<div class="item"><span>${esc(e.name)}<small>${e.sets.map(s=>(s.kg?s.kg.replace('.',',')+' kg × ':'')+s.reps+' reps').join(' · ')}</small></span></div>`).join('')}<p class="break">${esc(a.note)}</p><button class="link danger topspace" onclick="removeLog(${i})">Radera pass</button>`)
 }
 
 
@@ -422,15 +617,15 @@ function detail(i){
 let draft,slot,returnTo,searchTarget,filter='',buffer,activeIndex=-1;
 const restSecs=e=>e.rest??db.rest,restLabel=e=>restSecs(e)?'Vila '+clock(restSecs(e)):'Timer av';
 function planView(){
- return topbar('Schema')+`<div class="bar sub"><h2>Veckoförslag</h2><button class="link" onclick="editor(false)">Importera split</button></div>
- ${sv.map((n,i)=>`<button class="item" onclick="dayMenu(${i})"><span class="tool">${n.slice(0,2)}</span><span class="grow">${esc(tag(i))}<small>${db.plan[i]?summary(db.plan[i]):n}</small></span>${icon('next')}</button>`).join('')}
+ return topbar('Schema')+`<div class="bar sub"><h2>Veckoschema</h2><button class="link" onclick="editor(false)">Importera split</button></div>
+ ${db.plan.map((d,i)=>routineRow(d,i,'plan')).join('')}
  <div class="bar sub"><h2>Passbibliotek</h2><button class="link" onclick="buildPlan(-1)">＋ Ny mall</button></div>
- ${cards().slice(7).map((d,j)=>`<button class="item" onclick="templateMenu(${j+7})"><span class="tool">${icon('bell')}</span><span class="grow">${esc(tag(j+7))}<small>${summary(d)}</small></span>${icon('next')}</button>`).join('')}
+ ${db.extra.map((d,i)=>routineRow(d,i,'extra')).join('')}
  <div class="space"><button class="btn soft" onclick="freeStart()">Starta fritt pass</button><button class="link" onclick="editor(true)">Redigera som text</button><button class="link" onclick="share(exportPlan(db.plan))">Dela schema</button></div>`+nav()
 }
 function templateMenu(i){
  const d=cards()[i];
- pop(d.name,mapBlock(d)+`<div class="space"><button class="btn" onclick="closePop();pick(${i})">Välj pass</button><button class="btn soft" onclick="buildPlan(${i})">${i<7+db.extra.length?'Redigera':'Skapa egen kopia'}</button>${i<7+db.extra.length?`<button class="link danger" onclick="deleteTemplate(${i})">Ta bort mall</button>`:''}</div>`)
+ pop(tag(i),`<div class="space"><button class="btn" onclick="closePop();pick(${i})">Välj pass</button><button class="btn soft" onclick="buildPlan(${i})">${i<7+db.extra.length?'Redigera':'Skapa egen kopia'}</button>${i<7+db.extra.length?`<button class="link danger" onclick="deleteTemplate(${i})">Ta bort mall</button>`:''}</div>`)
 }
 function deleteTemplate(i){confirmAct('Ta bort mall?',cards()[i].name,'Ta bort',()=>{db.extra.splice(i-7,1);choice=today();save();render()})}
 function dayMenu(i){
@@ -447,8 +642,8 @@ function buildPlan(i){
  closePop();returnTo=view;slot=i>=7+db.extra.length?-1:i;draft=clone(cards()[i]||{name:'Eget pass',ex:[]});go('builder')
 }
 function buildView(){
- return `<div class="bar"><button class="link" onclick="go(returnTo)">Avbryt</button><h2>Redigera pass</h2><button class="link" onclick="storePlan()">Spara</button></div><div class="space"><input aria-label="Passnamn" maxlength="60" value="${esc(draft.name)}" oninput="draft.name=this.value">${draft.ex.length?mapBlock(draft):''}</div>
- ${draft.ex.map((e,i)=>`<button class="item" onclick="changeMove(${i})"><span class="tool">${visual(e.name)}</span><span class="grow">${esc(e.name)}<small>${prescription(e)} · ${restLabel(e)}</small></span>${icon('gear')}</button>`).join('')}
+ return `<div class="bar"><button class="link" onclick="go(returnTo)">Avbryt</button><h2>Redigera pass</h2><button class="link" onclick="storePlan()">Spara</button></div><div class="space"><input aria-label="Passnamn" maxlength="60" value="${esc(draft.name)}" oninput="draft.name=this.value"></div>
+ ${exerciseRows(draft)}
  <button class="btn soft topspace" onclick="browseMoves(-1)">＋ Lägg till övning</button>`
 }
 function storePlan(){if(!draft.name.trim()||/[:\n]/.test(draft.name)||!draft.ex.length)return toast('Ange namn utan kolon och lägg till en övning.');
@@ -495,7 +690,7 @@ function addMove(i){
  const replace=()=>{if(old)a[searchTarget]=e;else a.push(e);changed();if(i<0)changeMove(old?searchTarget:a.length-1)};
  if(old?.sets?.some(s=>s.ok||s.reps||s.kg))confirmAct('Byt övning?','Redan ifyllda set för den här övningen raderas.','Byt',replace);else replace()
 }
-function exInfo(i){const e=(db.active||picked()).ex[i],ls=histEx(e.name);pop(e.name,`<p>${esc(prescription(e))} · ${restLabel(e)}</p>${mapBlock({ex:[e]})}${ls.slice(0,5).map(l=>`<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}${calfButton(e,i,!!db.active)}`)}
+function exInfo(i){const e=(db.active||picked()).ex[i],ls=histEx(e.name);pop(e.name,`<p>${esc(prescription(e))} · ${restLabel(e)}</p><p>${muscleNames({ex:[e]})}</p>${ls.slice(0,5).map(l=>`<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}${swapButton(i)}`)}
 function saveActiveTemplate(){
  const active=db.active;
  if(!active?.ex.length)return toast('Lägg till en övning först.');
@@ -514,12 +709,22 @@ function timerMenu(){pop('Setvila',`<div class="bar"><button class="btn soft" on
 
 
 
+const fmt=n=>n.toLocaleString('sv-SE',{maximumFractionDigits:2});
+function loadOf(ex){
+ let sets=0,reps=0,volume=0;
+ for(const e of ex)for(const set of e.sets||[]){
+  const r=Number(set.reps),kg=Number(String(set.kg??'').replace(',','.'));
+  if(set.ok===false||!Number.isInteger(r)||r<=0||!Number.isFinite(kg)||kg<0)continue;
+  sets++;reps+=r;volume+=Math.round(kg*1000)*r
+ }
+ return {sets,reps,volume:volume/1000,units:reps*10000+volume}
+}
 const tiers=[
- [0,'Ologgad','#507974'],[1,'Bronze','#e6a070'],[3,'Silver','#cbd8e1'],[6,'Gold','#ffd363'],
- [10,'Platinum','#76e6c1'],[16,'Diamond','#73cbff'],[24,'World Class','#d5a5ff']
+ [0,'Ologgad','#729993'],[1,'Bronze','#e6a070'],[500,'Silver','#cbd8e1'],[2000,'Gold','#ffd363'],
+ [5000,'Platinum','#76e6c1'],[10000,'Diamond','#73cbff'],[25000,'World Class','#d5a5ff']
 ];
-const breaks=[[0,'Ingen tid','#507974'],[1,'Över 24 h','#fc9d8b'],[2,'Upp till 24 h','#ffd27e'],[3,'Tid passerad','#91efc9']];
-let mapMode='levels',mapPass='auto',mapTick=0;
+const breaks=[[0,'Ingen tid','#729993'],[1,'Över 24 h','#fc9d8b'],[2,'Upp till 24 h','#ffd27e'],[3,'Tid passerad','#91efc9']];
+let mapMode='levels',mapTick=0;
 const hour=3600000;
 // Planning defaults within the ACSM youth range. These buckets are estimates, not measured means.
 const muscleHours=Object.freeze({"ch": 72, "sh": 60, "bi": 60, "tri": 60, "fo": 48, "abs": 48, "tr": 60, "lat": 60, "low": 60, "gl": 72, "q": 60, "ham": 72, "inner": 48, "hip": 48, "calf": 60});
@@ -598,26 +803,27 @@ function averageGap(hist){
 }
 function logTime(l){return l.finishedAt??(l.quick?l.start:l.end||l.start)}
 function muscleStats(now=Date.now(),logs=db.log){
- const out=Object.fromEntries(Object.keys(labels).map(g=>[g,{g,history:[],weeks:new Set(),sessions:0,sets:0,last:0}]));
- const cutoff=shift(keyDay(now),-27);
+ const out=Object.fromEntries(Object.keys(labels).map(g=>[g,{g,history:[],sets:0,reps:0,volume:0,units:0,last:0}]));
+ const todayKey=keyDay(now);
  for(const l of logs){
   const day=l.day||keyDay(l.start);
-  if(day>keyDay(now))continue;
+  if(day>todayKey)continue;
   for(const g of targets(l)){
    const stat=out[g]; if(!stat)continue;
    const ex=l.ex.filter(e=>groups(e).includes(g));
-   const sets=ex.reduce((n,e)=>n+(e.sets?.length||0),0);
+   const load=loadOf(ex);
    const at=logTime(l);
    const strength=!!ex.length||l.strength===true;
-   stat.history.push({name:l.name,day,at,sets,start:l.start,estimated:l.quick&&(!l.finishedAt||!l.minutes),quick:l.quick,strength,effort:l.effort||''});
-   stat.weeks.add(monday(day));
-   if(day>=cutoff){stat.sessions++;stat.sets+=sets}
+   stat.history.push({name:l.name,day,at,...load,start:l.start,estimated:l.quick&&(!l.finishedAt||!l.minutes),quick:l.quick,strength,effort:l.effort||''});
+   stat.sets+=load.sets;stat.reps+=load.reps;stat.volume+=load.volume;stat.units+=load.units
    if(strength&&Number.isFinite(at)&&at>stat.last){stat.last=at;stat.estimated=l.quick&&!l.finishedAt}
   }
  }
  for(const s of Object.values(out)){
   s.history.sort((a,b)=>b.at-a.at);
-  s.tier=tiers.filter(t=>s.weeks.size>=t[0]).at(-1);
+  s.xp=Math.floor(s.units/10000);
+  s.tier=tiers.filter(t=>s.xp>=t[0]).at(-1);
+  s.next=tiers.find(t=>s.xp<t[0]);
   s.hours=muscleHours[s.g];
   s.until=s.last?s.last+s.hours*hour:0;
   s.left=Math.max(0,s.until-now);
@@ -633,34 +839,18 @@ function remaining(s){
 }
 const timestamp=t=>new Date(t).toLocaleString('sv-SE',{weekday:'short',hour:'2-digit',minute:'2-digit'});
 const legend=entries=>`<div class="key">${entries.map(([,name,c])=>`<span><i style="background:${c}"></i>${name}</span>`).join('')}</div>`;
-function passOptions(){
- const options=cards().flatMap((d,i)=>d?[{key:'p'+i,name:tag(i),d}]:[]);
- const seen=new Set(options.map(p=>p.name));
- const recent=db.log.find(l=>(l.ex.length||l.strength)&&targets(l).length);
- if(recent)options.unshift({key:'latest',name:'Senaste · '+recent.name,d:recent});
- for(const l of db.log)if((l.ex.length||l.strength)&&targets(l).length&&!seen.has(l.name)){
-  seen.add(l.name);options.push({key:'l'+db.log.indexOf(l),name:l.name,d:l})
- }
- return options
-}
-function passRest(stats){
- const options=passOptions();
- if(!options.length)return '<button class="link" onclick="mapHelp()">Så räknas vilan</button>';
- const auto=options.find(p=>p.key==='latest')||options.find(p=>p.key==='p'+choice)||options[0];
- const selectedPass=options.find(p=>p.key===mapPass)||auto;
- const found=targets(selectedPass.d).map(g=>stats[g]).filter(s=>s?.last).sort((a,b)=>b.until-a.until);
- const most=found[0],limiting=most&&found.filter(s=>s.until===most.until).map(s=>labels[s.g]).join(', ');
- return `<section class="repeat"><div class="bar"><h2>Passvila</h2><button class="link" onclick="mapHelp()">Så räknas vilan</button></div><select aria-label="Pass för vila" onchange="mapPass=this.value;render()">${options.map(p=>`<option value="${p.key}" ${selectedPass.key===p.key?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
- ${most?`<div class="bar readout"><b>${remaining(most)}</b><small>${most.left?timestamp(most.until):''}</small></div><p>${most.left?'Längst vila kvar':'Senast passerat riktmärke'} · ${limiting}</p>`:'<p class="topspace">Ingen styrkelogg för de här muskelgrupperna ännu.</p>'}
- <p class="restNote">Tiden är uppskattad. Vila längre vid ömhet eller trötthet.</p></section>`
+function passTime(d){
+ if(!db.log.length)return '';
+ const stats=muscleStats(),last=targets(d).map(g=>stats[g]).filter(s=>s?.last).sort((a,b)=>b.until-a.until)[0];
+ return last?.left?`<p class="passTime">Vila · ${remaining(last)} · ${labels[last.g]}</p>`:''
 }
 function mapHelp(){
  if(mapMode==='levels'){
-  pop('Så räknas nivåerna',`<p>En muskel får en poäng per kalendervecka med minst ett loggat pass för den. Fler set eller högre vikt ger inte extra poäng. Poängen behålls även under uppehåll.</p>${tiers.slice(1).map(([threshold,name,c])=>`<div class="item"><i class="swatch" style="background:${c}"></i>${name}<small class="right">${threshold} ${threshold===1?'vecka':'veckor'}</small></div>`).join('')}<p class="restNote">Nivåerna är på skoj. De mäter varken styrka eller muskeltillväxt. Set räknas för alla markerade muskelgrupper.</p>`)
- }else pop('Så räknas vilan',`<p>Varje muskel har en fast uppskattning. Tiden räknas från slutet av det senaste styrkepasset där muskeln ingick. För ett helt pass visas den längsta tiden som återstår.</p>
+  pop('Nivåer',`<p>XP per set = reps × (1 + kg ÷ 10). Varje markerad muskel får setets poäng.</p>${tiers.slice(1).map(([threshold,name,c])=>`<div class="item"><i class="swatch" style="background:${c}"></i>${name}<small class="right">${fmt(threshold)} XP</small></div>`).join('')}`)
+ }else pop('Så räknas vilan',`<p>Tiden räknas från senaste styrkepasset per muskel.</p>
  ${[48,60,72].map(t=>`<div class="item"><strong>${t} h</strong><span class="grow">${Object.keys(labels).filter(g=>muscleHours[g]===t).map(g=>labels[g]).join(', ')}</span></div>`).join('')}
- <p class="restNote">ACSM anger 48–72 timmar som ett allmänt riktmärke för unga. Fördelningen är Setlogs uppskattning. Många studier gäller vuxna. Tryck på en muskel för att läsa om underlaget. Belastning, sömn och dagsform påverkar behovet. Träna inte genom smärta.</p>
- <p class="restNote">Ditt snitt visar tiden från ett avslutat pass till början av nästa för samma muskel. Bara styrkepass med känd start- och sluttid ingår. Äldre snabbloggar kan ge ungefärliga tider på kartan.</p>`)
+ <p class="restNote">Uppskattade tider. Vila längre vid behov.</p>
+ <p class="restNote">Snittet räknas från passets slut till nästa start för samma muskel.</p>`)
 
 }
 
@@ -668,27 +858,27 @@ function mapHelp(){
 function atlas(){
  const rank=mapMode==='levels',stats=muscleStats(),values=Object.values(stats);
  const paint=Object.fromEntries(values.map(s=>[s.g,(rank?s.tier:s.break)[2]]));
- const rows=values.sort((a,b)=>rank?b.weeks.size-a.weeks.size||b.sets-a.sets:b.until-a.until);
+ const rows=values.sort((a,b)=>rank?b.units-a.units:b.until-a.until);
  return topbar('Muskler')+`<div class="segments">${['levels','rest'].map((m,i)=>`<button aria-pressed="${mapMode===m}" onclick="mapMode='${m}';render();scrollTo(0,0)">${['Nivåer','Vila'][i]}</button>`).join('')}</div>
- <div class="atlas"><div class="mapSides"><span>Fram</span><span>Bak</span></div>${shape(null,paint)}${legend(rank?tiers.slice(1):breaks)}</div>
- ${rank?`<div class="bar sub"><h2>Muskelgrupper</h2><button class="link" onclick="mapHelp()">Så räknas det</button></div><p>Tryck på en muskel för att se din logg. Nivån bygger på träningsveckor.</p>`:passRest(stats)+'<h2 class="topspace">Vila per muskel</h2>'}
- <div class="parts">${rows.map(s=>`<button class="item" onclick="muscleDetail('${s.g}')"><i class="swatch" style="background:${paint[s.g]}"></i><span class="grow">${labels[s.g]}<small>${rank?(s.sessions?s.sessions+' pass · '+s.sets+' set på 28 dagar':'Inga pass på 28 dagar'):s.hours+' h · '+(s.last?'Senast '+date(s.last):'Inget styrkepass')}</small></span><span class="levelName">${rank?s.tier[1]:remaining(s)}</span>${icon('next',15)}</button>`).join('')}</div>`+nav()
+ <div class="atlas"><div class="mapSides"><span>Fram</span><span>Bak</span></div>${shape(paint)}${legend(rank?tiers.slice(1):breaks)}</div>
+ <div class="bar sub"><h2>Alla muskler</h2><button class="link" onclick="mapHelp()">${rank?'Nivågränser':'Så räknas vilan'}</button></div>
+ <div class="parts">${rows.map(s=>`<button class="item" onclick="muscleDetail('${s.g}')"><i class="swatch" style="background:${paint[s.g]}"></i><span class="grow">${labels[s.g]}<small>${rank?(s.sets?fmt(s.xp)+' XP · '+fmt(s.sets)+' set':'–'):s.hours+' h'+(s.last?' · '+date(s.last):'')}</small></span><span class="levelName">${rank?s.tier[1]:remaining(s)}</span>${icon('next',15)}</button>`).join('')}</div>`+nav()
 }
 function muscleDetail(g){
  const s=muscleStats()[g],rank=mapMode==='levels';
  const hist=rank?s.history:s.history.filter(h=>h.strength),avg=averageGap(hist);
  const windows=Array.from({length:8},(_,i)=>shift(monday(nowKey()),(i-7)*7));
- const points=windows.map(w=>hist.filter(h=>monday(h.day)===w).reduce((a,h)=>a+h.sets,0));
+ const points=windows.map(w=>hist.filter(h=>monday(h.day)===w).reduce((a,h)=>a+h.units,0)/10000);
  const max=Math.max(1,...points);
- const more=`<h3 class="topspace">Senaste passen</h3>${hist.slice(0,8).map(h=>`<div class="item"><span class="grow">${esc(h.name)}<small>${date(atNoon(h.day))} · ${h.quick?'Snabblogg':h.sets+' set'}${h.effort?' · '+esc(h.effort):''}</small></span></div>`).join('')||'<p class="restNote">Inget pass har registrerats för den här muskelgruppen.</p>'}`;
+ const more=`<h3 class="topspace">Senaste passen</h3>${hist.slice(0,8).map(h=>`<div class="item"><span class="grow">${esc(h.name)}<small>${date(atNoon(h.day))} · ${h.quick?'Snabblogg':h.sets+' set · '+fmt(h.reps)+' reps · '+fmt(h.volume)+' kg'}${h.effort?' · '+esc(h.effort):''}</small></span></div>`).join('')||'<p class="restNote">Inget pass har registrerats för den här muskelgruppen.</p>'}`;
  pop(labels[g],`<div class="levelSummary"><span class="swatch" style="background:${(rank?s.tier:s.break)[2]}"></span><strong>${rank?s.tier[1]:remaining(s)}</strong></div>
- ${rank?`<p>${s.weeks.size} aktiva veckor · ${hist.length} pass totalt</p><h3 class="topspace">Loggade set per vecka</h3><div class="bars8">${points.map((v,i)=>`<div><b>${v}</b><i style="height:${v?Math.max(4,70*v/max):2}px"></i><small>${i===7?'Nu':+windows[i].slice(-2)+'/'+Number(windows[i].slice(5,7))}</small></div>`).join('')}</div><p class="restNote">Snabbloggar räknas som pass utan registrerade set. Spelnivåer mäter inte muskeltillväxt.</p>`:
+ ${rank?`<div class="earned"><b>${fmt(s.xp)} XP</b><span>${s.next?s.next[1]+' · '+fmt(s.next[0])+' XP':''}</span></div>
+ <div class="rankMeter"><i style="width:${s.next?100*(s.xp-s.tier[0])/(s.next[0]-s.tier[0]):100}%"></i></div>
+ <p>${fmt(s.sets)} set · ${fmt(s.reps)} reps · ${fmt(s.volume)} kg totalt</p><h3 class="topspace">XP per vecka</h3><div class="bars8">${points.map((v,i)=>`<div><b>${v>=1000?fmt(Math.floor(v/100)/10)+'k':Math.floor(v)}</b><i style="height:${v?Math.max(4,70*v/max):2}px"></i><small>${i===7?'Nu':+windows[i].slice(-2)+'/'+Number(windows[i].slice(5,7))}</small></div>`).join('')}</div>`:
  `<div class="item">Fast riktmärke<strong class="right">${s.hours} h</strong></div>
  ${s.last?`<p class="topspace">Senast · ${date(s.last)}, ${timestamp(s.last)}</p><p>${s.left?'Vilotiden går ut':'Vilotiden gick ut'} ${date(s.until)}, ${timestamp(s.until)}.</p>`:'<p>Ingen styrkelogg ännu.</p>'}
  <div class="item">Ditt snitt mellan pass<strong class="right">${avg?(avg.hours||'&lt;1')+' h':'–'}</strong></div>
- <p class="restNote">${avg?'Beräknat från '+(avg.count+1)+' styrkepass med kända tider.':'Snittet visas efter två styrkepass med start- och sluttid.'} Det påverkar inte riktmärket.</p>
- <p class="restNote">Tiden är en uppskattning. Känn efter hur kroppen mår.</p>
- <details class="evidence"><summary>Vad säger forskningen?</summary><p>${esc(evidence[g][0])}</p><p class="restNote">${s.hours} h är Setlogs riktmärke. Studien ger inget generellt snitt.</p><a rel="noreferrer" href="${evidence[g][1]}">Öppna studien ↗</a></details>`}${more}`)
+ <details class="evidence"><summary>Vad säger forskningen?</summary><p>${esc(evidence[g][0])}</p><p class="restNote">${s.hours} h är en uppskattning.</p><a rel="noreferrer" href="${evidence[g][1]}">Öppna studien ↗</a></details>`}${more}`)
 }
 function effortPicker(){
  return `<div class="effort"><p>Hur kändes passet? · valfritt</p><div class="chips">${['Lätt','Lagom','Tungt'].map(t=>`<button type="button" aria-pressed="false" onclick="pickEffort(this)">${t}</button>`).join('')}</div></div>`
@@ -704,8 +894,9 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 function render(){
+ if(drag)endDrag(false);
  $('app').innerHTML=({home,atlas,plan:planView,editor:editView,settings,history:historyView,chart,live,builder:buildView})[view]();
- if(view==='live'){progress();tick()}if(view==='atlas')mapTick=Date.now()
+ if(view==='live'){progress();tick()}if(view==='atlas'||view==='home')mapTick=Date.now()
 }
 render();
 syncMonth(true);

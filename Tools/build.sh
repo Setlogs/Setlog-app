@@ -40,8 +40,8 @@ for bundle in "$ext" "$app"; do
   codesign --force --sign - --timestamp=none --entitlements "$work/entitlements.plist" "$bundle"
   codesign --verify --strict "$bundle"
 done
-(cd "$work"; /usr/bin/zip -qr -y Setlog-3.1.ipa Payload)
-unzip -tq "$work/Setlog-3.1.ipa"
-mv "$work/Setlog-3.1.ipa" "$root/Setlog-3.1.ipa"
-echo "Byggd för omsignering: $root/Setlog-3.1.ipa"
+(cd "$work"; /usr/bin/zip -qr -y Setlog-3.2.ipa Payload)
+unzip -tq "$work/Setlog-3.2.ipa"
+mv "$work/Setlog-3.2.ipa" "$root/Setlog-3.2.ipa"
+echo "Byggd för omsignering: $root/Setlog-3.2.ipa"
 

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: Setlog-iPhone
-          path: build/Setlog-3.1.ipa
+          path: build/Setlog-3.2.ipa
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
