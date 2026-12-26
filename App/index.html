@@ -2714,11 +2714,23 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           return [V.add(V.add(from, u, along), side, out), V.add(from, u, d)];
         }
         const tween = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => tween(v, b[i] ?? v, t)) : a + (b - a) * t);
+        const through = (a, m, b, t) =>
+          Array.isArray(m)
+            ? m.map((v, i) => through(a[i] ?? v, v, b[i] ?? v, t))
+            : a * (1 - t) * (1 - 2 * t) + m * 4 * t * (1 - t) + b * t * (2 * t - 1);
         function poseAt(motion, t) {
           const pose = {};
-          for (const k of new Set([...Object.keys(motion.a), ...Object.keys(motion.b)])) {
+          for (const k of new Set([
+            ...Object.keys(motion.a),
+            ...Object.keys(motion.b),
+            ...Object.keys(motion.m || {}),
+          ])) {
             const a = motion.a[k],
               b = motion.b[k];
+            if (motion.m?.[k] !== undefined) {
+              pose[k] = through(a ?? b, motion.m[k], b ?? a, t);
+              continue;
+            }
             pose[k] =
               a === undefined
                 ? ['lean', 'cv', 'tw', 'sh', 'pr', 'w', 'fo'].includes(k)
@@ -2730,6 +2742,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           }
           return pose;
         }
+        const hipBarAt = (J) => V.add(V.add(J.hip, J.lowAhead, 17), J.lowDir, 3);
         function skeleton(pose, nudge) {
           const flex = pose.cv || 0,
             low = heading(pose.t + flex / 2),
@@ -2755,63 +2768,91 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
               ahead,
               own('pr') || 0,
             );
-            const armKind = kind('H', 'S', 'A'),
-              elbowPole = own('ep') || [-0.6, -0.6, 0.5];
+            const armKind = kind('H', 'S', 'C', 'K', 'A'),
+              rawPole = own('ep') || [-0.6, -0.6, 0.5],
+              framed = armKind === 'C',
+              elbowPole = framed ? V.add(V.mul(ahead, rawPole[0]), highDir, rawPole[1]) : [rawPole[0], rawPole[1], 0],
+              outPole = framed ? twisted : [0, 0, 1];
             let elbow, hand;
             if (armKind === 'A' || !armKind) {
               const [u, f, uo = 4, fo = 2] = own('A') || [2, 12];
               elbow = V.add(shoulder, heading(u, uo, side), size.upper);
               hand = V.add(elbow, heading(f, fo, side), size.fore);
+              const n = nudge?.[side > 0 ? 0 : 1];
+              if (n && V.len(n) > 0.05) {
+                const line = V.unit(V.sub(hand, shoulder)),
+                  bend = V.flat(V.sub(elbow, shoulder), line);
+                [elbow, hand] = reach(
+                  shoulder,
+                  V.add(hand, n),
+                  size.upper,
+                  size.fore,
+                  V.add(bend, V.add(V.mul(ahead, -1), highDir, -0.3), 1.5),
+                );
+              }
             } else {
               const p = own(armKind),
                 z = p[2] ?? 17;
-              let target =
-                armKind === 'H'
-                  ? [p[0] - 150, 215 - p[1], (pose.free ? 1 : side) * z]
-                  : V.add(V.add(shoulder, [p[0], -p[1], 0]), twisted, side * (p[2] ?? 0));
+              let target;
+              if (armKind === 'H') target = [p[0] - 150, 215 - p[1], pose.free ? z + side * 4 : side * z];
+              else if (armKind === 'C')
+                target = V.add(V.add(V.add(shoulder, ahead, p[0]), highDir, p[1]), twisted, side * p[2]);
+              else if (armKind === 'K') target = V.add(hipBarAt({ hip, lowAhead, lowDir }), [0, 0, side], p);
+              else target = V.add(V.add(shoulder, [p[0], -p[1], 0]), twisted, side * (p[2] ?? 0));
               if (nudge) target = V.add(target, nudge[side > 0 ? 0 : 1]);
-              [elbow, hand] = reach(shoulder, target, size.upper, size.fore, [
-                elbowPole[0],
-                elbowPole[1],
-                elbowPole[2] * side,
-              ]);
+              [elbow, hand] = reach(
+                shoulder,
+                target,
+                size.upper,
+                size.fore,
+                V.add(elbowPole, outPole, rawPole[2] * side),
+              );
             }
             const socket = V.add(V.add(hip, across, size.hip * side), lowDir, -2),
               legKind = kind('L', 'F') || 'F',
               kneePole = own('kp') || [1, 0.15, 0.22];
-            let knee, ankle;
+            let knee, ankle, toe, foot;
             if (legKind === 'L') {
               const [th, sh, to = 3, so = 1] = own('L');
               knee = V.add(socket, heading(th, to, side), size.thigh);
               ankle = V.add(knee, heading(sh, so, side), size.shin);
             } else {
               const f = own('F') || [150, 208];
-              [knee, ankle] = reach(
-                socket,
-                [f[0] - 150, 215 - f[1], (f[2] ?? 10) * side + (pose.fz || 0)],
-                size.thigh,
-                size.shin,
-                [kneePole[0], kneePole[1], kneePole[2] * side],
-              );
+              toe = heading(own('ft') ?? 90, own('to') ?? 10, side);
+              const z = (f[2] ?? 10) * side + (pose.fz || 0);
+              if (own('air')) ankle = [f[0] - 150, 215 - f[1], z];
+              else {
+                const level = V.unit([toe[0], 0, toe[2]]),
+                  onToes = toe[1] < -0.09,
+                  foot0 = V.unit(V.flat([0, 1, 0], toe));
+                foot = { up: foot0, level: onToes ? level : 0 };
+                const ground = own('on') || 0;
+                if (onToes) {
+                  const lift = 3.4 - toe[1] * 14.4 + foot0[1] * 3.9;
+                  ankle = f[3]
+                    ? V.add([f[0] - 150, ground + 3.4, z], V.add(V.mul(toe, -14.4), foot0, 3.9))
+                    : [f[0] - 150, ground + lift, z];
+                } else {
+                  const lift = 7.1 * foot0[1] + Math.max(0, toe[1] * 5);
+                  ankle = f[3]
+                    ? V.add([f[0] - 150, ground + 3.4, z], V.add(V.mul(toe, -14.4), foot0, 3.9))
+                    : [f[0] - 150, ground + lift, z];
+                }
+              }
+              [knee, ankle] = reach(socket, ankle, size.thigh, size.shin, [
+                kneePole[0],
+                kneePole[1],
+                kneePole[2] * side,
+              ]);
             }
-            const shin = V.unit(V.sub(ankle, knee)),
-              footOut = own('to') ?? 10;
-            let toe;
-            if (pose.fr) {
-              const forward = V.unit(
-                V.flat(V.add(V.mul(V.sub(socket, knee), -0.4), V.mul(V.cross(across, shin), -1), 1), shin),
-              );
-              const base = V.unit(V.flat(V.cross(shin, across), shin));
-              toe = V.unit(
-                V.add(
-                  V.mul(V.dot(base, forward) < -2 ? forward : base, Math.cos(((own('fo') || 0) * Math.PI) / 180)),
-                  shin,
-                  Math.sin(((own('fo') || 0) * Math.PI) / 180),
-                ),
-              );
-            } else toe = heading(own('ft') ?? 90, footOut, side);
+            const shin = V.unit(V.sub(ankle, knee));
+            if (own('fr') && !foot) {
+              const base = V.unit(V.flat(V.cross(shin, across), shin)),
+                point = ((own('fo') || 0) * Math.PI) / 180;
+              toe = V.unit(V.add(V.mul(base, Math.cos(point)), shin, Math.sin(point)));
+            } else toe ||= heading(own('ft') ?? 90, own('to') ?? 10, side);
             J.arms.push({ side, shoulder, elbow, hand, w: own('w') || 0 });
-            J.legs.push({ side, socket, knee, ankle, toe });
+            J.legs.push({ side, socket, knee, ankle, toe, foot });
           }
           if (pose.roll) {
             const [height, slope] = pose.roll,
@@ -2840,13 +2881,13 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         };
         const boneCount = 38;
         const openHands =
-          'pushUp inclinePushUp benchDip climber birdDog bodySquat deadBug sitUp crunch lyingLegRaise floorExtension bridge nordic sideAdduction sideAbduction backExtension bandWalk sidePlank wallSit cuffLateral cuffPushdown'.split(
+          'pushUp inclinePushUp benchDip climber birdDog bodySquat deadBug sitUp crunch lyingLegRaise floorExtension bridge nordic sideAdduction sideAbduction backExtension bandWalk sidePlank wallSit cuffLateral cuffPushdown frontSquat'.split(
             ' ',
           );
         const onFloor = 'pushUp inclinePushUp benchDip climber birdDog'.split(' ');
         const palms = {
           out: 'curl barCurl ezCurl cableCurl bayesianCurl preacherCurl inclineCurl concentrationCurl spiderCurl wristCurl cableWristCurl closePulldown chinUp hipThrust',
-          bent: 'hammerCurl ropeDown cuffPushdown cableRow tBarRow tricepsKickback overheadExtension dumbbellOverhead gobletSquat pullover cableCrunch machineRow pullThrough woodchop pallof twist',
+          bent: 'frontSquat hammerCurl ropeDown cuffPushdown cableRow tBarRow tricepsKickback overheadExtension dumbbellOverhead gobletSquat pullover cableCrunch machineRow pullThrough woodchop pallof twist',
           ahead:
             'lateral cuffLateral cableLateral shrug walk splitSquat lunge stepUp standingCalf singleHinge dumbbellRow uprightDip dip sideBend wallSit hackSquat legPress legPressCalf legExtension seatedCurl adductor abductor cableAdduction cableAbduction',
           head: 'fly cableFly lowCableFly dumbbellFly rearDeck rearFly facePull plankHold sidePlank deadBug bodySquat machineCrunch sitUp crunch nordic sideAdduction sideAbduction',
@@ -2939,6 +2980,10 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             headDir = V.unit(V.add(J.highDir, up, 0.22));
           const neck = set(4, neckAt, up, ahead, chest(neckAt), neckDir, J.ahead);
           set(5, headAt, up, ahead, neck(headAt), headDir, J.ahead);
+          J.spine = curve;
+          J.neckAt = chest(neckAt);
+          J.headDir = headDir;
+          J.headAt = V.add(neck(headAt), headDir, 6);
           const style = palmOf(motion.name),
             open = openHands.includes(motion.name);
           for (const [n, s] of [
@@ -2990,7 +3035,11 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             const sideways = V.mul(J.twisted, s),
               want = { in: V.mul(sideways, -1), out: sideways, bent: inner, ahead: J.ahead, head: J.highDir }[style];
             let thumb = motion.name === 'arnold' ? V.add(V.mul(sideways, 1 - 2 * t), J.ahead, 0.4) : want;
-            if (Math.abs(V.dot(V.unit(thumb), f)) > 0.93) thumb = V.add(thumb, inner, 0.6);
+            thumb = V.add(
+              thumb,
+              inner,
+              0.6 * Math.min(1, Math.max(0, (Math.abs(V.dot(V.unit(thumb), f)) - 0.75) / 0.2)),
+            );
             const bentAxis = V.unit(V.cross(f, inner));
             const flatHand = onFloor.includes(motion.name);
             const h = flatHand ? V.unit(V.add([1, 0, 0], sideways, 0.12)) : arm.w ? spin(f, bentAxis, arm.w) : f,
@@ -3073,10 +3122,14 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             const lowerPart = V.mix(j.knee, j.ankle, 0.5);
             set(at + 13, lowerPart, rS, ahead, V.mix(leg.knee, leg.ankle, 0.5), sA, shinFront, size.shin / shinLen);
             const toeRest = V.unit([j.toe[0] - j.ankle[0], 0, j.toe[2] - j.ankle[2]]),
-              footUp = V.unit(V.flat(V.mul(sA, -1), leg.toe));
+              footUp = leg.foot ? leg.foot.up : V.unit(V.flat(V.mul(sA, -1), leg.toe)),
+              level = pose.plate ? heading(pose.plate) : leg.foot?.level,
+              toeUp = pose.plate ? heading(pose.plate + 90) : up;
             const foot = set(at + 14, j.ankle, toeRest, up, leg.ankle, leg.toe, footUp);
-            set(at + 15, j.toe, toeRest, up, foot(j.toe), leg.toe, footUp);
+            set(at + 15, j.toe, toeRest, up, foot(j.toe), level || leg.toe, level ? toeUp : footUp);
+            Object.assign(leg, { thighFront: kneeFront, shinFront });
             leg.ball = V.add(V.add(leg.ankle, footUp, -6.2), leg.toe, 13);
+            leg.joint = foot(j.toe);
             leg.sole = V.add(V.add(leg.ankle, footUp, -7), leg.toe, 5);
           }
           return out;
@@ -3091,7 +3144,14 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             const d = V.sub(q, p),
               l = V.len(d),
               u = V.unit(d);
-            put('cube', V.mix(p, q, 0.5), u, V.unit(V.cross(u, [0, 0, 1])), [l / 2, thick / 2, wide / 2], color);
+            put(
+              'cube',
+              V.mix(p, q, 0.5),
+              u,
+              V.unit(V.cross(u, Math.abs(u[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])),
+              [l / 2, thick / 2, wide / 2],
+              color,
+            );
           };
           const W = (p) => world(p),
             both = (fn) => [1, -1].forEach(fn);
@@ -3120,8 +3180,17 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             wrist2: L.wrist,
             ankle: J.legs[0].ankle,
             ankle2: J.legs[1].ankle,
-            rope: V.add(mid, R.f, -9),
+            rope: mid,
           };
+          const ropeCab = (motion.gear || []).find((g) => g[2] === 'rope');
+          if (ropeCab) {
+            const half = V.len(V.sub(R.fist, L.fist)) / 2;
+            spots.rope = V.add(
+              mid,
+              V.unit(V.sub(W(ropeCab[1]), mid)),
+              Math.max(12, Math.sqrt(Math.max(0, 34 * 34 - half * half))),
+            );
+          }
           const tower = (p, spot, plain) => {
             const from = W(p),
               target = spots[spot],
@@ -3176,29 +3245,19 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           for (const [type, ...g] of motion.gear || []) {
             if (type === 'bb') loaded(mid, line, g[1] || 70, g[0] || 17);
             else if (type === 'backbar')
-              loaded(V.add(V.add(J.chest, J.ahead, -10.5), J.highDir, 1.5 + (g[1] || 0)), J.twisted, 70, g[0] || 17);
+              loaded(V.add(V.add(J.chest, J.ahead, -13.2), J.highDir, -1), J.twisted, 70, g[0] || 17);
             else if (type === 'frontbar')
               loaded(V.add(V.add(J.chest, J.ahead, 11), J.highDir, 1), J.twisted, 70, g[0] || 17);
             else if (type === 'hipbar') {
-              const c = V.add(V.add(J.hip, J.lowAhead, 13.5), J.lowDir, -1);
+              const c = hipBarAt(J);
               disc(c, [0, 0, 1], 4.2, 30, colors.pad);
               loaded(c, [0, 0, 1], 70, g[0] || 17);
             } else if (type === 'dbs')
-              for (const arm of g[1] === 'one' ? [R] : J.arms)
-                dumbbell(
-                  arm.fist,
-                  g[0] === 'z'
-                    ? [0, 0, 1]
-                    : g[0] === 'x'
-                      ? V.unit(V.flat([1, 0, 0.0001], arm.f))
-                      : g[0] === 'cross'
-                        ? V.unit(V.cross(arm.f, arm.inner))
-                        : V.unit(arm.inner),
-                );
+              for (const arm of g[1] === 'one' ? [R] : J.arms) dumbbell(arm.fist, handle(g[0], arm));
             else if (type === 'db1')
               dumbbell(
                 V.add(mid, g[1] ? world(g[1]) : [0, 0, 0], 0),
-                g[0] === 'y' ? V.unit(V.add(R.f, L.f)) : [0, 0, 1],
+                g[0] === 'y' ? V.unit(V.add(R.f, L.f)) : J.highDir,
               );
             else if (type === 'straight') bar(mid, line, g[0] || 24, 1.3);
             else if (type === 'ez') {
@@ -3271,7 +3330,20 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
                 name = g[0],
                 off = g[1] || [0, 0],
                 c = V.mix(legs[0][name], legs[1][name], 0.5);
-              const p = [c[0] + off[0], c[1] - off[1], 0];
+              let p = [c[0] + off[0], c[1] - off[1], 0];
+              if (typeof off === 'string') {
+                const l = legs[0],
+                  size = g[2] || 4.5,
+                  shin = V.unit(V.sub(l.ankle, l.knee)),
+                  thigh = V.unit(V.sub(l.knee, l.socket));
+                p = {
+                  front: () => V.add(V.add(l.ankle, shin, -7 - size), l.shinFront, size + 2.6),
+                  back: () => V.add(V.add(l.ankle, shin, -5), l.shinFront, -size - 4.4),
+                  thigh: () => V.add(V.add(l.knee, thigh, -8), l.thighFront, size + 7.6),
+                  shin: () => V.add(V.add(l.knee, shin, 6), l.shinFront, size + 4.2),
+                }[off]();
+                p[2] = 0;
+              }
               disc(p, [0, 0, 1], g[2] || 4.5, g[3] || 34, colors.pad);
               if (g[4]) both((s) => rod(W([g[4][0], g[4][1], 20 * s]), [p[0], p[1], 20 * s], 2, colors.frame));
             } else if (type === 'sidepad')
@@ -3293,11 +3365,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
                   V.mul(motion.fixed ? world(motion.fixed) : [0, 0, 0], 0),
                 ),
                 base = g[1]
-                  ? V.add(
-                      V.mix(J.legs[0].ball, J.legs[1].ball, 0.5),
-                      V.unit(V.cross(u, [0, 0, 1])),
-                      13 * Math.sign(V.unit(V.cross(u, [0, 0, 1]))[0]),
-                    )
+                  ? V.add(V.add(V.mix(J.legs[0].joint, J.legs[1].joint, 0.5), u, 5.4), heading(pose.plate), 19)
                   : c;
               put('cube', V.add(base, u, 0), V.unit(V.cross(u, [0, 0, 1])), u, [25, 2, 30], colors.steel);
               if (!g[1]) both((s) => disc(V.add(V.add(base, u, 5), [0, 0, 1], 38 * s), [0, 0, 1], 17, 5, colors.plate));
@@ -3327,12 +3395,26 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
               bar(mid, line, 7, 1.6);
             } else if (type === 'landmine') {
               rod(W(g[0]), V.add(mid, V.unit(V.sub(mid, W(g[0]))), 24), 1.4, colors.steel);
-              disc(V.add(mid, V.unit(V.sub(mid, W(g[0]))), 13), V.unit(V.sub(mid, W(g[0]))), 17, 6, colors.plate);
+              disc(V.add(mid, V.unit(V.sub(mid, W(g[0]))), 13), V.unit(V.sub(mid, W(g[0]))), 12, 8, colors.plate);
             } else if (type === 'wheel') {
               disc([mid[0], 9, 0], [0, 0, 1], 9, 5, colors.plate);
               bar([mid[0], 9, 0], [0, 0, 1], 15, 1.6);
             } else if (type === 'band')
-              rod(V.add(J.legs[0].knee, J.across, 5), V.add(J.legs[1].knee, J.across, -5), 1.6, colors.band);
+              for (const k of [7.4, -5.6]) {
+                const [p, q] = J.legs.map((l) =>
+                  V.add(
+                    V.add(V.add(l.knee, V.unit(V.sub(l.knee, l.socket)), -5), l.thighFront, k),
+                    J.across,
+                    6 * l.side,
+                  ),
+                );
+                rod(p, q, 1.4, colors.band);
+                if (k > 0)
+                  for (const l of J.legs) {
+                    const o = V.add(V.add(l.knee, V.unit(V.sub(l.knee, l.socket)), -5), J.across, 6 * l.side);
+                    rod(V.add(o, l.thighFront, 7.4), V.add(o, l.thighFront, -5.6), 1.4, colors.band);
+                  }
+              }
             else if (type === 'wall')
               put('cube', [g[0] - 150, 55, 0], [0, 1, 0], [1, 0, 0], [55, 2, 45], [0.9, 0.9, 0.91]);
             else if (type === 'mat')
@@ -3367,9 +3449,10 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
             chest: V.add(J.chest, J.ahead, -8.5),
             head: J.chest,
             front: V.add(J.chest, J.ahead, 9.5),
-            hipbar: V.add(J.hip, J.lowAhead, 11.5),
+            hipbar: hipBarAt(J),
           };
         }
+
         function meshes() {
           const lathe = (rings, sides = 20) => {
             const pos = [],
@@ -3805,19 +3888,187 @@ void main(){
             },
           };
         }
-        function partsAt(motion, t) {
+        const handle = (kind, arm) =>
+          V.unit(
+            kind === 'x' ? V.flat([1, 0, 0.0001], arm.f) : kind === 'cross' ? V.cross(arm.f, arm.inner) : arm.inner,
+          );
+        const torsoShape = [
+          [-0.2, 17, 12.4, 8.6],
+          [0, 16.9, 12.6, 9.7],
+          [0.18, 16, 14.3, 7.5],
+          [0.36, 15, 14.1, 6.2],
+          [0.54, 15, 14.3, 7.8],
+          [0.72, 18.5, 15.8, 9],
+          [0.88, 18, 15.4, 9.7],
+          [1.03, 17, 11.5, 9],
+        ];
+        const thighShape = [
+          [0.08, 1.3, -2, 10],
+          [0.25, 3, -1.9, 9.8],
+          [0.45, 3.4, -1.6, 9.4],
+          [0.62, 2.6, -1.7, 8.7],
+          [0.8, 1.4, -1.6, 7],
+          [1, 1, -0.8, 5.2],
+        ];
+        const shinShape = [
+          [0.1, -2.1, 0.5, 6.1],
+          [0.3, -3, 1.2, 6.4],
+          [0.5, -2.3, 1.4, 5.4],
+          [0.75, -1, 1.2, 4],
+          [1, -1.7, 0.6, 3.4],
+        ];
+        function pushOut(J, p, r, isBar) {
+          let best = 0,
+            out = [0, 0, 0];
+          const consider = (center, a, b, ra, rb, limit, axis, way) => {
+            const q = V.sub(p, center);
+            if (Math.abs(V.dot(q, axis)) > limit) return;
+            const u = V.dot(q, a),
+              v = V.dot(q, b),
+              A = ra + r,
+              B = rb + r,
+              k = Math.hypot(u / A, v / B);
+            if (k >= 1) return;
+            const g = V.unit(k < 0.05 ? b : V.add(V.mul(a, u / (A * A)), b, v / (B * B))),
+              reachOut = 1 / Math.hypot(V.dot(g, a) / A, V.dot(g, b) / B),
+              depth = (1 - k) * reachOut;
+            if (depth <= best) return;
+            best = depth;
+            out = V.mul(g, depth);
+            // A bar always goes in front of the body, never round the back.
+            if (isBar) {
+              const w = V.unit(V.flat(way, axis)),
+                x = V.dot(q, w),
+                y = Math.sqrt(Math.max(0, V.dot(q, q) - x * x - V.dot(q, axis) ** 2));
+              out = V.mul(w, Math.min(9, Math.max(depth, Math.sqrt(Math.max(0, B * B - y * y * (B / A) ** 2)) - x)));
+            }
+          };
+          for (const [f, w, front, back] of torsoShape) {
+            const { p: c, d, n } = J.spine(f),
+              wide = V.unit(V.cross(d, n)),
+              ahead = V.dot(V.sub(p, c), n) > 0;
+            consider(c, wide, n, w, ahead ? front : back, 5.2, d, J.ahead);
+          }
+          const side = V.unit(V.cross(J.headDir, J.ahead));
+          consider(V.add(J.headAt, J.ahead, 1), side, J.ahead, 8, 10, 13, J.headDir, J.ahead);
+          consider(V.add(J.neckAt, J.headDir, 3), side, J.ahead, 6.3, 6.5, 7, J.headDir, J.ahead);
+          for (const l of J.legs)
+            for (const [from, to, front, shape] of [
+              [l.socket, l.knee, l.thighFront, thighShape],
+              [l.knee, l.ankle, l.shinFront, shinShape],
+            ]) {
+              const d = V.unit(V.sub(to, from)),
+                n = V.unit(V.flat(front, d)),
+                c = V.unit(V.cross(n, d)),
+                o = V.dot(c, J.across) * l.side >= 0 ? c : V.mul(c, -1);
+              for (const [f, fwd, outward, rad] of shape)
+                consider(V.add(V.add(V.mix(from, to, f), n, fwd), o, outward), n, o, rad, rad, 4.6, d, [1, 0, 0]);
+            }
+          return out;
+        }
+        const fixedHands =
+          'pushUp inclinePushUp dip uprightDip benchDip pullUp chinUp assistedPullUp deadHang kneeRaise legRaiseHang invertedRow climber birdDog plankHold abWheel pullThrough squat goodMorning smithSquat hackSquat frontSquat lyingCurl hipThrust'.split(
+            ' ',
+          );
+        function clearance(motion, J) {
+          const push = [
+            [0, 0, 0],
+            [0, 0, 0],
+          ];
+          const gear = Object.fromEntries((motion.gear || []).map((g) => [g[0], g]));
+          const [R, L] = J.arms,
+            line = V.unit(V.sub(R.fist, L.fist)),
+            mid = V.mix(R.fist, L.fist, 0.5);
+          const most = (points, isBar) =>
+            points.reduce(
+              (a, [p, r]) => {
+                const v = pushOut(J, p, r, isBar);
+                return V.len(v) > V.len(a) ? v : a;
+              },
+              [0, 0, 0],
+            );
+          J.arms.forEach((arm, n) => {
+            const points = [
+              [arm.fist, 4],
+              [arm.wrist, 3],
+              [V.mix(arm.elbow, arm.wrist, 0.6), 3.4],
+            ];
+            if (gear.dbs && (!n || gear.dbs[2] !== 'one')) {
+              const axis = handle(gear.dbs[1], arm);
+              for (const k of [-10, 0, 10]) points.push([V.add(arm.fist, axis, k), 5.8]);
+            }
+            if (gear.grip && (!n || gear.grip[1] !== 'one'))
+              for (const k of [-5, 5]) points.push([V.add(arm.fist, V.unit(V.cross(arm.f, arm.inner)), k), 1.7]);
+            push[n] = most(points);
+          });
+          if (gear.bb || gear.ez || gear.straight) {
+            const points = [];
+            for (let k = -30; k <= 30; k += 5) points.push([V.add(mid, line, k), 1.8]);
+            const v = most(points, true);
+            let both =
+              V.len(v) > Math.max(V.len(push[0]), V.len(push[1]))
+                ? v
+                : V.len(push[0]) > V.len(push[1])
+                  ? push[0]
+                  : push[1];
+            both = V.flat(both, line);
+            push[0] = push[1] = both;
+          }
+          return push;
+        }
+        const steps = 32,
+          still = [
+            [0, 0, 0],
+            [0, 0, 0],
+          ];
+        // Moves the hands just enough to keep hands, bars and dumbbells outside the body, evenly over the whole movement.
+        function findOffsets(motion) {
+          let list = Array.from({ length: steps + 1 }, () => still),
+            used = false;
+          for (let round = 0; round < 14; round++) {
+            let worst = 0;
+            const wanted = list.map((extra, i) => {
+              const push = clearance(motion, partsAt(motion, i / steps, extra, true).J);
+              worst = Math.max(worst, ...push.map(V.len));
+              return extra.map((e, k) => V.add(e, push[k], 0.9));
+            });
+            if (worst < 0.3) break;
+            used = true;
+            const at = (i) => wanted[Math.max(0, Math.min(steps, i))];
+            list = wanted.map((_, i) =>
+              still.map((_, k) =>
+                still[0].map((_, c) => [1, 4, 6, 4, 1].reduce((sum, w, n) => sum + (w / 16) * at(i + n - 2)[k][c], 0)),
+              ),
+            );
+          }
+          return used && list;
+        }
+        function partsAt(motion, t, offsets, bodyOnly) {
           const pose = poseAt(motion, t),
             items = [],
             info = {};
+          const grips = pose.H || pose.S || pose.C || pose.K;
           let J = skeleton(pose),
             bones = rig(J, motion, pose, t);
-          if (pose.H || pose.S) {
+          const settle = (extra) => {
+            const wrist = J.arms.map((a) => V.sub(a.hand, a.fist));
             J = skeleton(
               pose,
-              J.arms.map((a) => V.sub(a.hand, a.fist)),
+              extra.map((e, i) =>
+                grips && (i === 0 || pose.H2 || pose.S2 || pose.C2 || !pose.A2) ? V.add(wrist[i], e) : e,
+              ),
             );
             bones = rig(J, motion, pose, t);
+          };
+          if (grips) settle(still);
+          if (offsets) settle(offsets);
+          else if (!fixedHands.includes(motion.name)) {
+            motion.offsets ??= findOffsets(motion);
+            const x = Math.max(0, Math.min(1, t)) * steps,
+              i = Math.min(steps - 1, Math.floor(x));
+            if (motion.offsets) settle(tween(motion.offsets[i], motion.offsets[i + 1], x - i));
           }
+          if (bodyOnly) return { J };
           const put = (mesh, p, y, x, s, c) => {
             const front = V.unit(V.flat(x, y));
             items.push([mesh, p, y, front, mesh === 'tube' ? [s[1], s[0], s[2]] : s, c]);
@@ -3825,6 +4076,7 @@ void main(){
           gearParts(motion, J, pose, put, info);
           return { J, items, bones, spots: info.spots };
         }
+
         function build(motion) {
           delete motion.rest;
           const trail = [],
@@ -3868,7 +4120,7 @@ void main(){
         }
         const up = { h: [150, 123], t: 180, F: [150, 208, 10] };
         const sit = { h: [130, 163], t: 180, F: [174, 208, 12] };
-        const flat = { h: [170, 152], t: 272, F: [212, 208, 20], kp: [0.7, 1, 0.3] };
+        const flat = { h: [170, 150], t: 271.5, F: [212, 208, 20], kp: [0.7, 1, 0.3] };
         const tilted = { h: [168, 163], t: 222, F: [210, 208, 20], kp: [0.7, 1, 0.3] };
         const bent = { h: [118, 134], t: 118, F: [146, 208, 11] };
         const flatBench = [
@@ -3951,14 +4203,22 @@ void main(){
           declinePress: {
             low: 1,
             cam: lie34,
-            a: { h: [172, 146], t: 284, F: [216, 172, 12], kp: [0.2, 1, 0.2], H: [122, 106, 27], ep: [0.5, -0.6, 0.8] },
+            a: {
+              h: [172, 146],
+              t: 284,
+              F: [216, 172, 12],
+              air: 1,
+              kp: [0.2, 1, 0.2],
+              H: [122, 106, 27],
+              ep: [0.5, -0.6, 0.8],
+            },
             b: { H: [138, 142, 27] },
             gear: [
               ['pad', [98, 176], [184, 157], 7, 26],
               ['post', [112, 175], [112, 213], 2.4],
               ['post', [176, 162], [176, 213], 2.4],
               ['foot', 112, 176, 34],
-              ['roller', 'ankle', [-6, 2], 4, 40, [186, 170]],
+              ['roller', 'ankle', 'front', 4, 40, [186, 170]],
               ['bb', 17],
             ],
           },
@@ -4002,15 +4262,15 @@ void main(){
             low: 1,
             cam: [34, 16],
             path: 'chest',
-            a: { h: [134, 172], t: 110, F: [54, 203, 7], ft: 32, to: 0, H: [184, 215, 23], ep: [-0.8, 0.1, 0.55] },
-            b: { h: [138, 192], t: 96, F: [54, 203, 7] },
+            a: { h: [134, 172], t: 110, F: [62, 203, 7, 1], ft: 32, to: 0, H: [184, 215, 23], ep: [-0.8, 0.1, 0.55] },
+            b: { h: [138, 192], t: 96 },
             gear: [['mat', 130, 105]],
           },
           inclinePushUp: {
             low: 1,
             cam: [34, 14],
             path: 'chest',
-            a: { h: [124, 148], t: 130, F: [66, 205, 7], ft: 50, to: 0, H: [182, 172, 22], ep: [-0.8, 0.1, 0.55] },
+            a: { h: [124, 148], t: 130, F: [74, 205, 7, 1], ft: 50, to: 0, H: [182, 172, 22], ep: [-0.8, 0.1, 0.55] },
             b: { h: [137, 160], t: 124 },
             gear: [['block', 172, 172, 214, 215, 40]],
           },
@@ -4048,21 +4308,21 @@ void main(){
           cuffLateral: {
             cam: [68, 8],
             path: 'wrist',
-            a: { ...up, t: 178, A: [14, 20, -6, -14], A2: [2, 6, 6, 3] },
+            a: { ...up, t: 178, A: [26, 32, -3, -14], A2: [2, 6, 6, 3] },
             b: { A: [22, 34, 84, 80], A2: [2, 6, 6, 3] },
-            gear: [['cab', [156, 200, -58], 'wrist'], ['cuff']],
-            see: [[156, 190, -66]],
+            gear: [['cab', [184, 200, -58], 'wrist'], ['cuff']],
+            see: [[184, 190, -66]],
           },
           cableLateral: {
             cam: [68, 8],
             path: 'hand',
-            a: { ...up, t: 178, A: [14, 20, -6, -14], A2: [2, 6, 6, 3] },
+            a: { ...up, t: 178, A: [26, 32, -3, -14], A2: [2, 6, 6, 3] },
             b: { A: [22, 34, 84, 80], A2: [2, 6, 6, 3] },
             gear: [
-              ['cab', [156, 200, -58], 'hand'],
+              ['cab', [184, 200, -58], 'hand'],
               ['grip', 'one'],
             ],
-            see: [[156, 190, -66]],
+            see: [[184, 190, -66]],
           },
           shoulderPress: {
             cam: [58, 8],
@@ -4109,7 +4369,7 @@ void main(){
             path: 'hand',
             a: { ...sit, t: 176, A: [90, 90, 4, 2], pr: 2 },
             b: { A: [90, 88, 88, 92], pr: -3 },
-            gear: [...seat, ['pad', [146, 96], [146, 152], 6, 24], ['post', [152, 150], [170, 213], 2.2], ['grip']],
+            gear: [...seat, ['pad', [150, 96], [150, 152], 6, 24], ['post', [152, 150], [170, 213], 2.2], ['grip']],
           },
           rearFly: {
             cam: [-40, 16],
@@ -4141,8 +4401,8 @@ void main(){
           },
           pushdown: {
             cam: [34, 8],
-            a: { ...up, t: 170, H: [178, 88, 10], ep: [-1, -0.5, 0.1] },
-            b: { H: [166, 127, 10] },
+            a: { ...up, t: 170, H: [180, 88, 12], ep: [-1, -0.7, 0.55] },
+            b: { H: [170, 127, 12] },
             gear: [
               ['cab', [200, 22, 0], 'bar'],
               ['straight', 18],
@@ -4152,8 +4412,8 @@ void main(){
           ropeDown: {
             cam: [34, 8],
             path: 'hand',
-            a: { ...up, t: 170, H: [178, 88, 6], ep: [-1, -0.5, 0.1] },
-            b: { H: [165, 127, 18] },
+            a: { ...up, t: 170, H: [180, 88, 6], ep: [-1, -0.7, 0.55] },
+            b: { H: [168, 127, 20] },
             gear: [['cab', [200, 22, 0], 'rope'], ['ropes']],
             see: [[212, 20, 0]],
           },
@@ -4169,9 +4429,9 @@ void main(){
             cam: [38, 8],
             path: 'hand',
             a: { ...up, t: 164, F: [170, 208, 9], F2: [132, 206, 9], A: [160, 268, 0, 0] },
-            b: { A: [142, 136, 0, 0] },
-            gear: [['cab', [72, 96, 0], 'rope'], ['ropes']],
-            see: [[60, 90, 0]],
+            b: { A: [140, 146, 0, 0] },
+            gear: [['cab', [66, 22, 0], 'rope'], ['ropes']],
+            see: [[56, 20, 0]],
           },
           dumbbellOverhead: {
             cam: [36, 8],
@@ -4190,8 +4450,8 @@ void main(){
           tricepsKickback: {
             cam: [24, 12],
             path: 'hand',
-            a: { ...bent, t: 112, A: [-72, 8, 2, 0] },
-            b: { A: [-74, -78, 2, 0] },
+            a: { ...bent, t: 112, A: [-72, 8, 15, 6] },
+            b: { A: [-74, -78, 15, 6] },
             gear: [['dbs', 'cross']],
           },
           chestRow: {
@@ -4201,7 +4461,7 @@ void main(){
             b: { H: [148, 128, 24], pr: -4 },
             gear: [
               ...seat,
-              ['pad', [152, 112], [145, 154], 7, 22],
+              ['pad', [154.5, 112], [147.5, 154], 7, 22],
               ['post', [152, 150], [168, 213], 2.4],
               ['lever', [186, 206], 28],
               ['grip'],
@@ -4214,7 +4474,7 @@ void main(){
             b: { H: [144, 134, 18], pr: -4 },
             gear: [
               ...seat,
-              ['pad', [150, 112], [146, 152], 7, 22],
+              ['pad', [152.5, 112], [148.5, 152], 7, 22],
               ['post', [152, 148], [166, 213], 2.4],
               ['lever', [180, 208], 27],
               ['grip'],
@@ -4222,8 +4482,17 @@ void main(){
           },
           cableRow: {
             cam: [-34, 14],
-            a: { h: [112, 178], t: 168, F: [184, 190, 12], ft: 150, H: [184, 134, 5], pr: 5, ep: [-0.9, -0.6, 0.15] },
-            b: { t: 184, H: [131, 150, 5], pr: -4 },
+            a: {
+              h: [112, 178],
+              t: 168,
+              F: [184, 190, 12],
+              air: 1,
+              ft: 150,
+              H: [184, 134, 5],
+              pr: 5,
+              ep: [-0.9, -0.7, 0.5],
+            },
+            b: { t: 184, H: [136, 150, 5], pr: -4 },
             gear: [
               ['pad', [84, 192], [140, 192], 7, 28],
               ['post', [96, 195], [96, 213], 2.4],
@@ -4237,7 +4506,16 @@ void main(){
           },
           wideCableRow: {
             cam: [-34, 16],
-            a: { h: [112, 178], t: 168, F: [184, 190, 12], ft: 150, H: [180, 132, 33], pr: 5, ep: [-0.6, 0, 1] },
+            a: {
+              h: [112, 178],
+              t: 168,
+              F: [184, 190, 12],
+              air: 1,
+              ft: 150,
+              H: [180, 132, 33],
+              pr: 5,
+              ep: [-0.6, 0, 1],
+            },
             b: { t: 184, H: [134, 138, 35], pr: -4 },
             gear: [
               ['pad', [84, 192], [140, 192], 7, 28],
@@ -4259,7 +4537,7 @@ void main(){
           tBarRow: {
             cam: [-32, 14],
             a: { ...bent, t: 124, H: [166, 166, 7], pr: 4, ep: [-0.8, 0.2, 0.4] },
-            b: { H: [152, 134, 7], pr: -4 },
+            b: { H: [157, 139, 7], pr: -4 },
             gear: [['landmine', [52, 211, 0]], ['vgrip']],
             see: [[60, 205, 0]],
           },
@@ -4267,17 +4545,19 @@ void main(){
             cam: [22, 14],
             path: 'hand',
             a: {
-              h: [116, 134],
+              h: [116, 131.5],
               t: 100,
               F: [126, 208, 18],
-              L2: [4, -86, 2, 0],
-              H: [164, 180, 18],
-              H2: [180, 171, 14],
+              L2: [4, -91, 2, 0],
+              fr2: 1,
+              fo2: 84,
+              H: [166, 178, 31],
+              H2: [180, 176, 14],
               pr: 4,
               pr2: 0,
-              ep: [-0.8, 0.4, 0.2],
+              ep: [-0.8, 0.4, 0.5],
             },
-            b: { H: [136, 142, 18], H2: [180, 171, 14], pr: -3 },
+            b: { H: [140, 142, 31], H2: [180, 176, 14], pr: -3 },
             gear: [
               ['pad', [84, 183, -8], [204, 183, -8], 7, 24],
               ['post', [98, 186, -8], [98, 213, -8], 2.4],
@@ -4288,9 +4568,9 @@ void main(){
           invertedRow: {
             cam: [30, 14],
             path: 'chest',
-            a: { h: [152, 176], t: 254, F: [232, 206, 9], ft: 165, H: [108, 113, 25], pr: 4, ep: [0.6, -0.8, 0.6] },
-            b: { h: [155, 156], t: 240, H: [108, 113, 25], pr: -4 },
-            gear: [['overbar', 112, 108]],
+            a: { h: [152, 176], t: 254, F: [228, 206, 9], ft: 165, H: [115, 113, 25], pr: 4, ep: [0.6, -0.8, 0.6] },
+            b: { h: [158, 157], t: 240, H: [115, 113, 25], pr: -4 },
+            gear: [['overbar', 112, 115]],
           },
           pulldown: {
             cam: [-150, 12],
@@ -4341,25 +4621,25 @@ void main(){
           pullUp: {
             cam: [-140, 8],
             path: 'head',
-            a: { h: [150, 138], t: 178, H: [150, 32, 33], L: [6, -30], fr: 1, fo: 35, sh: 5, ep: [0.2, -1, 0.8] },
-            b: { h: [141, 94], t: 190, H: [150, 32, 33], sh: -3 },
-            gear: [['overbar', 30]],
+            a: { h: [150, 120], t: 178, H: [150, 14, 33], L: [6, -30], fr: 1, fo: 35, sh: 5, ep: [0.2, -1, 0.8] },
+            b: { h: [141, 76], t: 190, H: [150, 14, 33], sh: -3 },
+            gear: [['overbar', 12]],
           },
           chinUp: {
             cam: [44, 8],
             path: 'head',
-            a: { h: [150, 138], t: 178, H: [150, 32, 15], L: [6, -30], fr: 1, fo: 35, sh: 5, ep: [0.8, -1, 0.05] },
-            b: { h: [140, 93], t: 191, H: [150, 32, 15], sh: -3 },
-            gear: [['overbar', 30]],
+            a: { h: [150, 120], t: 178, H: [150, 14, 15], L: [6, -30], fr: 1, fo: 35, sh: 5, ep: [0.8, -1, 0.05] },
+            b: { h: [140, 75], t: 191, H: [150, 14, 15], sh: -3 },
+            gear: [['overbar', 12]],
           },
           assistedPullUp: {
             cam: [-140, 8],
             path: 'head',
-            a: { h: [150, 138], t: 178, H: [150, 32, 33], L: [6, -84], fr: 1, fo: 60, sh: 5, ep: [0.2, -1, 0.8] },
-            b: { h: [142, 94], t: 189, H: [150, 32, 33], sh: -3 },
+            a: { h: [150, 120], t: 178, H: [150, 14, 33], L: [6, -84], fr: 1, fo: 60, sh: 5, ep: [0.2, -1, 0.8] },
+            b: { h: [142, 76], t: 189, H: [150, 14, 33], sh: -3 },
             gear: [
-              ['overbar', 30],
-              ['roller', 'knee', [-8, 9], 5, 40, [96, 150]],
+              ['overbar', 12],
+              ['roller', 'knee', 'shin', 5, 40, [96, 140]],
             ],
           },
           pullover: {
@@ -4410,7 +4690,7 @@ void main(){
             cam: [40, 12],
             a: { ...sit, t: 168, A: [46, 50, 0, 0] },
             b: { A: [46, 166, 0, 0] },
-            gear: [...seat, ['pad', [150, 124], [180, 154], 6, 46], ['post', [168, 146], [168, 213], 2.6], ['ez', 40]],
+            gear: [...seat, ['pad', [151, 126], [181, 156], 6, 46], ['post', [168, 146], [168, 213], 2.6], ['ez', 40]],
           },
           inclineCurl: {
             cam: [38, 10],
@@ -4428,8 +4708,8 @@ void main(){
           concentrationCurl: {
             cam: [40, 12],
             path: 'hand',
-            a: { h: [126, 163], t: 136, F: [170, 208, 26], A: [12, 4, -4, 0], H2: [172, 156, 25] },
-            b: { A: [12, 148, -4, -8] },
+            a: { h: [126, 163], t: 136, F: [170, 208, 32], A: [14, 6, -14, -4], H2: [172, 156, 25] },
+            b: { A: [14, 148, -14, -4] },
             gear: [...seat, ['dbs', 'cross', 'one']],
           },
           spiderCurl: {
@@ -4437,91 +4717,85 @@ void main(){
             a: { h: [128, 150], t: 128, F: [102, 206, 9], ft: 60, A: [2, 8, 0, 0] },
             b: { A: [8, 136, 0, 0] },
             gear: [
-              ['pad', [120, 164], [176, 122], 7, 24],
-              ['post', [150, 144], [150, 213], 2.6],
+              ['pad', [123.8, 168], [179.8, 126], 7, 24],
+              ['post', [158, 143], [158, 213], 2.6],
               ['foot', 120, 184, 34],
               ['ez', 38],
             ],
           },
           wristCurl: {
             cam: [38, 20],
-            a: { h: [122, 163], t: 150, F: [168, 208, 14], H: [176, 153, 10], w: -52, ep: [-0.3, -1, 0.3] },
+            a: { h: [122, 163], t: 150, F: [168, 208, 14], H: [180, 150, 10], w: -52, ep: [-0.3, -1, 0.3] },
             b: { w: 52 },
-            gear: [
-              ...seat,
-              ['pad', [150, 162], [172, 162], 7, 44],
-              ['post', [160, 166], [160, 213], 2.6],
-              ['bb', 9, 36],
-            ],
+            gear: [...seat, ['bb', 9, 36]],
           },
           cableWristCurl: {
             cam: [38, 20],
-            a: { h: [122, 163], t: 150, F: [168, 208, 14], H: [176, 153, 10], w: -52, ep: [-0.3, -1, 0.3] },
+            a: { h: [122, 163], t: 150, F: [168, 208, 14], H: [180, 150, 10], w: -52, ep: [-0.3, -1, 0.3] },
             b: { w: 52 },
-            gear: [
-              ...seat,
-              ['pad', [150, 162], [172, 162], 7, 44],
-              ['post', [160, 166], [160, 213], 2.6],
-              ['cab', [236, 204, 0], 'bar'],
-              ['straight', 20],
-            ],
+            gear: [...seat, ['cab', [236, 204, 0], 'bar'], ['straight', 20]],
             see: [[244, 204, 0]],
           },
           wristExtension: {
             cam: [38, 20],
             path: 'hand',
-            a: { h: [122, 163], t: 150, F: [168, 208, 14], H: [176, 153, 12], w: -46, ep: [-0.3, -1, 0.3] },
+            a: { h: [122, 163], t: 150, F: [168, 208, 14], H: [180, 150, 12], w: -46, ep: [-0.3, -1, 0.3] },
             b: { w: 46 },
-            gear: [
-              ...seat,
-              ['pad', [150, 162], [172, 162], 7, 44],
-              ['post', [160, 166], [160, 213], 2.6],
-              ['dbs', 'cross'],
-            ],
+            gear: [...seat, ['dbs', 'cross']],
           },
-          reverseCurl: { cam: [44, 8], a: { ...up, A: [2, 12, 2, 1] }, b: { A: [8, 134, 2, 1] }, gear: [['ez', 42]] },
+          reverseCurl: { cam: [44, 8], a: { ...up, A: [6, 20, 2, 1] }, b: { A: [8, 134, 2, 1] }, gear: [['ez', 42]] },
           walk: {
             cam: [44, 8],
             path: 'hand',
-            a: { h: [150, 125], t: 178, F: [174, 208, 8], F2: [126, 204, 8], ft: 100, ft2: 66, A: [2, 4, 6, 4] },
-            b: { F: [126, 204, 8], F2: [174, 208, 8], ft: 66, ft2: 100 },
+            a: {
+              h: [150, 125],
+              t: 178,
+              F: [174, 208, 8],
+              F2: [126, 204, 8],
+              ft: 100,
+              ft2: 66,
+              on2: 0,
+              A: [2, 4, 6, 4],
+            },
+            m: { on2: 7 },
+            b: { on2: 0, F: [126, 204, 8], F2: [174, 208, 8], ft: 66, ft2: 100 },
             gear: [['dbs', 'front']],
           },
           deadHang: {
             cam: [40, 8],
             path: 'head',
-            a: { h: [150, 137], t: 180, H: [150, 32, 22], L: [3, -8], fr: 1, fo: 40, sh: 6 },
-            b: { h: [150, 136], sh: 2 },
-            gear: [['overbar', 30]],
+            a: { h: [150, 103], t: 180, H: [150, -2, 22], L: [3, -8], fr: 1, fo: 40, sh: 6 },
+            b: { h: [150, 102], sh: 2 },
+            gear: [['overbar', -4]],
           },
           cableCrunch: {
             cam: [32, 12],
             path: 'hand',
-            a: { h: [122, 166], t: 170, cv: 10, L: [2, -90], fr: 1, fo: 78, S: [15, -22, -9], ep: [0.8, -1, 0.1] },
-            b: { h: [118, 168], t: 122, cv: 78, L: [-6, -90] },
+            a: { h: [122, 165], t: 170, cv: 10, L: [2, -94], fr: 1, fo: 88, C: [11, 17, -8], ep: [0.7, -1, 0.1] },
+            b: { h: [118, 165.5], t: 122, cv: 78, L: [-6, -94] },
             gear: [['mat', 130, 60], ['cab', [204, 24, 0], 'rope'], ['ropes']],
             see: [[214, 20, 0]],
           },
           machineCrunch: {
             cam: [38, 10],
             path: 'hand',
-            a: { ...sit, t: 184, S: [14, -14, 0], ep: [0.8, -1, 0.1] },
+            a: { ...sit, t: 184, C: [15, 9, 1], ep: [0.6, -1, 0.2] },
             b: { t: 148, cv: 62 },
-            gear: [...seat, ['roller', 'ankle', [6, 6], 4, 36], ['lever', [104, 132], 28], ['grip']],
+            gear: [...seat, ['roller', 'ankle', 'front', 4, 36], ['lever', [104, 132], 34], ['grip']],
           },
           kneeRaise: {
             cam: [36, 8],
             path: 'knee',
-            a: { h: [150, 137], t: 180, H: [150, 32, 21], L: [4, -6], fr: 1, fo: 40, sh: 4 },
-            b: { h: [155, 134], t: 192, cv: 40, L: [124, 14] },
-            gear: [['overbar', 30]],
+            a: { h: [150, 103], t: 180, H: [150, -2, 21], L: [4, -6], fr: 1, fo: 40, sh: 4 },
+            b: { h: [155, 100], t: 192, cv: 40, L: [124, 14] },
+            gear: [['overbar', -4]],
           },
           legRaiseHang: {
             cam: [36, 8],
             path: 'ankle',
-            a: { h: [150, 137], t: 180, H: [150, 32, 21], L: [3, 0], fr: 1, fo: 45, sh: 4 },
-            b: { h: [154, 135], t: 190, cv: 26, L: [98, 100] },
-            gear: [['overbar', 30]],
+            a: { h: [150, 103], t: 180, H: [150, -2, 21], L: [3, 0], fr: 1, fo: 45, sh: 4 },
+            b: { h: [154, 101], t: 190, cv: 26, L: [98, 100] },
+            gear: [['overbar', -4]],
           },
           deadBug: {
             cam: [34, 24],
@@ -4540,7 +4814,8 @@ void main(){
               F: [186, 200, 9],
               ft: 120,
               kp: [0.3, 1, 0.1],
-              S: [27, 12, -10],
+              C: [31, -8, -11],
+              ep: [-0.2, -1, 0.6],
               tw: -42,
             },
             b: { tw: 42 },
@@ -4549,14 +4824,14 @@ void main(){
           sitUp: {
             cam: [32, 18],
             path: 'head',
-            a: { h: [142, 203], t: 270, F: [194, 208, 10], kp: [0.2, 1, 0.1], S: [6, 12, -8], ep: [0.2, 1, 0.8] },
+            a: { h: [142, 203], t: 270, F: [194, 208, 10], kp: [0.2, 1, 0.1], C: [20, -9, -13.5], ep: [0.2, -1, 0.5] },
             b: { t: 196, cv: 46 },
             gear: [['mat', 140, 90]],
           },
           crunch: {
             cam: [32, 18],
             path: 'head',
-            a: { h: [142, 203], t: 270, F: [194, 208, 10], kp: [0.2, 1, 0.1], S: [6, 12, -8], ep: [0.2, 1, 0.8] },
+            a: { h: [142, 203], t: 270, F: [194, 208, 10], kp: [0.2, 1, 0.1], C: [3, 20, -5], ep: [0.4, 0.4, 1] },
             b: { t: 252, cv: 54 },
             gear: [['mat', 140, 90]],
           },
@@ -4571,36 +4846,49 @@ void main(){
           plankHold: {
             cam: [32, 14],
             path: 'hip',
-            a: { h: [128, 183], t: 101, F: [46, 203, 7], ft: 32, to: 0, A: [2, 88, 2, -8] },
+            a: { h: [128, 183], t: 101, F: [54, 203, 7, 1], ft: 32, to: 0, A: [2, 88, 2, -8] },
             b: { h: [128, 182], t: 101.5 },
             gear: [['mat', 125, 105]],
           },
           sidePlank: {
             cam: [18, 14],
             path: 'hip',
-            a: { ...up, roll: [14, -14], A: [0, 90, 88, 0], A2: [4, 10, 10, -14] },
-            b: { roll: [14, -14.8] },
+            a: { ...up, F: [150, 208, 1], F2: [150, 208, 8], roll: [11, -17], A: [0, 90, 88, 0], A2: [8, 14, 14, 3] },
+            b: { roll: [11, -17.8] },
             gear: [['mat', 150, 105]],
           },
           abWheel: {
             cam: [30, 12],
             path: 'hand',
-            a: { h: [98, 168], t: 134, cv: 20, L: [-6, -90], fr: 1, fo: 78, H: [152, 204, 12], ep: [-0.4, -0.6, 0.6] },
-            b: { h: [118, 178], t: 108, cv: 10, L: [-48, -90], H: [206, 204, 12] },
+            a: { h: [98, 165], t: 134, cv: 20, L: [-6, -94], fr: 1, fo: 88, H: [152, 204, 12], ep: [-0.4, -0.6, 0.6] },
+            b: { h: [118, 176], t: 108, cv: 10, L: [-48, -94], H: [206, 204, 12] },
             gear: [['mat', 90, 70], ['wheel']],
           },
           climber: {
             cam: [32, 14],
-            path: 'knee',
-            a: { h: [130, 170], t: 112, H: [180, 214, 21], L: [96, -8], L2: [-66, -64], fr: 1, fo: 0 },
-            b: { L: [-66, -64], L2: [96, -8] },
+            path: 'ankle',
+            a: {
+              h: [130, 170],
+              t: 112,
+              H: [180, 214, 21],
+              F: [130, 208, 8, 1],
+              F2: [54, 208, 8, 1],
+              ft: 42,
+              ft2: 36,
+              to: 0,
+              on: 0,
+              on2: 0,
+              kp: [1, 0.4, 0.15],
+            },
+            m: { on: 9, on2: 9 },
+            b: { F: [54, 208, 8, 1], F2: [130, 208, 8, 1], ft: 36, ft2: 42, on: 0, on2: 0 },
             gear: [['mat', 125, 105]],
           },
           woodchop: {
             cam: [66, 10],
             path: 'mid',
-            a: { ...up, F: [150, 208, 17], free: 1, H: [172, 66, 46], tw: 36, ep: [0, -1, 0.3] },
-            b: { h: [150, 130], F: [150, 208, 17], H: [178, 142, -34], tw: -36 },
+            a: { ...up, F: [150, 208, 17], free: 1, H: [186, 76, 38], tw: -40, ep: [0, -1, 0.7] },
+            b: { h: [150, 130], F: [150, 208, 17], H: [193, 140, -26], tw: 40 },
             gear: [['cab', [156, 26, 98], 'bar'], ['vgrip']],
             see: [[156, 26, 100]],
           },
@@ -4608,8 +4896,8 @@ void main(){
             low: 1,
             cam: [80, 8],
             path: 'hand',
-            a: { ...up, A: [2, 4, 4, 2], A2: [4, 60, 30, -40] },
-            b: { lean: 26, A: [2, 4, -20, -22], A2: [4, 60, 30, -40] },
+            a: { ...up, F: [150, 208, 13], A: [2, 4, 4, 2], A2: [4, 60, 30, -40] },
+            b: { lean: 24, A: [2, 4, -20, -22], A2: [4, 60, 30, -40] },
             gear: [['dbs', 'front', 'one']],
           },
           pallof: {
@@ -4624,7 +4912,7 @@ void main(){
             low: 1,
             cam: [34, 16],
             path: 'ankle',
-            a: { h: [112, 184], t: 230, F: [172, 126, 13], ft: 226, kp: [-0.6, 1, 0.25], A: [40, 60, 10, 4] },
+            a: { h: [112, 184], t: 230, F: [172, 126, 13], air: 1, ft: 226, kp: [-0.6, 1, 0.25], A: [40, 60, 10, 4] },
             b: { h: [113, 184], F: [144, 154, 13] },
             gear: [
               ['pad', [106, 196], [62, 156], 7, 32],
@@ -4638,12 +4926,21 @@ void main(){
           legPressCalf: {
             cam: [30, 14],
             path: 'ankle',
-            a: { h: [112, 184], t: 230, F: [170, 126, 11], ft: 238, kp: [-0.6, 1, 0.1], A: [40, 60, 10, 4] },
-            b: { F: [175, 121, 11], ft: 190 },
+            a: {
+              h: [112, 184],
+              t: 230,
+              F: [170, 126, 11],
+              air: 1,
+              plate: 224,
+              ft: 240,
+              kp: [-0.6, 1, 0.1],
+              A: [40, 60, 10, 4],
+            },
+            b: { F: [175, 121, 11], ft: 196 },
             gear: [
               ['pad', [106, 196], [62, 156], 7, 32],
               ['pad', [106, 199], [130, 199], 7, 32],
-              ['posts', [118, 212, 26], [226, 104, 26], 2.4],
+              ['posts', [106, 212, 26], [222, 96, 26], 2.4],
               ['foot', 70, 220, 60],
               ['sled', 134, 'ball'],
             ],
@@ -4652,39 +4949,35 @@ void main(){
           legExtension: {
             cam: [34, 12],
             path: 'ankle',
-            a: { ...sit, t: 190, L: [90, -8], fr: 1, A: [10, 24, 8, 2] },
-            b: { L: [90, 88] },
-            gear: [...backrest, ['roller', 'ankle', [5, 4], 4.6, 34, [174, 166]]],
+            a: { ...sit, t: 190, L: [95, -14], fr: 1, A: [10, 24, 8, 2] },
+            b: { L: [93, 90] },
+            gear: [...backrest, ['roller', 'ankle', 'front', 4.6, 34, [174, 166]]],
           },
           lyingCurl: {
             cam: [28, 14],
             path: 'ankle',
-            a: { h: [140, 151], t: 91, L: [-90, -86], fr: 1, fo: 10, H: [196, 178, 20], ep: [0.3, -0.4, 1] },
+            a: { h: [140, 147.5], t: 91, L: [-90, -88], fr: 1, fo: 10, H: [196, 178, 20], ep: [0.3, -0.4, 1] },
             b: { L: [-88, -196] },
             gear: [
               ['pad', [92, 164], [206, 164], 7, 28],
               ['post', [110, 167], [110, 213], 2.4],
               ['post', [190, 167], [190, 213], 2.4],
               ['foot', 104, 196, 36],
-              ['roller', 'ankle', [2, -7], 4.6, 34, [96, 154]],
+              ['roller', 'ankle', 'back', 4.6, 34, [96, 154]],
             ],
           },
           seatedCurl: {
             cam: [14, 4],
             path: 'ankle',
-            a: { ...sit, t: 192, L: [90, 82], fr: 1, A: [10, 24, 8, 2] },
-            b: { L: [90, -26] },
-            gear: [
-              ...backrest,
-              ['roller', 'knee', [-10, -10], 4.6, 34],
-              ['roller', 'ankle', [-1, 8], 4.6, 34, [174, 166]],
-            ],
+            a: { ...sit, t: 188, L: [94, 86], fr: 1, A: [10, 24, 8, 2] },
+            b: { L: [94, -28] },
+            gear: [...backrest, ['roller', 'knee', 'thigh', 4.6, 34], ['roller', 'ankle', 'back', 4.6, 34, [174, 166]]],
           },
           standingCurl: {
             cam: [-34, 10],
             path: 'ankle',
-            a: { ...up, t: 170, L: [2, -4], F2: [150, 208, 10], fr: 1, H: [186, 108, 20] },
-            b: { L: [0, -108], F2: [150, 208, 10] },
+            a: { ...up, t: 170, L: [12, -19], F2: [150, 208, 10], fr: 1, H: [186, 108, 20] },
+            b: { L: [4, -108], F2: [150, 208, 10] },
             gear: [
               ['posts', [190, 100, 22], [190, 213, 22], 2.4],
               ['pad', [176, 116], [172, 150], 6, 30],
@@ -4704,42 +4997,44 @@ void main(){
             low: 1,
             cam: [-30, 12],
             path: 'hand',
-            a: { ...up, F: [150, 208, 6], L2: [-2, -10, 0, 0], A: [2, 6, 3, 2] },
-            b: { h: [138, 128], t: 98, L2: [-82, -84, 0, 0], A: [2, 4, 3, 2] },
+            a: { ...up, F: [150, 208, 6], L2: [2, -20, 0, 0], A: [2, 6, 9, 6] },
+            b: { h: [138, 128], t: 98, L2: [-82, -84, 0, 0], A: [2, 4, 9, 4] },
             gear: [['dbs', 'cross']],
           },
           goodMorning: {
             low: 1,
             cam: [-34, 10],
             path: 'chest',
-            a: { ...up, S: [-7, 2, 12], ep: [-0.6, -1, 0.2] },
-            b: { h: [114, 134], t: 110, S: [-1, -8, 12], ep: [-0.9, 0, 0.2] },
+            a: { ...up, C: [-10, 1, 12], ep: [-0.35, -1, 0.75] },
+            b: { h: [114, 134], t: 110 },
             gear: [['backbar', 17]],
           },
           deadlift: {
             cam: [-34, 12],
             a: { h: [116, 151], t: 122, H: [156, 193, 21], F: [146, 208, 9] },
+            m: { h: [127, 136], t: 132, H: [157, 164, 21] },
             b: { h: [150, 123], t: 181, H: [163, 131, 21] },
             gear: [['bb', 17]],
           },
           sumo: {
             cam: [-128, 10],
             a: { h: [128, 162], t: 144, H: [154, 193, 13], F: [148, 208, 38], to: 38, kp: [0.8, 0.1, 0.9] },
+            m: { h: [133, 147], t: 150, H: [157, 167, 13] },
             b: { h: [150, 133], t: 181, H: [162, 141, 13] },
             gear: [['bb', 17]],
           },
           pullThrough: {
             cam: [-150, 10],
             path: 'mid',
-            a: { h: [112, 134], t: 110, F: [146, 208, 16], H: [128, 170, 4] },
-            b: { h: [148, 123], t: 181, H: [162, 134, 4] },
+            a: { h: [112, 134], t: 110, F: [146, 208, 23], H: [130, 170, 4] },
+            b: { h: [148, 123], t: 181, H: [168, 129, 6] },
             gear: [['cab', [48, 204, 0], 'rope'], ['ropes']],
             see: [[38, 204, 0]],
           },
           swing: {
             cam: [-36, 10],
             path: 'mid',
-            a: { h: [112, 136], t: 116, F: [148, 208, 17], A: [-34, -40, -12, -14] },
+            a: { h: [112, 136], t: 116, F: [148, 208, 24], A: [-34, -40, -12, -14] },
             b: { h: [150, 123], t: 182, A: [84, 88, -12, -14] },
             gear: [['bell']],
           },
@@ -4747,20 +5042,21 @@ void main(){
             low: 1,
             cam: [-30, 12],
             path: 'chest',
-            a: { h: [130, 165], t: 180, F: [88, 208, 9], fr: 1, fo: 78, kp: [1, -0.4, 0], S: [18, 26, -8] },
-            b: { h: [164, 182], t: 128, F: [88, 208, 9] },
+            a: { h: [130, 164], t: 180, L: [0, -92, 0, 0], fr: 1, fo: 88, C: [24, -10, -8], ep: [-0.2, -1, 0.4] },
+            m: { h: [149.7, 168.6], t: 154, L: [-26, -92, 0, 0] },
+            b: { h: [165.5, 181.3], t: 128, L: [-52, -92, 0, 0] },
             gear: [
               ['mat', 140, 85],
-              ['roller', 'ankle', [-2, -8], 5, 40],
+              ['roller', 'ankle', 'back', 5, 40],
             ],
           },
           hipThrust: {
             cam: [20, 5],
             path: 'hipbar',
-            a: { h: [140, 188], t: 232, F: [190, 208, 13], H: [146, 173, 26], kp: [0.6, 1, 0.3] },
-            b: { h: [148, 154], t: 268, H: [148, 141, 26] },
+            a: { h: [140, 188], t: 232, F: [190, 208, 13], K: 27, kp: [0.6, 1, 0.3] },
+            b: { h: [148, 154], t: 268 },
             gear: [
-              ['block', 62, 163, 106, 215, 48],
+              ['block', 58, 165, 101, 215, 48],
               ['hipbar', 17],
             ],
           },
@@ -4774,7 +5070,8 @@ void main(){
           kickback: {
             cam: [-24, 10],
             path: 'ankle',
-            a: { ...up, t: 158, L: [16, 4], F2: [152, 208, 9], fr: 1, H: [194, 104, 20] },
+            a: { ...up, t: 158, L: [22, -8], F2: [152, 208, 9], fr: 1, H: [194, 104, 20] },
+            m: { L: [-4, -32] },
             b: { t: 154, L: [-38, -44], F2: [152, 208, 9] },
             gear: [
               ['posts', [198, 98, 22], [198, 213, 22], 2.2],
@@ -4787,20 +5084,20 @@ void main(){
             low: 1,
             cam: [-32, 16],
             path: 'head',
-            a: { h: [146, 128], t: 137, F: [90, 191, 10], ft: 112, S: [16, 20, -14] },
-            b: { h: [144, 129], t: 66, cv: 14, F: [90, 191, 10], S: [2, 22, -14] },
+            a: { h: [146, 128], t: 137, F: [90, 191, 10], air: 1, ft: 112, C: [20, -9, -13.5], ep: [0.2, -1, 0.5] },
+            b: { h: [144, 129], t: 66, cv: 14, F: [90, 191, 10] },
             gear: [
-              ['pad', [142, 150], [160, 134], 7, 32],
-              ['posts', [148, 146, 12], [122, 212, 12], 2.2],
+              ['pad', [145.5, 153.5], [163.5, 137.5], 7, 32],
+              ['posts', [155, 148, 13], [131, 212, 13], 2.2],
               ['foot', 78, 164, 40],
               ['pad', [84, 206], [104, 196], 4, 34],
-              ['roller', 'ankle', [-7, -5], 4.4, 38, [100, 202]],
+              ['roller', 'ankle', 'back', 4.4, 38, [100, 202]],
             ],
           },
           floorExtension: {
             cam: [30, 16],
             path: 'head',
-            a: { h: [142, 204], t: 91, L: [-90, -90], fr: 1, fo: 50, A: [92, 92, 16, 8] },
+            a: { h: [142, 199.5], t: 91, L: [-90, -90], fr: 1, fo: 50, A: [95, 95, 16, 8] },
             b: { t: 108, cv: -22, L: [-98, -100], A: [104, 104, 16, 8] },
             gear: [['mat', 150, 118]],
           },
@@ -4823,22 +5120,23 @@ void main(){
           adductor: {
             cam: [64, 16],
             path: 'knee',
-            a: { ...sit, t: 188, L: [86, 0, 46, 8], A: [10, 24, 12, 4] },
-            b: { L: [88, 0, 4, 0] },
+            a: { ...sit, t: 188, L: [91, 0, 46, 8], A: [10, 24, 12, 4] },
+            b: { L: [92, 0, 4, 0] },
             gear: [...backrest, ['sidepad', -1]],
           },
           abductor: {
             cam: [64, 16],
             path: 'knee',
-            a: { ...sit, t: 188, L: [88, 0, 4, 0], A: [10, 24, 12, 4] },
-            b: { L: [86, 0, 46, 8] },
+            a: { ...sit, t: 188, L: [92, 0, 4, 0], A: [10, 24, 12, 4] },
+            b: { L: [91, 0, 46, 8] },
             gear: [...backrest, ['sidepad', 1]],
           },
           cableAdduction: {
             cam: [66, 10],
             path: 'ankle',
-            a: { ...up, L: [4, 2, 30, 28], F2: [150, 208, 8], A2: [40, 60, 20, 4], A: [2, 10, 12, 6] },
-            b: { L: [12, 10, -13, -13], F2: [150, 208, 8] },
+            a: { ...up, L: [6, 2, 30, 28], F2: [150, 208, 8], A2: [40, 60, 20, 4], A: [2, 10, 12, 6] },
+            m: { L: [24, 16, 8, 6] },
+            b: { L: [42, 32, -9, -9], F2: [150, 208, 8] },
             gear: [
               ['cab', [152, 204, 84], 'ankle'],
               ['cuff', 'ankle'],
@@ -4849,7 +5147,7 @@ void main(){
           cableAbduction: {
             cam: [66, 10],
             path: 'ankle',
-            a: { ...up, L: [10, 8, -8, -8], F2: [150, 208, 8], A2: [40, 60, 20, 4], A: [2, 10, 12, 6] },
+            a: { ...up, L: [30, 18, -6, -6], F2: [150, 208, 8], A2: [40, 60, 20, 4], A: [2, 10, 12, 6] },
             b: { L: [2, 0, 34, 32], F2: [150, 208, 8] },
             gear: [
               ['cab', [160, 204, -70], 'ankle'],
@@ -4863,10 +5161,10 @@ void main(){
             path: 'ankle',
             a: {
               ...up,
-              roll: [16, 0],
+              roll: [18, -2.5],
               L: [0, 0, 1, 1],
-              L2: [58, -24, -24, -6],
-              A: [172, 196, 4, 0],
+              L2: [84, -8, -20, -4],
+              A: [172, 190, -3, -4],
               A2: [44, 60, -42, -18],
               fr: 1,
             },
@@ -4878,10 +5176,10 @@ void main(){
             path: 'ankle2',
             a: {
               ...up,
-              roll: [16, 0],
+              roll: [18, -2.5],
               L: [6, -10, 1, 1],
               L2: [0, 0, -2, -2],
-              A: [172, 196, 4, 0],
+              A: [172, 190, -3, -4],
               A2: [44, 60, -42, -18],
               fr: 1,
             },
@@ -4891,7 +5189,7 @@ void main(){
           bandWalk: {
             cam: [70, 10],
             path: 'hip',
-            a: { h: [130, 144], hz: -10, t: 156, F: [150, 208, 14], fz: -10, S: [22, 6, -10], ep: [-0.2, -1, 0.4] },
+            a: { h: [130, 144], hz: -10, t: 156, F: [150, 208, 14], fz: -10, C: [24, -10, -13], ep: [-0.2, -1, 0.6] },
             b: { hz: 10, F: [150, 208, 24], fz: 10 },
             gear: [['band']],
           },
@@ -4899,8 +5197,8 @@ void main(){
             low: 1,
             cam: [40, 10],
             path: 'chest',
-            a: { ...up, t: 176, F: [150, 208, 14], to: 16, S: [-7, 2, 12], ep: [-0.6, -1, 0.2] },
-            b: { h: [112, 172], t: 142, S: [-6, -2, 12] },
+            a: { ...up, t: 176, F: [150, 208, 14], to: 16, C: [-10, 1, 12], ep: [-0.35, -1, 0.75] },
+            b: { h: [112, 172], t: 142 },
             gear: [['backbar', 17]],
           },
           bodySquat: {
@@ -4915,26 +5213,34 @@ void main(){
             low: 1,
             cam: [40, 10],
             path: 'front',
-            a: { ...up, F: [150, 208, 14], to: 16, S: [13, -3, 2], ep: [1, 0.1, 0.1] },
-            b: { h: [120, 175], t: 158, S: [13, -4, 2] },
+            a: {
+              ...up,
+              F: [150, 208, 14],
+              to: 16,
+              C: [13, 9, -29],
+              ep: [1, 0.4, 0.3],
+              C2: [15, 5, -29],
+              ep2: [1, -0.05, 0.3],
+            },
+            b: { h: [120, 175], t: 158 },
             gear: [['frontbar', 17]],
           },
           gobletSquat: {
             low: 1,
             cam: [44, 10],
             path: 'mid',
-            a: { ...up, F: [150, 208, 16], to: 18, S: [20, 12, -12], ep: [0, -1, 0.3] },
-            b: { h: [118, 175], t: 154, S: [22, 10, -12] },
-            gear: [['db1', 'y']],
+            a: { ...up, F: [150, 208, 16], to: 18, C: [24, -8, -14], ep: [0, -1, 0.5] },
+            b: { h: [118, 175], t: 154 },
+            gear: [['db1', 'up']],
           },
           hackSquat: {
             low: 1,
             cam: [36, 12],
             path: 'hip',
-            a: { h: [144, 131], t: 208, F: [186, 202, 14], ft: 102, S: [6, -6, 8], ep: [0.4, -1, 0.3] },
+            a: { h: [144, 131], t: 208, air: 1, F: [186, 202, 14], ft: 102, C: [13, 4, -3], ep: [0.6, -1, 0.3] },
             b: { h: [160, 163], F: [186, 202, 14] },
             gear: [
-              ['posts', [186, 213, 30], [100, 50, 30], 2.4],
+              ['posts', [186, 213, 40], [100, 50, 40], 2.4],
               ['pad', [178, 214], [214, 206], 4, 56],
               ['foot', 120, 210, 60],
               ['hackpad'],
@@ -4944,8 +5250,8 @@ void main(){
             low: 1,
             cam: [40, 10],
             path: 'chest',
-            a: { ...up, F: [164, 208, 14], to: 14, S: [-7, 2, 12], ep: [-0.6, -1, 0.2] },
-            b: { h: [134, 172], t: 166, S: [-7, 0, 12] },
+            a: { ...up, F: [164, 208, 14], to: 14, C: [-10, 1, 12], ep: [-0.35, -1, 0.75] },
+            b: { h: [134, 172], t: 166 },
             gear: [
               ['smith', 142],
               ['backbar', 16],
@@ -4959,15 +5265,16 @@ void main(){
               h: [146, 126],
               t: 172,
               F: [176, 208, 8],
-              F2: [96, 172, 8],
+              air2: 1,
+              F2: [93, 169, 8],
               ft2: -60,
               to2: 0,
               kp2: [1, -0.6, 0],
               A: [2, 4, 5, 3],
             },
-            b: { h: [142, 164], t: 160, F2: [96, 172, 8] },
+            b: { h: [142, 164], t: 160, F2: [93, 169, 8] },
             gear: [
-              ['block', 64, 180, 108, 215, 30],
+              ['block', 58, 180, 101, 215, 30],
               ['dbs', 'front'],
             ],
           },
@@ -4975,15 +5282,16 @@ void main(){
             low: 1,
             cam: [36, 10],
             path: 'hip',
-            a: { h: [148, 128], t: 180, F: [184, 208, 9], F2: [116, 202, 9], ft2: 45, to2: 0, A: [2, 4, 5, 3] },
-            b: { h: [146, 166], t: 176, F2: [112, 200, 9], ft2: 28 },
+            a: { h: [148, 128], t: 180, F: [184, 208, 9], F2: [122, 202, 9, 1], ft2: 45, to2: 0, A: [2, 4, 5, 3] },
+            b: { h: [146, 166], t: 176, F2: [122, 200, 9, 1], ft2: 28 },
             gear: [['dbs', 'front']],
           },
           stepUp: {
             cam: [36, 10],
             path: 'hip',
-            a: { h: [146, 130], t: 168, F: [182, 171, 8], F2: [138, 207, 9], ft2: 74, A: [2, 4, 5, 3] },
-            b: { h: [178, 86], t: 180, F2: [172, 171, 9], ft2: 90 },
+            a: { h: [146, 130], t: 168, on: 37, on2: 0, F: [184, 171, 8], F2: [134, 207, 9], ft2: 74, A: [2, 4, 5, 3] },
+            m: { F2: [134, 207, 9], on2: 40, ft2: 60 },
+            b: { on2: 37, h: [178, 86], t: 180, F2: [180, 171, 9], ft2: 90 },
             gear: [
               ['block', 160, 178, 218, 215, 30, 1],
               ['dbs', 'front'],
@@ -4999,8 +5307,8 @@ void main(){
           standingCalf: {
             cam: [-42, 8],
             path: 'hip',
-            a: { h: [150, 121], t: 180, F: [150, 206, 8], ft: 112, to: 2, A: [2, 6, 6, 4] },
-            b: { h: [154, 103], F: [155, 188, 8], ft: 42 },
+            a: { h: [147, 113.5], t: 180, on: 11, F: [162, 206, 8, 1], ft: 106, to: 2, A: [2, 6, 6, 4] },
+            b: { h: [153, 99.5], ft: 42 },
             gear: [
               ['block', 156, 204, 190, 215, 30, 1],
               ['dbs', 'front'],
@@ -5009,9 +5317,9 @@ void main(){
           seatedCalf: {
             cam: [8, 8],
             path: 'knee',
-            a: { ...sit, F: [172, 202, 9], ft: 108, to: 2, H: [160, 144, 14] },
-            b: { F: [175, 190, 9], ft: 46, H: [160, 130, 14] },
-            gear: [...seat, ['block', 178, 206, 212, 215, 32], ['roller', 'knee', [-9, -11], 5, 40, [214, 160]]],
+            a: { ...sit, on: 9, F: [184, 202, 9, 1], ft: 104, to: 2, H: [160, 144, 14] },
+            b: { ft: 50, H: [160, 130, 14] },
+            gear: [...seat, ['block', 178, 206, 212, 215, 32], ['roller', 'knee', 'thigh', 5, 40, [214, 160]]],
           },
           stand: {
             cam: [90, 0],
