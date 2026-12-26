@@ -6,7 +6,7 @@ Detta är källkod för iOS 17 eller senare. Setlog och kalenderwidgeten byggs t
 
 Kör `bash Tools/bazzite.sh` från den uppackade projektmappen. Du behöver Git och GitHub CLI (gh). Skriptet använder GitHubs egen inloggning och frågar innan det skapar ett nytt privat repo och skickar källfilerna. GitHub Actions måste vara tillåtet och ha tillgängliga macOS-minuter. Om GitHub nekar ändring av arbetsflödet, kontrollera behörigheten för workflow med `gh auth status`. Lämna aldrig ut inloggningsuppgifter eller signeringscertifikat i chatten. Byggfilen laddas ner till aktuell mapp. Inga träningsloggar från telefonen ingår.
 
-Om du redan använder ett privat GitHub-repo, lägg projektets innehåll inklusive .github/workflows/ios.yml i roten på grenen main. Pusha till main eller välj Actions → Build Setlog → Run workflow. Hämta Setlog-iPhone under Artifacts och packa upp zip-filen.
+Om du redan använder ett privat GitHub-repo, lägg projektets innehåll inklusive .github/workflows/ios.yml i roten på grenen main. Pusha till main eller välj Actions → Build Setlog → Run workflow. Hämta Setlog-iPhone under Artifacts och packa upp zip-filen. Byggen från grenen setlog-widget läggs också ut som en IPA-fil under Releases → Setlog för iPhone.
 
 På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Resultatet blir build/Setlog-3.2.ipa. Tools/project.py återskapar det inkluderade Xcode-projektet om du ändrar projektstrukturen.
 
