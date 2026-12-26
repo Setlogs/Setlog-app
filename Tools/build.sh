@@ -33,7 +33,6 @@ test "$(plutil -extract CFBundleIdentifier raw -o - "$ext/Info.plist")" = "$id.w
 test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw -o - "$ext/Info.plist")" = com.apple.widgetkit-extension
 xcrun lipo "$app/Setlog" -verify_arch arm64
 xcrun lipo "$ext/SetlogWidget" -verify_arch arm64
-# Supply the intended group on both ad hoc signatures. The final signer must provision it.
 cp Shared/Setlog.entitlements "$work/entitlements.plist"
 /usr/libexec/PlistBuddy -c "Set :com.apple.security.application-groups:0 $group" "$work/entitlements.plist"
 for bundle in "$ext" "$app"; do

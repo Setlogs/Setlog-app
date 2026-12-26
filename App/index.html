@@ -7,11 +7,11 @@
 :root{--ink:#171f1d;--green:#084f47;--mint:#c7f4e0;--paper:#f7f6f1;--faint:#e8e9e1;--muted:#606d67;--line:#dedfd6;--surface:#fffefa;--safe:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px);font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body,h1,h2,h3,p{margin:0}body{padding:calc(var(--top) + 12px) 18px calc(var(--safe) + 106px);max-width:620px;margin:auto}svg{display:block;flex-shrink:0}button,input,textarea,select{font:inherit;color:inherit;min-width:0}button{background:none;border:0;cursor:pointer;padding:0;touch-action:manipulation;font-weight:600;transition:opacity .15s,transform .15s}button:active{opacity:.7;transform:scale(.975)}.bar,.row,.logo,.btn,.round,.tool,.item,.tabs button{display:flex;align-items:center;gap:10px}.bar{justify-content:space-between;min-height:44px}.bar>*{min-width:0}.logo{font-size:24px;letter-spacing:-1.3px;font-weight:750;gap:8px}.logo i{color:var(--green);transform:rotate(-32deg)}
-h1,h2,.hero strong{font:500 36px/1.1 Georgia,'Times New Roman',serif;letter-spacing:-1.4px;overflow-wrap:anywhere}h2{font-size:26px;letter-spacing:-.7px}h3{font-size:16px;letter-spacing:-.3px;line-height:1.28;overflow-wrap:anywhere}p,.muted,small{font-size:14px;line-height:1.45;color:var(--muted);font-weight:400}small{font-size:13px}.caps,.num{font:600 11px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.1px}.caps{color:var(--muted)}.num{font-size:13px;letter-spacing:-.3px;text-transform:none;color:var(--green);white-space:nowrap}.round,.tool{width:42px;height:42px;justify-content:center;border-radius:50%;background:var(--faint);color:var(--green);flex-shrink:0}.tool{border-radius:13px;background:#e8f0ea}.right{margin-left:auto}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:17px 0 18px}.week button{display:grid;place-items:center;gap:5px;border-radius:16px;padding:8px 0 6px;font-size:17px;border:1px solid transparent}.week small{font-size:11px;font-weight:500}.week b{height:5px;width:5px;border-radius:50%;background:transparent}.week .today{border-color:#9bb8ac}.week .sel{background:var(--green);color:white}.sel small{color:var(--mint)}.week .logged{background:#54be95}
-.hero{background:var(--green);position:relative;overflow:hidden;border-radius:24px;padding:21px;color:white;isolation:isolate}.hero .caps{color:var(--mint)}.hero strong{display:block;font-size:46px;margin:12px 0 5px;max-width:96%}.hero p{color:#e1f3eb}.hero>svg{position:absolute;right:-58px;top:-28px;z-index:-1;opacity:.5}.btn{padding:0 16px;justify-content:center;min-height:50px;background:var(--green);color:white;border-radius:15px;width:100%;font-size:15px}.hero .btn{margin-top:22px;background:var(--mint);color:#093e38}.soft{background:#e3efe8;color:var(--green)}.sub{margin:22px 0 7px}.link{color:var(--green);font-size:14px;padding:10px 0}.item{width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35;letter-spacing:-.25px}.item span{overflow-wrap:anywhere}.grow{flex:1;min-width:0}.item small{display:block;margin-top:3px}.item .tool{width:38px;height:38px}.tabs,.foot{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;max-width:620px;margin:auto;background:#fffefaef;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 14px calc(9px + var(--safe))}.tabs button{flex-direction:column;gap:4px;font-size:11px;color:var(--muted);width:25%;padding:5px;border-radius:14px}.tabs .on{color:var(--green);background:#e5f2ea}.foot{gap:12px;align-items:center}.foot .btn{flex:1}.foot .link{min-width:70px}.panel{margin:14px 0;background:var(--surface);padding:16px;border:1px solid var(--line);border-radius:20px}.space{display:grid;gap:12px;margin-top:18px}.empty{padding:34px 14px;text-align:center}.empty p{margin:12px 0}.field,textarea,select,input{border-radius:12px;background:var(--surface);border:1px solid #d5dad3;padding:12px;font-size:16px;outline-color:var(--green);width:100%}textarea{resize:vertical;min-height:150px;line-height:1.45}select{color:var(--green)}.sets{display:grid;grid-template-columns:22px minmax(61px,1fr) 1fr 1fr 40px;gap:7px;align-items:center;text-align:center;margin-top:9px}.sets input{text-align:center;padding:11px 1px;background:var(--paper)}.sets .caps{letter-spacing:0;font-size:10px}.sets button{min-height:42px;font-size:12px;color:var(--green);letter-spacing:-.35px}.sets .tick{display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:#889890}.done .tick{background:var(--green);color:white}.done input{background:#e6f5eb;border-color:#cfeadc}.danger{color:#944332}.small{font-size:13px}.progress{height:5px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:#14886e}.sticky{position:sticky;top:var(--top);z-index:4;background:var(--paper);box-shadow:0 calc(-1 * var(--top)) var(--paper);padding:6px 0 1px}#toast{display:none;position:fixed;bottom:calc(94px + var(--safe));left:50%;transform:translateX(-50%);border-radius:15px;background:#153e37;color:white;padding:13px 18px;font-size:14px;z-index:20;width:max-content;max-width:90%}dialog{border:none;background:var(--surface);color:var(--ink);padding:22px;border-radius:24px;width:min(90%,420px);max-height:80dvh}dialog::backdrop{background:#042c2455}dialog h2{margin-bottom:14px}.break{overflow-wrap:anywhere;white-space:pre-wrap}.metric{font-size:32px;letter-spacing:-1px}.plot{height:124px;display:flex;align-items:end;gap:6px}.plot>div{flex:1;text-align:center;min-width:0;font-size:11px}.plot i{display:block;background:var(--green);margin:5px auto;width:75%;border-radius:5px;max-width:32px}.plot small{font-size:10px}#notice{color:#95432d;font-size:14px}.item:last-child{border:0}.topspace{margin-top:22px}@media(max-width:360px){body{padding-left:12px;padding-right:12px}.panel{padding:11px}.sets{gap:4px}.num{font-size:12px}.hero strong{font-size:39px}}
+h1,h2,.hero strong{font:500 36px/1.1 Georgia,'Times New Roman',serif;letter-spacing:-1.4px;overflow-wrap:anywhere}h2{font-size:26px;letter-spacing:-.7px}h3{font-size:16px;letter-spacing:-.3px;line-height:1.28;overflow-wrap:anywhere}p,small{font-size:14px;line-height:1.45;color:var(--muted);font-weight:400}small{font-size:13px}.caps,.num{font:600 11px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:1.1px}.caps{color:var(--muted)}.num{font-size:13px;letter-spacing:-.3px;text-transform:none;color:var(--green);white-space:nowrap}.round,.tool{width:42px;height:42px;justify-content:center;border-radius:50%;background:var(--faint);color:var(--green);flex-shrink:0}.tool{border-radius:13px;background:#e8f0ea}.right{margin-left:auto}
+.hero{background:var(--green);position:relative;overflow:hidden;border-radius:24px;padding:21px;color:white;isolation:isolate}.hero .caps{color:var(--mint)}.hero strong{display:block;font-size:46px;margin:12px 0 5px;max-width:96%}.hero p{color:#e1f3eb}.hero>svg{position:absolute;right:-58px;top:-28px;z-index:-1;opacity:.5}.btn{padding:0 16px;justify-content:center;min-height:50px;background:var(--green);color:white;border-radius:15px;width:100%;font-size:15px}.hero .btn{margin-top:22px;background:var(--mint);color:#093e38}.soft{background:#e3efe8;color:var(--green)}.sub{margin:22px 0 7px}.link{color:var(--green);font-size:14px;padding:10px 0}.item{width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35;letter-spacing:-.25px}.item span{overflow-wrap:anywhere}.grow{flex:1;min-width:0}.item small{display:block;margin-top:3px}.item .tool{width:38px;height:38px}.tabs,.foot{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;max-width:620px;margin:auto;background:#fffefaef;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 14px calc(9px + var(--safe))}.tabs button{flex-direction:column;gap:4px;font-size:11px;color:var(--muted);width:25%;padding:5px;border-radius:14px}.tabs .on{color:var(--green);background:#e5f2ea}.foot{gap:12px;align-items:center}.foot .btn{flex:1}.foot .link{min-width:70px}.panel{margin:14px 0;background:var(--surface);padding:16px;border:1px solid var(--line);border-radius:20px}.space{display:grid;gap:12px;margin-top:18px}.empty{padding:34px 14px;text-align:center}.empty p{margin:12px 0}textarea,select,input{border-radius:12px;background:var(--surface);border:1px solid #d5dad3;padding:12px;font-size:16px;outline-color:var(--green);width:100%}textarea{resize:vertical;min-height:150px;line-height:1.45}select{color:var(--green)}.sets{display:grid;grid-template-columns:22px minmax(61px,1fr) 1fr 1fr 40px;gap:7px;align-items:center;text-align:center;margin-top:9px}.sets input{text-align:center;padding:11px 1px;background:var(--paper)}.sets .caps{letter-spacing:0;font-size:10px}.sets button{min-height:42px;font-size:12px;color:var(--green);letter-spacing:-.35px}.sets .tick{display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:#889890}.done .tick{background:var(--green);color:white}.done input{background:#e6f5eb;border-color:#cfeadc}.danger{color:#944332}.small{font-size:13px}.progress{height:5px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:#14886e}.sticky{position:sticky;top:var(--top);z-index:4;background:var(--paper);box-shadow:0 calc(-1 * var(--top)) var(--paper);padding:6px 0 1px}#toast{display:none;position:fixed;bottom:calc(94px + var(--safe));left:50%;transform:translateX(-50%);border-radius:15px;background:#153e37;color:white;padding:13px 18px;font-size:14px;z-index:20;width:max-content;max-width:90%}dialog{border:none;background:var(--surface);color:var(--ink);padding:22px;border-radius:24px;width:min(90%,420px);max-height:80dvh}dialog::backdrop{background:#042c2455}dialog h2{margin-bottom:14px}.break{overflow-wrap:anywhere;white-space:pre-wrap}.plot{height:124px;display:flex;align-items:end;gap:6px}.plot>div{flex:1;text-align:center;min-width:0;font-size:11px}.plot i{display:block;background:var(--green);margin:5px auto;width:75%;border-radius:5px;max-width:32px}.plot small{font-size:10px}#notice{color:#95432d;font-size:14px}.item:last-child{border:0}.topspace{margin-top:22px}@media(max-width:360px){body{padding-left:12px;padding-right:12px}.panel{padding:11px}.sets{gap:4px}.num{font-size:12px}.hero strong{font-size:39px}}
 
-.todayline{margin:8px 0 12px;color:var(--muted);font-size:14px}.streak{display:inline-flex;align-items:center;gap:6px;border-radius:22px;padding:8px 11px;background:#e1eee6;color:var(--green);font-size:13px;font-weight:600}.todayHero{padding:18px}.todayHero .btn{margin-top:16px}.todayHero strong{font-size:clamp(32px,9vw,44px);line-height:1.04}.todayHero .bar{gap:4px}.todayHero p{font-size:13px}.heroLink{display:flex;align-items:center;gap:5px;border-bottom:1px solid #94b5ac;color:var(--mint);font-size:14px;padding:6px 0;margin-top:8px}.bodymap{width:100%;height:auto}.pair{display:grid;grid-template-columns:1.85fr 1fr;gap:10px;margin:12px 0}.pair .btn{padding:0 6px;font-size:14px;gap:6px}.neutral{background:var(--surface);border:1px solid var(--line);color:var(--green)}.pair+.sub{margin-top:16px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}.chips button{font-size:13px;border-radius:30px;background:var(--faint);padding:11px 13px}.chips .on{background:var(--green);color:white}.scroll{overflow:auto;flex-wrap:nowrap}.scroll button{white-space:nowrap;flex-shrink:0}.tool.off{background:var(--faint);color:var(--muted)}dialog{max-height:84dvh}dialog .item{text-align:left}.panel select{padding:10px}.liveRow{margin-top:8px}.liveRow button{padding:7px;font-size:13px}.liveRow .round{height:36px;width:36px}.hero .bar>.grow{flex:1}.todayHero .caps{font-size:10px}.bar .grow h3{overflow-wrap:anywhere}#timer{white-space:nowrap}.panel .num{white-space:normal;overflow-wrap:anywhere}.sub h2{flex:1}.caps{font-family:ui-monospace,Menlo,monospace}.btn:disabled{opacity:.4}
-@media(max-width:370px){.hero{padding:14px}.todayHero .caps{font-size:9px}.todayHero p{font-size:12px}.cal{padding:10px}.streak{font-size:11px;padding:8px}.grid7 button{height:36px}.pair .btn{font-size:13px}.sub h2{font-size:22px}}
+.todayline{margin:8px 0 12px;color:var(--muted);font-size:14px}.streak{display:inline-flex;align-items:center;gap:6px;border-radius:22px;padding:8px 11px;background:#e1eee6;color:var(--green);font-size:13px;font-weight:600}.todayHero{padding:18px}.todayHero .btn{margin-top:16px}.todayHero strong{font-size:clamp(32px,9vw,44px);line-height:1.04}.todayHero .bar{gap:4px}.todayHero p{font-size:13px}.heroLink{display:flex;align-items:center;gap:5px;border-bottom:1px solid #94b5ac;color:var(--mint);font-size:14px;padding:6px 0;margin-top:8px}.bodymap{width:100%;height:auto}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}.chips button{font-size:13px;border-radius:30px;background:var(--faint);padding:11px 13px}.chips .on{background:var(--green);color:white}.scroll{overflow:auto;flex-wrap:nowrap}.scroll button{white-space:nowrap;flex-shrink:0}.tool.off{background:var(--faint);color:var(--muted)}dialog{max-height:84dvh}.panel select{padding:10px}.liveRow{margin-top:8px}.liveRow button{padding:7px;font-size:13px}.liveRow .round{height:36px;width:36px}.hero .bar>.grow{flex:1}.todayHero .caps{font-size:10px}.bar .grow h3{overflow-wrap:anywhere}#timer{white-space:nowrap}.panel .num{white-space:normal;overflow-wrap:anywhere}.sub h2{flex:1}.caps{font-family:ui-monospace,Menlo,monospace}.btn:disabled{opacity:.4}
+@media(max-width:370px){.hero{padding:14px}.todayHero .caps{font-size:9px}.todayHero p{font-size:12px}.cal{padding:10px}.streak{font-size:11px;padding:8px}.grid7 button{height:36px}.sub h2{font-size:22px}}
 
 
 .cal{display:flex;align-items:center;justify-content:space-between;gap:6%;background:#084f47;border:0;padding:24px 6%;border-radius:26px}.fire,.streak{display:flex;align-items:center;justify-content:center;gap:7px}.fire{flex-direction:column;color:#fffefa;font-size:28px;font-weight:650;letter-spacing:-1px;flex:0 0 23%}.streak{background:transparent;font-size:18px;padding:0 5px}.streak svg{max-height:30px;max-width:23px}.grid7{display:grid;grid-template-columns:repeat(7,1fr);flex:1;align-items:center;justify-items:center}.grid7 button{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:50%}.grid7 button:active{background:#ffffff33}.grid7 .dot{display:block;width:52%;aspect-ratio:1;border-radius:50%;background:#477c74}.grid7 .gym{background:#a6f5c9}.grid7 button:disabled{opacity:1}.grid7 button:disabled:active{background:none}
@@ -66,6 +66,16 @@ dialog::backdrop{background:#07251f66;-webkit-backdrop-filter:blur(4px);backdrop
 @media(max-width:365px){.key{font-size:10px}.key span{gap:4px}.key i{width:8px;height:8px}.sheetContent{padding:14px}.sheetTitle h2{font-size:21px}.bars8 small{font-size:9px}.parts .item{font-size:14px}}
 
 [hidden]{display:none!important}
+.sheetTitle h2{outline:none}
+.sheetContent>.item:first-child,.menuHead+.item{padding-top:6px}
+.menuHead{margin:20px 0 10px;font-size:13px;color:var(--muted)}
+.danger .tool{background:#f7e9e5;color:inherit}
+.todayChips{margin:4px -18px 0;padding:0 18px;scrollbar-width:none}
+.todayChips::-webkit-scrollbar{display:none}
+.todayChips button{min-height:44px;padding:0 17px;font-size:14px;background:#e3efe8;color:var(--green)}
+.addMove{margin-bottom:14px}
+@media(max-width:360px){.todayChips{margin:4px -12px 0;padding:0 12px}}
+#toast button{color:var(--mint);margin:-13px -8px -13px 10px;padding:13px 8px}
 .sortRow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);position:relative}
 .sortRow .item{border:none;min-height:68px;padding:12px 0}
 .sortRow .item small{font-size:12px;letter-spacing:0}
@@ -154,7 +164,16 @@ if(window.setlogInitial){
  if(saved.updated>=db.updated)db=saved
 }
 let timeout;
-function toast(t){clearTimeout(timeout);$('toast').textContent=t;$('toast').style.display='block';timeout=setTimeout(()=>$('toast').style.display='none',3200)}
+const hideToast=()=>{clearTimeout(timeout);$('toast').style.display='none'};
+function toast(t,undo){
+ hideToast();
+ const box=$('toast');box.textContent=t;
+ if(undo){
+  const b=document.createElement('button');
+  b.textContent='Ångra';b.onclick=()=>{hideToast();undo()};box.append(b)
+ }
+ box.style.display='block';timeout=setTimeout(hideToast,undo?6000:3200)
+}
 function save(){
  db.updated=Date.now();const data=JSON.stringify(db);
  try{localStorage.setItem('setlog.v1',data)}catch{if(!native)toast('Lagring saknas. Exportera dina pass.')}
@@ -164,39 +183,43 @@ const paths={bell:'M2 12h20M6 5v14M18 5v14M3 9v6M21 9v6',home:'M3 10 12 3l9 7v11
 const icon=(name,size=21)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${size>26?2.8:1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 const visual=name=>icon(/leg|calf|hip |squat/i.test(name)?'leg':/cable|pulldown|pushdown/i.test(name)?'cable':/press|bench/i.test(name)?'press':'bell');
 const count=d=>d.ex.reduce((a,e)=>a+(e.sets?.length??e.n),0),summary=d=>d?d.ex.length+' övningar · '+count(d)+' set':'Vila';
-const today=()=> (new Date().getDay()+6)%7,dayDate=i=>{let d=new Date();d.setDate(d.getDate()+i-today());return d};
-const date=t=>new Date(t).toLocaleDateString('sv-SE',{day:'numeric',month:'short'}),same=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
-let selected=today(),view='home',track='',pending=null,editText='',dateKey=new Date().toDateString();
+const today=()=> (new Date().getDay()+6)%7;
+const date=t=>new Date(t).toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
+let view='home',editing=false,track='',pending=null,editText='',dateKey=new Date().toDateString();
 paths.atlas='M6 4l3-1c0 3 6 3 6 0l3 1 4 5-4 3-1-2v11H7V10l-1 2-4-3 4-5M9 10h6m-3 0v7m-2-3h4';paths.close='M6 6l12 12M6 18 18 6';
 const nav=()=>'<nav class="tabs">'+['home','plan','atlas','history','chart'].map((v,i)=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${icon(v)}${['Idag','Schema','Muskler','Kalender','Utveckling'][i]}</button>`).join('')+'</nav>';
 const topbar=title=>`<header class="bar">${title?'<h1>'+title+'</h1>':'<div class="logo"><i>'+icon('bell',31)+'</i>Setlog</div>'}<button aria-label="Inställningar" class="round" onclick="go('settings')">${icon('gear')}</button></header>`;
 const back=(v,t)=>`<div class="bar"><button class="round" aria-label="Tillbaka" onclick="go('${v}')">${icon('back')}</button><h2>${t}</h2><div style="width:42px"></div></div>`;
-function go(v){clearTimeout(timeout);$('toast').style.display='none';if(v==='home')selected=today();view=v;render();scrollTo(0,0)}
+function go(v,edit=false){hideToast();view=v;editing=edit;render();scrollTo(0,0)}
 function pop(title,body){
  const box=$('modal');
- box.innerHTML=`<div class="sheetTitle"><h2 id="sheetTitle">${esc(title)}</h2><button class="round" type="button" aria-label="Stäng" onclick="closePop()">${icon('close',22)}</button></div><div class="sheetContent">${body}</div>`;
+ box.innerHTML=`<div class="sheetTitle"><h2 id="sheetTitle" tabindex="-1" autofocus>${esc(title)}</h2><button class="round" type="button" aria-label="Stäng" onclick="closePop()">${icon('close',22)}</button></div><div class="sheetContent">${body}</div>`;
  box.setAttribute('aria-labelledby','sheetTitle');
  if(!box.open)box.showModal();
  box.scrollTop=0
 }
 function closePop(){$('modal').close()}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal')&&!$('modal').querySelector('input,select,textarea'))closePop()});
+const menuItem=(name,label,action,style='')=>`<button class="item ${style}" onclick="${action}"><span class="tool">${icon(name)}</span><span class="grow">${label}</span></button>`;
 function confirmAct(t,info,label,action){pop(t,`<p>${esc(info)}</p><button class="btn topspace" id="yes">${esc(label)}</button>`);$('yes').onclick=()=>{closePop();action()}}
 function histEx(name){return db.log.map(l=>({date:l.start,sets:l.ex.filter(e=>e.name===name).flatMap(e=>e.sets)})).filter(l=>l.sets.length)}
 const showSet=s=>(s.kg!==''?s.kg.replace('.',',')+' × ':'')+s.reps;
+paths.edit='M4 20h4L19 9l-4-4L4 16v4M13 7l4 4';paths.copy='M9 9h11v11H9zM5 15H4V4h11v1';paths.trash='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13';paths.share='M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8';paths.text='M4 6h16M4 12h16M4 18h10';
 paths.swap='M3 8h17l-4-4m4 4-4 4M21 16H4l4 4m-4-4 4-4';
 const grip=(type,i,name)=>`<button class="grip" aria-label="Flytta ${esc(name)}" data-kind="${type}" data-index="${i}" onpointerdown="grab(event,this)" onclick="moveMenu(this,event)"><svg width="16" height="22" viewBox="0 0 16 22" fill="currentColor">${[4,11,18].map(y=>`<circle cx="5" cy="${y}" r="1.6"/><circle cx="11" cy="${y}" r="1.6"/>`).join('')}</svg></button>`;
 const swapButton=(i,quick=false)=>`<button class="swap" aria-label="Byt övning" onclick="swapMenu(${i},${quick})"><span>${icon('swap',15)}Byt</span></button>`;
 function exerciseRows(d){
+ const edit=view==='builder';
  return d.ex.map((e,i)=>`<div class="sortRow" data-sort="exercise">
- <button class="item grow" onclick="${view==='builder'?'changeMove':'exInfo'}(${i})"><span class="tool">${visual(e.name)}</span><span class="grow">${esc(e.name)}<small>${esc(prescription(e))} · ${restLabel(e)}</small></span></button>
- ${swapButton(i)}${grip('exercise',i,e.name)}</div>`).join('')
+ <button class="item grow" onclick="${edit?'changeMove':'exInfo'}(${i})"><span class="tool">${visual(e.name)}</span><span class="grow">${esc(e.name)}<small>${esc(prescription(e))} · ${restLabel(e)}</small></span></button>
+ ${edit?swapButton(i)+grip('exercise',i,e.name):''}</div>`).join('')
 }
 function routineRow(d,i,kind){
  const day=kind==='plan',j=day?i:i+7,name=tag(j);
  return `<div class="sortRow" data-sort="${kind}"><button class="item grow" onclick="${day?'dayMenu':'templateMenu'}(${j})"><span class="tool">${day?sv[i].slice(0,2):icon('bell')}</span><span class="grow">${esc(name)}<small>${d?summary(d):sv[i]}</small></span></button>${grip(kind,i,name)}</div>`
 }
-const currentWorkout=()=>view==='builder'?draft:db.active||picked();
-const sortList=k=>k==='plan'?db.plan:k==='extra'?db.extra:currentWorkout().ex;
+const working=()=>view==='live'?db.active:draft;
+const sortList=k=>k==='plan'?db.plan:k==='extra'?db.extra:working().ex;
 function reorder(kind,from,to){
  const arr=sortList(kind);
  if(from===to||from<0||to<0||to>=arr.length||from>=arr.length)return;
@@ -280,7 +303,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)endDrag(fal
 document.addEventListener('keydown',e=>{if(e.key==='Escape')endDrag(false)});
 let replacement=null;
 function swapMenu(i,quick=false){
- const list=quick?quickDraft.ex:currentWorkout().ex,e=list[i];
+ const list=quick?quickDraft.ex:working().ex,e=list[i];
  const muscles=groups(e),main=library().find(o=>o.name===e.name)?.g;
  const primary=muscles.includes(main)?main:muscles[0];
  const used=new Set(list.map(x=>x.name.toLowerCase()));
@@ -359,7 +382,6 @@ function tick(){
  $('timer').textContent=left>0?'Vila '+clock(left)+' ×':'Setvila'
 }
 setInterval(tick,500);
-function timer(){timerMenu()}
 function change(i,j,key,val){const s=db.active.ex[i].sets[j];s[key]=val.trim().replace(',','.');if(s.ok){s.ok=false;$('set'+i+'-'+j).classList.remove('done');progress()}save()}
 function progress(){const n=completed(db.active),total=db.active.ex.reduce((a,e)=>a+e.sets.length,0);$('count').textContent=n+' / '+total+' set';$('progress').style.width=100*n/Math.max(1,total)+'%'}
 function toggle(i,j){
@@ -375,17 +397,17 @@ function again(i,j){const e=db.active.ex[i],prev=histEx(e.name)[0]?.sets[j];if(p
 function resizeSets(i,delta){const e=db.active.ex[i];if(delta===1&&e.sets.length<40)e.sets.push(blank());if(delta<0&&e.sets.length>1){let s=e.sets.at(-1);if(s.ok||s.reps||s.kg)return confirmAct('Ta bort set?','Ditt sista set i övningen tas bort.','Ta bort',()=>{e.sets.pop();save();render()});e.sets.pop()}save();render()}
 function live(){
  const a=db.active;
- return `<div class="sticky"><div class="bar"><button class="round" onclick="go('home')" aria-label="Minimera">${icon('back')}</button><div class="grow"><h3>${esc(a.name)}</h3><span class="num" id="elapsed"></span></div><button class="link" id="timer" onclick="timer()"></button></div><div class="progress"><i id="progress"></i></div></div><div class="bar"><h2>Övningar</h2><button class="link" onclick="browseMoves(-1)">＋ Övning</button></div>`+
+ return `<div class="sticky"><div class="bar"><button class="round" onclick="go('home')" aria-label="Minimera">${icon('back')}</button><div class="grow"><h3>${esc(a.name)}</h3><span class="num" id="elapsed"></span></div><button class="link" id="timer" onclick="timerMenu()"></button></div><div class="progress"><i id="progress"></i></div></div><div class="bar"><h2>Övningar</h2><button class="link" aria-pressed="${editing}" onclick="editing=!editing;render()">${editing?'Klar':'Redigera'}</button></div>`+
  a.ex.map((e,i)=>{
  const prev=histEx(e.name)[0]?.sets||[];
- return `<section class="panel" data-sort="exercise"><div class="liveTitle"><h3>${esc(e.name)}</h3>${swapButton(i)}${grip('exercise',i,e.name)}</div>
- <div class="bar liveRow"><button class="link row" onclick="changeMove(${i})" aria-label="Redigera övning">${icon('gear',16)} ${restLabel(e)}</button><span class="num">${esc(prescription(e))}</span></div>
+ return `<section class="panel" data-sort="exercise"><div class="liveTitle"><h3>${esc(e.name)}</h3>${editing?swapButton(i)+grip('exercise',i,e.name):''}</div>
+ <div class="bar liveRow">${editing?`<button class="link row" onclick="changeMove(${i})" aria-label="Redigera övning">${icon('edit',16)} ${restLabel(e)}</button>`:`<small>${restLabel(e)}</small>`}<span class="num">${esc(prescription(e))}</span></div>
  <div class="sets"><span class="caps">Set</span><span class="caps">Senast</span><span class="caps">kg</span><span class="caps">Reps</span><span class="caps">Klar</span></div>
  ${e.sets.map((s,j)=>`<div class="sets ${s.ok?'done':''}" id="set${i}-${j}"><small>${j+1}</small><button aria-label="Kopiera senaste set" onclick="again(${i},${j})" ${prev[j]?'':'disabled'}>${prev[j]?showSet(prev[j]):'–'}</button>
  ${['kg','reps'].map(k=>`<input aria-label="${k} set ${j+1}" inputmode="${k==='kg'?'decimal':'numeric'}" value="${esc(s[k].replace('.',','))}" autocomplete="off" placeholder="–" onfocus="this.select()" maxlength="9" oninput="change(${i},${j},'${k}',this.value)">`).join('')}
  <button class="tick" aria-label="Markera set ${j+1}" onclick="toggle(${i},${j})">${icon('check')}</button></div>`).join('')}
  <div class="bar"><button class="link small" onclick="resizeSets(${i},1)">＋ Lägg till set</button>${e.sets.length>1?`<button class="link small" onclick="resizeSets(${i},-1)">Ta bort sista</button>`:''}</div></section>`
- }).join('')+`<textarea style="min-height:90px" rows="3" oninput="db.active.note=this.value;save()" placeholder="Anteckningar om passet" maxlength="3000">${esc(a.note)}</textarea><div class="bar"><button class="link" onclick="saveActiveTemplate()">Spara som mall</button><button class="link danger" onclick="discard()">Kasta pass</button></div><div class="foot"><span class="num" id="count"></span><button class="btn" onclick="finish()">Avsluta pass ${icon('check')}</button></div>`
+ }).join('')+`<button class="btn soft addMove" onclick="browseMoves(-1)">＋ Lägg till övning</button><textarea style="min-height:90px" rows="3" oninput="db.active.note=this.value;save()" placeholder="Anteckningar om passet" maxlength="3000">${esc(a.note)}</textarea><div class="bar"><button class="link" onclick="saveActiveTemplate()">Spara som mall</button><button class="link danger" onclick="discard()">Kasta pass</button></div><div class="foot"><span class="num" id="count"></span><button class="btn" onclick="finish()">Avsluta pass ${icon('check')}</button></div>`
 }
 function discard(){confirmAct('Kasta passet?','Det pågående passet raderas.','Kasta',()=>{db.active=null;save();go('home')})}
 function finish(){
@@ -422,7 +444,7 @@ function settings(){
  return back('home','Inställningar')+`<div class="space"><label for="rest">Vilotimer efter markerat set</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0,30,60,90,120,150,180,240,300].map(t=>`<option value="${t}" ${t===db.rest?'selected':''}>${t?t+' sekunder':'Av'}</option>`).join('')}</select>
  <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
 ${native?'<details class="topspace"><summary>Reservkod</summary><p class="topspace">Om du ser ”Öppna Setlog” i widgeten kan du kopiera koden här. Håll in widgeten, välj Redigera widget och klistra in koden i Kalenderkod. Upprepa efter ändringar. Koden innehåller bara kalenderprickar och veckostreak.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>':''}</div>
- <h2>Träningslogg</h2><button class="btn" onclick="exportLog()">Exportera pass som CSV</button><button class="link" onclick="share(exportPlan(db.plan))">Dela schema som text</button></div>`
+ <h2>Träningslogg</h2><button class="btn" onclick="exportLog()">Exportera pass som CSV</button></div>`
 }
 function exportLog(){
  if(!db.log.length)return toast('Inga sparade pass ännu.');
@@ -431,7 +453,6 @@ function exportLog(){
  share(rows.map(r=>r.map(v=>'"'+(/^\s*[=+@-]/.test(v)?"'":"")+String(v).replaceAll('"','""')+'"').join(';')).join('\n'))
 }
 
-// Regions are editable estimates, not measured activation.
 const labels={ch:'Bröst',sh:'Axlar',bi:'Biceps',tri:'Triceps',fo:'Underarmar',abs:'Mage',tr:'Övre rygg',lat:'Lats',low:'Ländrygg',gl:'Säte',q:'Framsida lår',ham:'Baksida lår',inner:'Insida lår',hip:'Utsida höft',calf:'Vader'};
 const catalogGroups=[
  ['ch','Bench Press|Incline Smith Machine Press|Flat Machine Chest Press|Decline Bench Press|Dumbbell Chest Press|Pec Deck Fly|Cable Fly|Push-Up|Chest Dip'],
@@ -461,7 +482,6 @@ function infer(name){
 const groups=e=>e.groups??infer(e.name);
 const targets=d=>[...new Set(d?.regions??(d?.ex||[]).flatMap(groups))].filter(k=>labels[k]);
 const muscleNames=d=>targets(d).map(k=>labels[k]).join(' · ');
-// Muscle panels of a neutral, front/back anatomical mannequin.
 function shape(paint){
  const outline='#103f3b';
  function piece(group,path,defaultColor='#51877e'){
@@ -544,8 +564,16 @@ const markerText=k=>marker(k)?'Tränat':'Ej loggat';
 function pick(i){choice=i;go('home')}
 function chooser(mode,day=nowKey()){
  quickDay=day;
- const rows=cards().map((d,i)=>d?`<button class="item" onclick="chooseCard('${mode}',${i})"><span class="tool">${icon('bell')}</span><span class="grow">${esc(tag(i))}<small>${summary(d)}</small></span>${icon('next',16)}</button>`:'').join('');
- pop(mode==='log'?(day===nowKey()?'Idag körde jag …':date(atNoon(day))):'Välj pass',`<div class="bar">${mode==='log'?'':'<button class="btn soft" onclick="freeStart()">＋ Fritt pass</button>'}</div>${rows}<h3 class="topspace">Fler träningsformer</h3><div class="chips">${quickTypes.map((n,j)=>`<button onclick="quickType(${j})">${n}</button>`).join('')}</div>`)
+ const log=mode==='log',all=cards();
+ const rows=(from,to)=>all.slice(from,to).map((d,j)=>{
+  const i=from+j;
+  return d?`<button class="item" onclick="chooseCard('${mode}',${i})"><span class="tool">${i<7?sv[i].slice(0,2):icon('bell')}</span><span class="grow">${esc(tag(i))}<small>${summary(d)}</small></span>${icon(!log&&i===choice?'check':'next',16)}</button>`:''
+ }).join('');
+ pop(!log?'Välj pass':day===nowKey()?'Logga pass':'Logga '+date(atNoon(day)),
+  `${log?'':'<div class="bar"><button class="btn soft" onclick="freeStart()">＋ Fritt pass</button></div>'}
+  <h3 class="menuHead">Veckoschema</h3>${rows(0,7)}
+  ${all.length>7?`<h3 class="menuHead">Passbibliotek</h3>${rows(7)}`:''}
+  ${log?`<h3 class="menuHead">Annan träning</h3><div class="chips">${quickTypes.map((n,j)=>`<button onclick="quickType(${j})">${n}</button>`).join('')}</div>`:''}`)
 }
 function chooseCard(mode,i){closePop();if(mode==='log')quickOpen({...clone(cards()[i]),name:tag(i)});else pick(i)}
 function quickType(j){
@@ -574,20 +602,40 @@ function quickSave(){
  if(!name||!Number.isInteger(m)||m<0||m>1440){$('qname').value=name||quickDraft.name;$('mins').value='';$('mins').placeholder='Ange 0–1440 min';minutes=0;return}
  const finishTime=new Date(quickDay+'T'+$('qtime').value+':00').getTime();
  if(!Number.isFinite(finishTime)||finishTime>Date.now()){$('qtime').setCustomValidity('Välj en sluttid som har passerat.');$('qtime').reportValidity();$('qtime').oninput=()=>$('qtime').setCustomValidity('');return}
- const start=finishTime-m*60000;
- const l={day:quickDay,name,start,end:start+m*60000,minutes:m,quick:true,finishedAt:finishTime,effort:effortValue(),strength:['Styrka','Helkropp','Överkropp','Underkropp','Kroppsvikt'].includes(quickDraft.name),regions:quickDraft.regions,note:'',ex:quickDraft.ex.filter(e=>!e.off).map(e=>({name:e.name,groups:groups(e),sets:[]}))};
- db.log.unshift(l);db.log.sort((a,b)=>b.start-a.start);closePop();focusDay=quickDay;save();go('history');toast('Passet sparat')
+ addQuickLog(quickDraft,{name,day:quickDay,end:finishTime,minutes:m,effort:effortValue()});
+ closePop();focusDay=quickDay;go('history');toast('Passet sparat')
+}
+const strengthTypes=['Styrka','Helkropp','Överkropp','Underkropp','Kroppsvikt'];
+function addQuickLog(d,{name=d.name,day=nowKey(),end=Date.now(),minutes=0,effort=''}={}){
+ const entry={day,name,start:end-minutes*60000,end,minutes,quick:true,finishedAt:end,effort,strength:strengthTypes.includes(d.name),regions:d.regions,note:'',ex:d.ex.filter(e=>!e.off).map(e=>({name:e.name,groups:groups(e),sets:[]}))};
+ db.log.push(entry);db.log.sort((a,b)=>b.start-a.start);save();
+ return entry
+}
+function logToday(i){
+ const entry=addQuickLog({...cards()[i],name:tag(i)});
+ render();
+ toast(entry.name+' loggat',()=>{
+  const at=db.log.indexOf(entry);
+  if(at>=0){db.log.splice(at,1);save();render()}
+ })
+}
+function todayLog(){
+ const logged=logsAt(nowKey());
+ if(logged.length)return `<div class="bar sub"><h2>Dagens pass</h2><button class="link" onclick="chooser('log')">＋ Lägg till</button></div>${logged.map(logRow).join('')}`;
+ if(db.active)return '';
+ const all=cards(),order=[today(),...all.keys()].filter((i,j,a)=>all[i]&&a.indexOf(i)===j);
+ return `<div class="bar sub"><h2>Vad körde du idag?</h2><button class="link" onclick="chooser('log')">Annat</button></div>
+ <div class="chips scroll todayChips">${order.map(i=>`<button onclick="logToday(${i})">${esc(tag(i))}</button>`).join('')}</div>`
 }
 function home(){
- const d=db.active||picked(),k=nowKey(),done=logsAt(k),rest=marker(k);
+ const d=db.active||picked();
  const title=db.active?d.name:d?tag(choice):'Vilodag';
  const head=db.active?'Pågående pass':choice===today()?'Dagens förslag':'Valt pass';
  return topbar()+`<div class="bar todayline"><span>${sv[today()]} ${date(Date.now())}</span><button class="streak" onclick="focusDay=nowKey();go('history')">${flame()}</button></div>
  <div class="hero todayHero"><div class="bar"><div class="grow"><div class="caps">${head}</div><strong>${esc(title)}</strong><p>${d?summary(d):'Inget pass planerat'}</p></div>${db.active?'':d?`<button class="heroLink" onclick="chooser('pick')">Byt pass ${icon('swap',17)}</button>`:icon('rest',47)}</div>
  ${d&&!db.active?passTime(d):''}<button class="btn" onclick="${db.active?"go('live')":d?'start()':"chooser('pick')"}">${db.active?'Fortsätt pass':d?'Starta pass':'Välj pass'} ${icon('arrow',18)}</button></div>
- <div class="pair" style="${db.active?'grid-template-columns:1fr':''}"><button class="btn soft" onclick="chooser('log')">${icon('plus',18)}Idag körde jag …</button>${db.active?'':'<button class="btn neutral" onclick="freeStart()">Fritt pass</button>'}</div>
- ${rest?`<button class="item" onclick="focusDay=nowKey();go('history')">${icon('check')}<span class="grow">${done.length?done.map(l=>esc(l.name)).join(' · '):markerText(k)}</span>${icon('next')}</button>`:''}
- ${d?`<div class="bar sub"><h2>Övningar</h2><button class="link" onclick="${db.active?"go('live')":'buildPlan(choice)'}">Redigera</button></div>${exerciseRows(d)}`:''}`+nav()
+ ${todayLog()}
+ ${d?`<div class="bar sub"><h2>Övningar</h2><button class="link" onclick="${db.active?"go('live',true)":'buildPlan(choice)'}">Redigera</button></div>${exerciseRows(d)}`:''}`+nav()
 }
 
 function flame(n=chain()){
@@ -617,20 +665,29 @@ function detail(i){
 let draft,slot,returnTo,searchTarget,filter='',buffer,activeIndex=-1;
 const restSecs=e=>e.rest??db.rest,restLabel=e=>restSecs(e)?'Vila '+clock(restSecs(e)):'Timer av';
 function planView(){
- return topbar('Schema')+`<div class="bar sub"><h2>Veckoschema</h2><button class="link" onclick="editor(false)">Importera split</button></div>
+ return topbar('Schema')+`<div class="bar sub"><h2>Veckoschema</h2><button class="link" onclick="planMenu()">Mer</button></div>
  ${db.plan.map((d,i)=>routineRow(d,i,'plan')).join('')}
  <div class="bar sub"><h2>Passbibliotek</h2><button class="link" onclick="buildPlan(-1)">＋ Ny mall</button></div>
  ${db.extra.map((d,i)=>routineRow(d,i,'extra')).join('')}
- <div class="space"><button class="btn soft" onclick="freeStart()">Starta fritt pass</button><button class="link" onclick="editor(true)">Redigera som text</button><button class="link" onclick="share(exportPlan(db.plan))">Dela schema</button></div>`+nav()
+`+nav()
+}
+function planMenu(){
+ pop('Veckoschema',menuItem('import','Importera split','closePop();editor(false)')
+ +menuItem('text','Redigera som text','closePop();editor(true)')
+ +menuItem('share','Dela schema','closePop();share(exportPlan(db.plan))'))
 }
 function templateMenu(i){
- const d=cards()[i];
- pop(tag(i),`<div class="space"><button class="btn" onclick="closePop();pick(${i})">Välj pass</button><button class="btn soft" onclick="buildPlan(${i})">${i<7+db.extra.length?'Redigera':'Skapa egen kopia'}</button>${i<7+db.extra.length?`<button class="link danger" onclick="deleteTemplate(${i})">Ta bort mall</button>`:''}</div>`)
+ pop(tag(i),menuItem('check','Välj pass',`closePop();pick(${i})`)
+ +menuItem('edit','Redigera',`buildPlan(${i})`)
+ +menuItem('trash','Ta bort mall',`deleteTemplate(${i})`,'danger'))
 }
 function deleteTemplate(i){confirmAct('Ta bort mall?',cards()[i].name,'Ta bort',()=>{db.extra.splice(i-7,1);choice=today();save();render()})}
 function dayMenu(i){
  const d=db.plan[i];
- pop(sv[i],`<div class="space">${d?`<button class="btn" onclick="closePop();pick(${i})">Välj ${esc(tag(i))} idag</button>`:''}<button class="btn soft" onclick="buildPlan(${i})">${d?'Redigera pass':'Skapa pass'}</button><button class="btn soft" onclick="assignMenu(${i})">Kopiera från annat pass</button>${d?`<button class="link" onclick="saveCopy(${i})">Spara kopia i biblioteket</button><button class="link" onclick="setPlan(${i},-1)">Gör till vilodag</button>`:''}</div>`)
+ pop(sv[i],(d?menuItem('check',`Välj ${esc(tag(i))} idag`,`closePop();pick(${i})`):'')
+ +menuItem(d?'edit':'plus',d?'Redigera pass':'Skapa pass',`buildPlan(${i})`)
+ +menuItem('swap','Kopiera från annat pass',`assignMenu(${i})`)
+ +(d?menuItem('copy','Spara kopia i biblioteket',`saveCopy(${i})`)+menuItem('rest','Gör till vilodag',`setPlan(${i},-1)`):''))
 }
 function saveCopy(i){db.extra.push(clone(cards()[i]));save();closePop();render();toast('Kopia sparad')}
 function assignMenu(i){pop('Kopiera till '+sv[i].toLowerCase(),cards().map((d,j)=>!d||i===j?'':`<button class="item" onclick="setPlan(${i},${j})"><span class="grow">${esc(tag(j))}<small>${summary(d)}</small></span>${icon('next')}</button>`).join(''))}
@@ -639,7 +696,7 @@ function setPlan(i,j){
  if(db.plan[i])confirmAct('Ersätt '+sv[i].toLowerCase()+'?',db.plan[i].name+' ersätts av '+(j<0?'vila':tag(j))+'. Historiken finns kvar.','Ersätt',update);else update()
 }
 function buildPlan(i){
- closePop();returnTo=view;slot=i>=7+db.extra.length?-1:i;draft=clone(cards()[i]||{name:'Eget pass',ex:[]});go('builder')
+ closePop();returnTo=view;slot=i;draft=clone(cards()[i]||{name:'Eget pass',ex:[]});go('builder')
 }
 function buildView(){
  return `<div class="bar"><button class="link" onclick="go(returnTo)">Avbryt</button><h2>Redigera pass</h2><button class="link" onclick="storePlan()">Spara</button></div><div class="space"><input aria-label="Passnamn" maxlength="60" value="${esc(draft.name)}" oninput="draft.name=this.value"></div>
@@ -651,7 +708,6 @@ function storePlan(){if(!draft.name.trim()||/[:\n]/.test(draft.name)||!draft.ex.
  if(slot<0){db.extra.push(draft);choice=6+db.extra.length}else if(slot<7)db.plan[slot]=draft;else db.extra[slot-7]=draft;
  save();go(returnTo);toast('Passet sparat')
 }
-const working=()=>view==='live'?db.active:draft;
 function changeMove(i){
  activeIndex=i;buffer=clone(working().ex[i]);buffer.groups=groups(buffer);
  movePanel()
@@ -659,17 +715,15 @@ function changeMove(i){
 function movePanel(){
  const e=buffer,i=activeIndex;
  const values=['valfritt','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','18','20','25','30','5-8','6-8','6-10','8-10','8-12','10-12','10-15','12-15','15-20',e.target];
- pop(e.name,`<div class="bar"><button class="link" onclick="browseMoves(${i})">Byt övning</button><div class="row"><button class="round" aria-label="Flytta upp" onclick="moveBy(-1)">↑</button><button class="round" aria-label="Flytta ned" onclick="moveBy(1)">↓</button></div></div>
- ${view==='live'?'':`<div class="bar">Set<div class="row"><button class="round" onclick="increment(-1)">−</button><b id="numset">${e.n}</b><button class="round" onclick="increment(1)">+</button></div></div>`}
+ pop(e.name,`${view==='live'?'':`<div class="bar">Set<div class="row"><button class="round" onclick="increment(-1)">−</button><b id="numset">${e.n}</b><button class="round" onclick="increment(1)">+</button></div></div>`}
  <div class="row topspace"><label class="grow">Reps<select onchange="buffer.target=this.value">${[...new Set(values)].map(t=>`<option ${t===e.target?'selected':''}>${esc(t)}</option>`).join('')}</select></label><label class="grow">Vila<select onchange="buffer.rest=this.value===''?null:+this.value"><option value="">Standard</option>${[0,15,30,45,60,75,90,120,150,180,210,240,300].map(t=>`<option value="${t}" ${t===e.rest?'selected':''}>${t?clock(t):'Av'}</option>`).join('')}</select></label></div>
  <h3 class="topspace">Muskelgrupper</h3><div class="chips">${Object.entries(labels).map(([k,label])=>`<button class="${e.groups.includes(k)?'on':''}" onclick="flipMuscle('${k}',this)">${label}</button>`).join('')}</div>
- <button class="btn" onclick="saveMove()">Spara ändringar</button><button class="link danger topspace" onclick="removeMove()">Ta bort övning</button>`)
+ <button class="btn" onclick="saveMove()">Spara ändringar</button><div class="bar topspace"><button class="link" onclick="browseMoves(${i})">Byt övning</button><button class="link danger" onclick="removeMove()">Ta bort övning</button></div>`)
 }
 function flipMuscle(k,b){const a=buffer.groups;if(a.includes(k))a.splice(a.indexOf(k),1);else a.push(k);b.classList.toggle('on')}
 function increment(n){buffer.n=buffer.max=Math.max(1,Math.min(40,buffer.n+n));$('numset').textContent=buffer.n}
 function changed(){if(view==='live')save();closePop();render()}
 function saveMove(){working().ex[activeIndex]=buffer;changed()}
-function moveBy(n){let a=working().ex,i=activeIndex;if(a[i+n]){a.splice(i,1);a.splice(i+n,0,buffer);changed()}}
 function removeMove(){const a=working().ex;confirmAct('Ta bort övning?',a[activeIndex].name+' och dess set tas bort ur det här passet.','Ta bort',()=>{a.splice(activeIndex,1);changed()})}
 function browseMoves(i){
  searchTarget=i;filter='';
@@ -690,7 +744,7 @@ function addMove(i){
  const replace=()=>{if(old)a[searchTarget]=e;else a.push(e);changed();if(i<0)changeMove(old?searchTarget:a.length-1)};
  if(old?.sets?.some(s=>s.ok||s.reps||s.kg))confirmAct('Byt övning?','Redan ifyllda set för den här övningen raderas.','Byt',replace);else replace()
 }
-function exInfo(i){const e=(db.active||picked()).ex[i],ls=histEx(e.name);pop(e.name,`<p>${esc(prescription(e))} · ${restLabel(e)}</p><p>${muscleNames({ex:[e]})}</p>${ls.slice(0,5).map(l=>`<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}${swapButton(i)}`)}
+function exInfo(i){const e=(db.active||picked()).ex[i],ls=histEx(e.name);pop(e.name,`<p>${esc(prescription(e))} · ${restLabel(e)}</p><p>${muscleNames({ex:[e]})}</p>${ls.slice(0,5).map(l=>`<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}`)}
 function saveActiveTemplate(){
  const active=db.active;
  if(!active?.ex.length)return toast('Lägg till en övning först.');
@@ -726,7 +780,6 @@ const tiers=[
 const breaks=[[0,'Ingen tid','#729993'],[1,'Över 24 h','#fc9d8b'],[2,'Upp till 24 h','#ffd27e'],[3,'Tid passerad','#91efc9']];
 let mapMode='levels',mapTick=0;
 const hour=3600000;
-// Planning defaults within the ACSM youth range. These buckets are estimates, not measured means.
 const muscleHours=Object.freeze({"ch": 72, "sh": 60, "bi": 60, "tri": 60, "fo": 48, "abs": 48, "tr": 60, "lat": 60, "low": 60, "gl": 72, "q": 60, "ham": 72, "inner": 48, "hip": 48, "calf": 60});
 const evidence={
  "ch": [
@@ -791,7 +844,6 @@ const evidence={
  ]
 };
 function averageGap(hist){
- // Only use sessions with known start and end times. Old quick logs have synthetic times.
  const sessions=hist.filter(h=>h.strength&&!h.estimated&&Number.isFinite(h.start)&&h.start<=h.at)
   .sort((a,b)=>a.start-b.start);
  let end=0,sum=0,count=0;

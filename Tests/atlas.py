@@ -77,7 +77,7 @@ assert ev("muscleStats().abs.break[0]")==0
 assert ev("muscleStats().abs.tier[0]")==0
 assert ev("flame(0).includes('#959a9c')")
 ev("go('home')")
-click('Idag körde jag …')
+click('Annat')
 page.locator('dialog .item').first.click()
 click('Lagom')
 click('Spara pass')
