@@ -656,10 +656,24 @@
       }
       .grid7 {
         display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        flex: 1;
+        grid-template-columns: 25px repeat(7, 1fr);
         align-items: center;
         justify-items: center;
+      }
+      .month {
+        flex: 1;
+        min-width: 0;
+      }
+      .month small {
+        color: #b9dccd;
+        font-size: 9px;
+        justify-self: start;
+      }
+      .month > small {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 3px;
       }
       .grid7 button {
         display: grid;
@@ -907,6 +921,10 @@
       .bars8 b {
         font-size: 11px;
       }
+      .setBars small {
+        display: block;
+        min-height: 15px;
+      }
       .bars8 > div {
         min-width: 0;
       }
@@ -950,6 +968,140 @@
         }
       }
 
+      html {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      .demo {
+        position: relative;
+        display: block;
+        width: 100%;
+        background: #103f3b;
+        border-radius: 20px;
+        padding: 8px 4px 4px;
+      }
+      .demo:active {
+        transform: none;
+        opacity: 1;
+      }
+      .demo svg {
+        width: 100%;
+        height: auto;
+      }
+      .demo span {
+        position: absolute;
+        right: 12px;
+        top: 10px;
+        color: #c5e1d5;
+        font-size: 12px;
+      }
+      .how {
+        color: var(--ink);
+        font-size: 15px;
+        margin-top: 14px;
+      }
+      .tipLine {
+        margin-top: 8px;
+      }
+      .muscleCard {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-top: 16px;
+        padding: 12px;
+        border-radius: 18px;
+        background: #103f3b;
+      }
+      .muscleCard svg {
+        width: 46%;
+        flex: none;
+      }
+      .muscleCard p {
+        color: #fffefa;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .muscleCard i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .moveName {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        text-align: left;
+        color: var(--green);
+      }
+      .moveName h3 {
+        flex: none;
+        max-width: calc(100% - 22px);
+        color: var(--ink);
+      }
+      .showMove {
+        width: 40px;
+        height: 40px;
+      }
+      .scrub {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .scrub input {
+        flex: 1;
+        padding: 0;
+        border: 0;
+        background: none;
+        accent-color: #7fe0b8;
+        height: 32px;
+      }
+      .scrub button {
+        background: #ffffff1c;
+        color: #fffefa;
+      }
+      .scrub b {
+        min-width: 74px;
+        text-align: right;
+        font-size: 14px;
+      }
+      .lineChart {
+        width: 100%;
+        height: auto;
+        margin-top: 8px;
+        overflow: visible;
+      }
+      .lineChart text {
+        font-size: 11px;
+        fill: var(--muted);
+      }
+      .chartValue {
+        min-height: 20px;
+        color: var(--ink);
+      }
+      .noticeRow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .noticeRow input[type='checkbox'] {
+        width: 24px;
+        height: 24px;
+        accent-color: var(--green);
+        flex: none;
+      }
+      .noticeRow input[type='time'] {
+        width: 116px;
+        flex: none;
+      }
       .trophy {
         color: #a06a00;
       }
@@ -1422,6 +1574,10 @@ Sunday: Rest`;
                 ex: list(d.past.ex).map((e) => ({ rows: [], ...exercise(e) })),
               }
             : null,
+          notice: {
+            on: d.notice?.on !== false,
+            time: /^([01]\d|2[0-3]):[0-5]\d$/.test(d.notice?.time) ? d.notice.time : '12:00',
+          },
           rest: Number.isFinite(d.rest) ? d.rest : 90,
           updated: Number(d.updated) || 0,
         };
@@ -1479,6 +1635,8 @@ Sunday: Rest`;
         if (native) {
           native.postMessage({ save: data });
           syncMonth();
+          clearTimeout(noticeTimer);
+          noticeTimer = setTimeout(syncNotices, 1500);
         }
       }
       const paths = {
@@ -1611,6 +1769,8 @@ Sunday: Rest`;
       paths.trash = 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13';
       paths.share = 'M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8';
       paths.text = 'M4 6h16M4 12h16M4 18h10';
+      paths.play = 'M8 5v14l11-7z';
+      paths.pause = 'M8 5v14M16 5v14';
       paths.trophy = 'M7 4h10v6a5 5 0 0 1-10 0V4M7 6H3v1a4 4 0 0 0 4 4m10-5h4v1a4 4 0 0 1-4 4M12 15v5m-4 0h8';
       paths.swap = 'M3 8h17l-4-4m4 4-4 4M21 16H4l4 4m-4-4 4-4';
       const grip = (type, i, name) =>
@@ -1973,7 +2133,7 @@ Sunday: Rest`;
           a.ex
             .map((e, i) => {
               const prev = histEx(e.name)[0]?.sets || [];
-              return `<section class="panel" data-sort="exercise"><div class="liveTitle"><h3>${esc(e.name)}</h3>${editing ? swapButton(i) + grip('exercise', i, e.name) : ''}</div>
+              return `<section class="panel" data-sort="exercise"><div class="liveTitle"><button class="grow moveName" aria-label="Visa ${esc(e.name)}" onclick="exInfo(${i})"><h3>${esc(e.name)}</h3>${icon('play', 15)}</button>${editing ? swapButton(i) + grip('exercise', i, e.name) : ''}</div>
  <div class="bar liveRow">${editing ? `<button class="link row" onclick="changeMove(${i})" aria-label="Redigera övning">${icon('edit', 16)} ${restLabel(e)}</button>` : `<small>${restLabel(e)}</small>`}<span class="num">${esc(prescription(e))}</span></div>
  <div class="sets"><span class="caps">Set</span><span class="caps">Senast</span><span class="caps">kg</span><span class="caps">Reps</span><span class="caps">Klar</span></div>
  ${e.sets
@@ -2038,19 +2198,231 @@ Sunday: Rest`;
           render();
         });
       }
+      const progressBands = [
+        [-Infinity, 'Minskat', '#fc9d8b'],
+        [-2, 'Oförändrat', '#a9b3af'],
+        [2, '+2–10 %', '#4fa58a'],
+        [10, '+10–25 %', '#7fdab5'],
+        [25, 'Över +25 %', '#c4ffe6'],
+      ];
+      const noProgress = ['', 'Ingen data', '#40736d'];
+      const bandOf = (v) => (v == null ? noProgress : progressBands.filter((b) => v >= b[0]).at(-1));
+      const percent = (v) => {
+        const n = Math.round(v);
+        return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + ' %';
+      };
+      let progressMode = 'week',
+        progressAt = 0,
+        progressPlay = null,
+        progressData = null;
+      function progressPeriods(mode, now = nowKey()) {
+        if (mode === 'day')
+          return Array.from({ length: 14 }, (_, i) => {
+            const k = shift(now, i - 13);
+            return { from: k, to: k, label: Number(k.slice(8)) + ' ' + monthNames[Number(k.slice(5, 7)) - 1] };
+          });
+        if (mode === 'week')
+          return Array.from({ length: 12 }, (_, i) => {
+            const k = shift(monday(now), (i - 11) * 7);
+            return { from: k, to: shift(k, 6), label: 'v.' + weekNumber(k) };
+          });
+        const [y, m] = now.split('-').map(Number);
+        return Array.from({ length: 12 }, (_, i) => {
+          const d = new Date(y, m - 12 + i, 1, 12),
+            days = monthDays(keyDay(d));
+          return { from: days[0], to: days.at(-1), label: monthNames[d.getMonth()] };
+        });
+      }
+      function strengthLines(log = db.log) {
+        const lines = new Map();
+        for (const l of [...log].sort((a, b) => a.start - b.start))
+          for (const e of l.ex) {
+            const key = e.name.trim().toLowerCase();
+            for (const x of e.sets) {
+              const reps = Number(x.reps),
+                kg = Number(x.kg) || 0;
+              if (x.ok === false || !(reps > 0)) continue;
+              if (!lines.has(key)) lines.set(key, { name: e.name, e, days: new Map(), weighted: false });
+              const line = lines.get(key);
+              line.e = e;
+              if (kg) line.weighted = true;
+              const day = line.days.get(l.day) || { day: l.day, sets: 0, tries: [] };
+              day.sets++;
+              day.tries.push({ kg, reps });
+              line.days.set(l.day, day);
+            }
+          }
+        for (const line of lines.values()) {
+          const value = (t) => (line.weighted ? t.kg : 1) * (1 + Math.min(30, t.reps) / 30);
+          line.points = [...line.days.values()]
+            .map((d) => {
+              const best = d.tries.reduce((a, b) => (value(b) > value(a) ? b : a));
+              return { day: d.day, sets: d.sets, ...best, value: value(best) };
+            })
+            .sort((a, b) => a.day.localeCompare(b.day));
+        }
+        return [...lines.values()];
+      }
+      function progression(mode, log = db.log, now = nowKey()) {
+        const periods = progressPeriods(mode, now),
+          start = periods[0].from,
+          end = periods.at(-1).to;
+        const lines = strengthLines(log)
+          .map((line) => {
+            const points = line.points.filter((p) => p.value > 0 && p.day <= end),
+              inside = points.filter((p) => p.day >= start),
+              base = points.filter((p) => p.day < start).at(-1) || inside[0];
+            return { ...line, points, inside, base, last: inside.at(-1) };
+          })
+          .filter((line) => line.inside.length);
+        const muscles = Object.fromEntries(
+          Object.keys(labels).map((g) => {
+            const own = lines.filter((line) => groups(line.e).includes(g));
+            const values = periods.map(({ from, to }) => {
+              let sum = 0,
+                weight = 0,
+                sets = 0;
+              for (const line of own) {
+                const at = line.points.filter((p) => p.day <= to).at(-1),
+                  share = shareOf(line.e, g);
+                sets += line.points.filter((p) => p.day >= from && p.day <= to).reduce((n, p) => n + p.sets, 0);
+                if (!at) continue;
+                sum += (at.value / line.base.value - 1) * 100 * share;
+                weight += share;
+              }
+              return { change: weight && from <= now ? sum / weight : null, sets };
+            });
+            return [g, { g, values, lines: own }];
+          }),
+        );
+        return { mode, periods, muscles };
+      }
+      function progressMap() {
+        const { periods, muscles } = progressData,
+          values = Object.values(muscles).map((m) => ({ ...m, now: m.values[progressAt] }));
+        const paint = Object.fromEntries(values.map((m) => [m.g, bandOf(m.now.change)[2]]));
+        $('progressMap').innerHTML = shape(paint).replaceAll('muscleDetail(', 'progressDetail(');
+        $('progressLabel').textContent = periods[progressAt].label;
+        $('progressRange').value = progressAt;
+        $('progressRange').setAttribute('aria-valuetext', periods[progressAt].label);
+        $('progressList').innerHTML = values
+          .sort((a, b) => (b.now.change ?? -1e9) - (a.now.change ?? -1e9))
+          .map(
+            (m) =>
+              `<button class="item" onclick="progressDetail('${m.g}')"><i class="swatch" style="background:${paint[m.g]}"></i><span class="grow">${labels[m.g]}<small>${m.now.sets ? m.now.sets + ' set · ' + periods[progressAt].label : 'Inga set · ' + periods[progressAt].label}</small></span><span class="levelName">${m.now.change == null ? '–' : percent(m.now.change)}</span>${icon('next', 15)}</button>`,
+          )
+          .join('');
+      }
+      function setProgress(mode) {
+        progressMode = mode;
+        progressData = null;
+        stopProgress();
+        render();
+      }
+      function stopProgress() {
+        clearInterval(progressPlay);
+        progressPlay = null;
+        if ($('progressPlay')) $('progressPlay').innerHTML = icon('play', 17);
+      }
+      function playProgress() {
+        if (progressPlay) return stopProgress();
+        const last = progressData.periods.length - 1;
+        if (progressAt === last) progressAt = 0;
+        progressMap();
+        $('progressPlay').innerHTML = icon('pause', 17);
+        progressPlay = setInterval(() => {
+          if (!$('progressMap') || progressAt >= last) return stopProgress();
+          progressAt++;
+          progressMap();
+        }, 650);
+      }
+      function lineChart(values, periods) {
+        const known = values.map((v) => v.change).filter((v) => v != null),
+          top = Math.max(5, ...known),
+          low = Math.min(0, ...known),
+          x = (i) => 10 + (i * 280) / (values.length - 1),
+          y = (v) => 12 + ((top - v) * 96) / (top - low);
+        const dots = values.map((v, i) => ({ v: v.change, i })).filter((d) => d.v != null);
+        return `<p class="chartValue" id="chartValue"></p><svg class="lineChart" viewBox="0 0 300 134" role="img" aria-label="Utveckling från ${percent(known[0])} till ${percent(known.at(-1))}">
+ <line x1="10" x2="290" y1="${y(0)}" y2="${y(0)}" stroke="#c9d2cb"/>
+ <polyline fill="none" stroke="#14886e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${dots.map((d) => x(d.i).toFixed(1) + ',' + y(d.v).toFixed(1)).join(' ')}"/>
+ ${dots.map((d) => `<circle data-dot="${d.i}" cx="${x(d.i).toFixed(1)}" cy="${y(d.v).toFixed(1)}" r="4" fill="#14886e" stroke="#fffefa" stroke-width="2"/>`).join('')}
+ ${[0, Math.floor((values.length - 1) / 2), values.length - 1].map((i, n) => `<text x="${x(i)}" y="130" text-anchor="${['start', 'middle', 'end'][n]}">${periods[i].label}</text>`).join('')}
+ ${values.map((_, i) => `<rect x="${x(i) - 140 / (values.length - 1)}" y="0" width="${280 / (values.length - 1)}" height="118" fill="transparent" onpointerdown="chartPoint(${i})" onpointermove="chartPoint(${i})"/>`).join('')}</svg>`;
+      }
+      let chartGroup = '';
+      function chartPoint(i) {
+        const v = progressData.muscles[chartGroup].values[i];
+        $('chartValue').textContent =
+          progressData.periods[i].label +
+          ' · ' +
+          (v.change == null ? 'ingen data' : percent(v.change)) +
+          ' · ' +
+          v.sets +
+          ' set';
+        for (const dot of $('modal').querySelectorAll('[data-dot]'))
+          dot.setAttribute('r', dot.dataset.dot === String(i) ? 6 : 4);
+      }
+      const setText = (p) => (p.kg ? fmt(p.kg) + ' kg × ' : '') + p.reps + (p.kg ? '' : ' reps');
+      function progressDetail(g) {
+        stopProgress();
+        const { periods, muscles, mode } = progressData,
+          m = muscles[g],
+          now = m.values[progressAt],
+          previous = m.values[progressAt - 1];
+        if (!m.lines.length)
+          return pop(labels[g], '<p>Inga set med reps har loggats för muskeln under den här tiden.</p>');
+        const sets = m.values.map((v) => v.sets),
+          most = Math.max(1, ...sets),
+          prs = records().filter(
+            (r) =>
+              r.entry.day >= periods[0].from &&
+              m.lines.some((line) => line.name.trim().toLowerCase() === r.name.trim().toLowerCase()),
+          );
+        const lines = m.lines
+          .map((line) => ({ ...line, change: (line.last.value / line.base.value - 1) * 100 }))
+          .sort((a, b) => b.change - a.change);
+        chartGroup = g;
+        pop(
+          labels[g],
+          `<div class="levelSummary"><span class="swatch" style="background:${bandOf(now.change)[2]}"></span><strong>${now.change == null ? 'Ingen data' : percent(now.change)}</strong></div>
+ <p>Styrka till ${periods[progressAt].label}, jämfört med ${periods[0].label}.${now.change != null && previous?.change != null ? ' Senaste ' + { day: 'dagen', week: 'veckan', month: 'månaden' }[mode] + ': ' + percent(now.change - previous.change) + '.' : ''}</p>
+ <h3 class="topspace">Styrka</h3>${lineChart(m.values, periods)}
+ <h3 class="topspace">Set per ${{ day: 'dag', week: 'vecka', month: 'månad' }[mode]}</h3><div class="bars8 setBars" style="grid-template-columns:repeat(${sets.length},1fr)">${sets.map((n, i) => `<div><b>${n || ''}</b><i style="height:${n ? Math.max(4, (56 * n) / most) : 2}px"></i><small>${i % (mode === 'day' ? 3 : 2) === (sets.length - 1) % (mode === 'day' ? 3 : 2) ? periods[i].label.replace('v.', '').split(' ')[0] : ''}</small></div>`).join('')}</div>
+ <div class="item">PR under perioden<strong class="right">${prs.length}</strong></div>
+ <h3 class="topspace">Övningar</h3>${lines.map((line) => `<button class="item" onclick="track=${esc(JSON.stringify(line.name))};closePop();render();$('trackSelect').scrollIntoView()"><span class="grow">${esc(line.name)}<small>${setText(line.base)} → ${setText(line.last)}</small></span><strong>${percent(line.change)}</strong></button>`).join('')}
+ <p class="restNote">Styrkan uppskattas från ditt bästa set med vikt och reps. Övningar där muskeln bara hjälper till räknas mindre.</p>`,
+        );
+        chartPoint(progressAt);
+      }
       function chart() {
         const names = Array.from(
           new Set(db.log.flatMap((l) => l.ex.filter((e) => e.sets.length).map((e) => e.name))),
         ).sort();
         if (!names.length) return topbar('Utveckling') + empty() + nav();
         if (!names.includes(track)) track = names[0];
+        if (progressData?.mode !== progressMode) progressAt = Infinity;
+        progressData = progression(progressMode);
+        progressAt = Math.min(progressAt, progressData.periods.length - 1);
         const ls = histEx(track),
           recent = ls.slice(0, 7).reverse(),
           weighted = recent.some((l) => l.sets.some((s) => s.kg !== '')),
           values = recent.map((l) => Math.max(...l.sets.map((s) => +(weighted ? s.kg : s.reps))));
         return (
           topbar('Utveckling') +
-          `<select aria-label="Övning" class="topspace" onchange="track=this.value;render()">${names.map((n) => `<option ${n === track ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div class="panel"><div class="caps">${weighted ? 'Högsta loggade vikt · kg' : 'Flest reps i ett set'}</div><div class="plot">${values.map((v, i) => `<div>${v.toLocaleString('sv-SE')}<i style="height:${Math.max(2, (75 * v) / Math.max(1, ...values))}px"></i><small>${new Date(recent[i].date).getDate() + '/' + (new Date(recent[i].date).getMonth() + 1)}</small></div>`).join('')}</div></div><h2 class="topspace">Tidigare set</h2>${ls.map((l) => `<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}` +
+          `<div class="segments">${[
+            ['day', 'Dagar'],
+            ['week', 'Veckor'],
+            ['month', 'Månader'],
+          ]
+            .map(([m, n]) => `<button aria-pressed="${progressMode === m}" onclick="setProgress('${m}')">${n}</button>`)
+            .join('')}</div>
+ <div class="atlas"><div class="mapSides"><span>Fram</span><span>Bak</span></div><div id="progressMap"></div>
+ <div class="scrub"><button class="round" id="progressPlay" aria-label="Spela upp utvecklingen" onclick="playProgress()">${icon('play', 17)}</button><input id="progressRange" type="range" min="0" max="${progressData.periods.length - 1}" aria-label="Välj tid" oninput="stopProgress();progressAt=+this.value;progressMap()"><b id="progressLabel"></b></div>
+ ${legend([noProgress, ...progressBands])}</div>
+ <p class="restNote">Styrka jämfört med ${progressData.periods[0].label}. Tryck på en muskel för detaljer.</p>
+ <div class="parts" id="progressList"></div>
+ <h2 class="topspace">Per övning</h2><select id="trackSelect" aria-label="Övning" class="topspace" onchange="track=this.value;render()">${names.map((n) => `<option ${n === track ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div class="panel"><div class="caps">${weighted ? 'Högsta loggade vikt · kg' : 'Flest reps i ett set'}</div><div class="plot">${values.map((v, i) => `<div>${v.toLocaleString('sv-SE')}<i style="height:${Math.max(2, (75 * v) / Math.max(1, ...values))}px"></i><small>${new Date(recent[i].date).getDate() + '/' + (new Date(recent[i].date).getMonth() + 1)}</small></div>`).join('')}</div></div><h3 class="topspace">Tidigare set</h3>${ls.map((l) => `<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}` +
           nav()
         );
       }
@@ -2066,6 +2438,77 @@ Sunday: Rest`;
           native.postMessage({ calendar, prs });
           lastPosted = signature;
         }
+      }
+      let noticeState = '',
+        noticeTimer,
+        lastNotices = '';
+      const listOf = (names, most = 4) =>
+        names.slice(0, most).join(', ') + (names.length > most ? ' och ' + (names.length - most) + ' till' : '');
+      function noticePlan(now = Date.now()) {
+        if (!db.notice.on || !db.log.length) return [];
+        const stats = Object.values(muscleStats(now)).filter((s) => s.last),
+          today = keyDay(now),
+          plan = [];
+        if (!stats.length) return [];
+        for (let i = 0; i < 30; i++) {
+          const day = shift(today, i),
+            at = new Date(day + 'T' + db.notice.time + ':00').getTime();
+          if (at <= now) continue;
+          const resting = stats.filter((s) => s.until > at).sort((a, b) => a.until - b.until),
+            ready = stats.filter((s) => s.until <= at),
+            next = db.plan[(new Date(at).getDay() + 6) % 7];
+          const clockOf = (t) => {
+            const k = keyDay(t),
+              time = new Date(t).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+            return (
+              (k === day
+                ? ''
+                : k === shift(day, 1)
+                  ? 'i morgon '
+                  : new Date(t).toLocaleDateString('sv-SE', { weekday: 'long' }) + ' ') + time
+            );
+          };
+          const lines = [];
+          if (resting.length)
+            lines.push('Klara senare: ' + listOf(resting.map((s) => labels[s.g] + ' ' + clockOf(s.until))));
+          if (resting.length && ready.length) lines.push('Utvilade nu: ' + listOf(ready.map((s) => labels[s.g])));
+          lines.push('Idag i schemat: ' + (next ? next.name : 'vila'));
+          plan.push({
+            at,
+            title: resting.length
+              ? resting.length === 1
+                ? '1 muskel vilar'
+                : resting.length + ' muskler vilar'
+              : 'Alla muskler är utvilade',
+            body: lines.join('\n'),
+          });
+        }
+        return plan;
+      }
+      function syncNotices(force = false) {
+        clearTimeout(noticeTimer);
+        if (!native) return;
+        const notices = noticePlan(),
+          signature = JSON.stringify(notices);
+        if (!force && signature === lastNotices) return;
+        lastNotices = signature;
+        native.postMessage({ notices });
+      }
+      function setNotice(change) {
+        Object.assign(db.notice, change);
+        save();
+        syncNotices(true);
+        render();
+      }
+      window.setNoticeState = (state) => {
+        noticeState = state;
+        if (view === 'settings' && $('noticeState')) $('noticeState').innerHTML = noticeText();
+      };
+      function noticeText() {
+        if (!db.notice.on) return 'Notisen är avstängd.';
+        if (noticeState === 'denied')
+          return 'iPhone blockerar notiser från Setlog. <button class="link" onclick="native.postMessage({openSettings:true})">Öppna iPhones inställningar</button>';
+        return 'Visar vilka muskler som är utvilade och när resten är klara.';
       }
       function widgetStatus() {
         if (!native) return 'Widgeten är tillgänglig i iPhone-appen.';
@@ -2090,6 +2533,7 @@ Sunday: Rest`;
         return (
           back('home', 'Inställningar') +
           `<div class="space"><label for="rest">Vilotimer efter markerat set</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0, 30, 60, 90, 120, 150, 180, 240, 300].map((t) => `<option value="${t}" ${t === db.rest ? 'selected' : ''}>${t ? t + ' sekunder' : 'Av'}</option>`).join('')}</select>
+ <div class="panel"><h2>Daglig notis</h2><div class="noticeRow topspace"><input id="noticeOn" type="checkbox" ${db.notice.on ? 'checked' : ''} onchange="setNotice({on:this.checked})"><label class="grow" for="noticeOn">Påminn om vila</label><input type="time" aria-label="Tid för notisen" value="${db.notice.time}" ${db.notice.on ? '' : 'disabled'} onchange="this.value?setNotice({time:this.value}):render()"></div><p class="topspace" id="noticeState">${noticeText()}</p></div>
  <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
 ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Lägg till widgeten ”Setlog med kod”. Kopiera koden här, håll in widgeten, välj Redigera widget och klistra in den. Koden uppdateras inte själv, så kopiera en ny efter varje pass.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
  <h2>Säkerhetskopia</h2><p>Innehåller alla pass, scheman och mallar. Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><button class="link" onclick="exportLog()">Exportera pass som CSV</button></div>`
@@ -2185,37 +2629,1564 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         hip: 'Utsida höft',
         calf: 'Vader',
       };
-      const catalogGroups = [
-        [
-          'ch',
-          'Bench Press|Incline Smith Machine Press|Flat Machine Chest Press|Decline Bench Press|Dumbbell Chest Press|Pec Deck Fly|Cable Fly|Push-Up|Chest Dip',
-        ],
-        [
-          'sh',
-          'Cable Cuff Lateral Raise|Lateral Raise|Shoulder Press|Arnold Press|Front Raise|Reverse Pec Deck|Rear Delt Fly|Face Pull',
-        ],
-        [
-          'tri',
-          'Overhead Cable Triceps Extension|Single-Arm Cuff Triceps Pushdown|Triceps Pushdown|Skull Crusher|Triceps Dip',
-        ],
-        ['tr', 'Chest-Supported Machine Row|Machine Row|Seated Cable Row|Barbell Row|Dumbbell Row|Dumbbell Shrug'],
-        [
-          'lat',
-          'Wide-Grip Lat Pulldown|Close-Grip Underhand Pulldown|Lat Pulldown|Pull-Up|Chin-Up|Straight-Arm Pulldown',
-        ],
-        ['bi', 'Bayesian Cable Curl|Hammer Curl|Preacher Curl|Cable Curl|Dumbbell Curl|Barbell Curl'],
-        ['fo', 'Cable Wrist Curl|Wrist Extension|Reverse Curl|Farmer Walk'],
-        ['abs', 'Cable Crunch|Machine Crunch|Hanging Knee Raise|Dead Bug|Russian Twist|Sit-Up'],
-        ['q', '45° Leg Press|Leg Extension|Squat|Hack Squat|Front Squat|Bulgarian Split Squat|Lunge|Step-Up'],
-        ['ham', 'Lying Leg Curl|Seated Leg Curl|Romanian Deadlift (Barbell/Dumbbell)|Nordic Curl'],
-        ['gl', 'Hip Thrust|Glute Bridge|Cable Kickback|Sumo Deadlift'],
-        ['low', '45° Back Extension|Deadlift|Back Extension'],
-        ['inner', 'Hip Adduction Machine|Cable Hip Adduction|Side-Lying Hip Adduction'],
-        ['hip', 'Hip Abduction Machine|Lateral Band Walk|Cable Hip Abduction'],
-        ['calf', 'Leg Press Calf Raise|Seated Calf Raise|Standing Calf Raise'],
-      ];
-      const catalog = catalogGroups.flatMap(([g, s]) => s.split('|').map((name) => ({ name, g })));
+      const moves = (() => {
+        const bone = { torso: 50, upper: 28, fore: 27, thigh: 42, shin: 40 };
+        const ray = (angle, length = 1) => [
+          Math.sin((angle * Math.PI) / 180) * length,
+          Math.cos((angle * Math.PI) / 180) * length,
+        ];
+        const plus = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k];
+        const mix = (a, b, t) =>
+          Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : typeof a === 'number' ? a + (b - a) * t : a;
+        const point = (p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+        function bend(from, to, first, second, side) {
+          const dx = to[0] - from[0],
+            dy = to[1] - from[1],
+            real = Math.hypot(dx, dy) || 0.01;
+          const d = Math.max(Math.abs(first - second) + 0.5, Math.min(first + second - 0.05, real)),
+            ux = dx / real,
+            uy = dy / real;
+          const along = (first * first - second * second + d * d) / (2 * d),
+            out = Math.sqrt(Math.max(0, first * first - along * along)) * side;
+          return [[from[0] + ux * along + uy * out, from[1] + uy * along - ux * out], plus(from, [ux, uy], d)];
+        }
+        function smooth(points) {
+          const n = points.length;
+          let path = 'M' + point(points[0]);
+          for (let i = 0; i < n; i++) {
+            const [a, b, c, d] = [-1, 0, 1, 2].map((k) => points[(i + k + n) % n]);
+            path += `C${point(plus(b, [c[0] - a[0], c[1] - a[1]], 1 / 6))} ${point(plus(c, [d[0] - b[0], d[1] - b[1]], -1 / 6))} ${point(c)}`;
+          }
+          return path + 'Z';
+        }
+        const outlineColor = '#103f3b';
+        const shapeOf = (path, fill) =>
+          `<path d="${path}" fill="${fill}" stroke="${outlineColor}" stroke-width="1.1" stroke-linejoin="round"/>`;
+        function along(p, q, coords) {
+          const length = Math.hypot(q[0] - p[0], q[1] - p[1]) || 0.01,
+            d = [(q[0] - p[0]) / length, (q[1] - p[1]) / length],
+            n = [d[1], -d[0]];
+          return smooth(coords.map(([t, o]) => plus(plus(p, d, t * length), n, o)));
+        }
+        const segment = (p, q, a, b, fill) =>
+          shapeOf(
+            along(p, q, [
+              [-0.06, 0],
+              [0.04, a],
+              [0.4, a * 1.04],
+              [0.96, b],
+              [1.05, 0],
+              [0.96, -b],
+              [0.4, -a * 1.04],
+              [0.04, -a],
+            ]),
+            fill,
+          );
+        function figure(look, pose, near) {
+          const skin = near ? '#5d978c' : '#356660';
+          const tone = (g) =>
+            look.main === g
+              ? near
+                ? '#ff9a83'
+                : '#b5655a'
+              : look.help.includes(g)
+                ? near
+                  ? '#ffd27e'
+                  : '#a98a55'
+                : near
+                  ? '#79ab9f'
+                  : '#41756e';
+          const muscle = (p, q, g, coords) => shapeOf(along(p, q, coords), tone(g));
+          return { skin, tone, muscle };
+        }
+        function joints(pose, far) {
+          const pick = (k) => (far && pose[k + '2'] !== undefined ? pose[k + '2'] : pose[k]);
+          const has = (k) => pick(k) !== undefined;
+          const hip = pose.h,
+            shoulder = plus(hip, ray(pose.t, bone.torso));
+          const scale = pose.al ?? 1,
+            U = bone.upper * scale,
+            F = bone.fore * scale;
+          let elbow, hand, knee, ankle;
+          const useWorld = far
+            ? pose.W2 !== undefined || (pose.A2 === undefined && pose.S2 === undefined && pose.W !== undefined)
+            : pose.W !== undefined;
+          const useNear = far
+            ? pose.S2 !== undefined || (pose.A2 === undefined && pose.S !== undefined)
+            : pose.S !== undefined;
+          if (useWorld || useNear) {
+            const target = useWorld ? pick('W') : plus(shoulder, pick('S'));
+            [elbow, hand] = bend(shoulder, target, U, F, pose.eb ?? -1);
+          } else {
+            const [u, f] = has('A') ? pick('A') : [4, 12];
+            elbow = plus(shoulder, ray(u, U));
+            hand = plus(elbow, ray(f, F));
+          }
+          if (far ? pose.L2 !== undefined || (pose.F2 === undefined && pose.L !== undefined) : pose.L !== undefined) {
+            const [th, sh] = pick('L');
+            knee = plus(hip, ray(th, bone.thigh));
+            ankle = plus(knee, ray(sh, bone.shin));
+          } else [knee, ankle] = bend(hip, pick('F') || [150, 208], bone.thigh, bone.shin, pose.kn ?? 1);
+          return { hip, shoulder, elbow, hand, knee, ankle };
+        }
+        function sideFigure(look, pose, gear) {
+          const near = figure(look, pose, true),
+            far = figure(look, pose, false),
+            J = joints(pose, false),
+            K = joints(pose, true);
+          const shift = (p) => [p[0] + 3.5, p[1] - 2];
+          const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 2;
+          const leg = (j, c, isFar) => {
+            const m = isFar ? shift : (p) => p,
+              hip = m(j.hip),
+              knee = m(j.knee),
+              ankle = m(j.ankle);
+            const shinAngle = (Math.atan2(ankle[0] - knee[0], ankle[1] - knee[1]) * 180) / Math.PI;
+            const footSpec = isFar && pose.ft2 !== undefined ? pose.ft2 : pose.ft;
+            const footAngle = pose.fr ? shinAngle + 90 + (pose.fo || 0) : (footSpec ?? 90);
+            const toe = plus(ankle, ray(footAngle, 17));
+            const heel = plus(ankle, ray(footAngle, -5));
+            return (
+              segment(hip, knee, 11, 6.5, c.skin) +
+              c.muscle(hip, knee, 'q', [
+                [0.05, 3],
+                [0.2, 10.5],
+                [0.55, 10],
+                [0.93, 5.5],
+                [0.75, 1],
+                [0.3, 0],
+              ]) +
+              c.muscle(hip, knee, 'ham', [
+                [0.12, -2],
+                [0.25, -10.5],
+                [0.6, -8.5],
+                [0.96, -5],
+                [0.7, -0.5],
+              ]) +
+              (look.main === 'inner' || look.help.includes('inner')
+                ? c.muscle(hip, knee, 'inner', [
+                    [0.08, 1],
+                    [0.3, 3],
+                    [0.6, 1],
+                    [0.35, -3],
+                  ])
+                : '') +
+              segment(knee, ankle, 6.5, 3.6, c.skin) +
+              c.muscle(knee, ankle, 'calf', [
+                [0.03, -2],
+                [0.2, -8],
+                [0.45, -7],
+                [0.8, -2.6],
+                [0.45, 0],
+              ]) +
+              shapeOf(
+                smooth([
+                  plus(heel, [0, -1]),
+                  plus(ankle, ray(footAngle + 90, 4)),
+                  plus(toe, ray(footAngle + 90, 2)),
+                  toe,
+                  plus(toe, ray(footAngle + 90, -4)),
+                  plus(heel, ray(footAngle + 90, -5)),
+                ]),
+                c === near ? '#c5e1d5' : '#5b837c',
+              )
+            );
+          };
+          const arm = (j, c, isFar) => {
+            const m = isFar ? shift : (p) => p,
+              s = m(j.shoulder),
+              e = m(j.elbow),
+              h = m(j.hand);
+            const foreAngle = (Math.atan2(h[0] - e[0], h[1] - e[1]) * 180) / Math.PI,
+              tip = plus(h, ray(foreAngle + (pose.w || 0), 9));
+            return (
+              segment(s, e, 6.5, 5, c.skin) +
+              c.muscle(s, e, 'bi', [
+                [0.18, 1],
+                [0.4, 6.6],
+                [0.7, 6],
+                [0.98, 2.5],
+                [0.6, 0.4],
+              ]) +
+              c.muscle(s, e, 'tri', [
+                [0.15, -1.5],
+                [0.35, -6.8],
+                [0.65, -5.8],
+                [0.97, -3],
+                [0.6, -0.2],
+              ]) +
+              segment(e, h, 4.8, 3, c.skin) +
+              c.muscle(e, h, 'fo', [
+                [0, 0],
+                [0.12, 4.8],
+                [0.45, 4.2],
+                [0.85, 1.8],
+                [0.5, -2.5],
+                [0.12, -4.2],
+              ]) +
+              segment(h, tip, 3.4, 2.8, c === near ? '#8dbdb0' : '#47786f') +
+              c.muscle(s, e, 'sh', [
+                [-0.2, 0],
+                [-0.05, 7.4],
+                [0.28, 7],
+                [0.46, 0.5],
+                [0.28, -7],
+                [-0.05, -7.2],
+              ])
+            );
+          };
+          const u = ray(pose.t),
+            H = J.hip,
+            S = J.shoulder,
+            neckAngle = pose.t + (pose.nk || 0),
+            neck = plus(S, ray(neckAngle, 9)),
+            head = plus(S, ray(neckAngle, 23));
+          const mirror = (coords) => coords.map(([t, o]) => [t, -o]);
+          const trunk = (g, coords) => near.muscle(H, S, g, mirror(coords));
+          const torso =
+            segment(S, neck, 5.5, 5, near.skin) +
+            shapeOf(
+              along(
+                H,
+                S,
+                mirror([
+                  [-0.2, 0],
+                  [-0.08, 9],
+                  [0.15, 9.5],
+                  [0.42, 8.5],
+                  [0.72, 12],
+                  [0.95, 9],
+                  [1.08, 1],
+                  [1.0, -8],
+                  [0.75, -11],
+                  [0.42, -7],
+                  [0.15, -9],
+                  [-0.05, -11],
+                ]),
+              ),
+              near.skin,
+            ) +
+            trunk('tr', [
+              [0.72, -4],
+              [0.72, -11],
+              [0.95, -9.5],
+              [1.14, -3],
+              [1.02, 0],
+            ]) +
+            trunk('lat', [
+              [0.34, -4],
+              [0.45, -8],
+              [0.7, -11.3],
+              [0.84, -6],
+              [0.74, 0],
+              [0.5, -1],
+            ]) +
+            trunk('low', [
+              [0.06, -8],
+              [0.24, -8.6],
+              [0.42, -7.4],
+              [0.4, -3],
+              [0.12, -3],
+            ]) +
+            trunk('abs', [
+              [0.02, 9],
+              [0.2, 9.6],
+              [0.42, 8.7],
+              [0.62, 10.6],
+              [0.6, 4],
+              [0.3, 3],
+              [0.05, 4],
+            ]) +
+            trunk('ch', [
+              [0.64, 11.6],
+              [0.8, 13],
+              [0.95, 9.4],
+              [0.98, 3],
+              [0.78, 1.5],
+              [0.64, 5],
+            ]);
+          const seat =
+            trunk('gl', [
+              [-0.2, -3],
+              [-0.12, -11.5],
+              [0.06, -12.5],
+              [0.2, -8.5],
+              [0.12, -2],
+              [-0.08, 1],
+            ]) +
+            (look.main === 'hip' || look.help.includes('hip')
+              ? trunk('hip', [
+                  [-0.05, 4],
+                  [0.12, 5],
+                  [0.2, 0],
+                  [0.08, -3],
+                  [-0.1, -1],
+                ])
+              : '');
+          const face = shapeOf(
+            along(
+              neck,
+              plus(S, ray(neckAngle, 35)),
+              mirror([
+                [0.05, 0],
+                [0.1, 6.5],
+                [0.45, 9],
+                [0.85, 7.5],
+                [1.02, 0],
+                [0.85, -8],
+                [0.45, -9],
+                [0.12, -5],
+              ]),
+            ),
+            '#79a59a',
+          );
+          const split = !same(J.ankle, K.ankle) || !same(J.knee, K.knee);
+          return {
+            J,
+            K,
+            head,
+            back: gear.back + arm(K, far, true),
+            body: leg(K, far, !split || pose.close) + torso + leg(J, near, false) + seat + face,
+            front: gear.mid + arm(J, near, false) + gear.front,
+            u,
+          };
+        }
+        function frontFigure(look, pose, gear, isBack) {
+          const c = figure(look, pose, true),
+            H = pose.h,
+            lean = pose.lean || 0,
+            up = ray(180 - lean),
+            side = [-up[1], up[0]],
+            S = plus(H, up, bone.torso),
+            lift = pose.sh || 0;
+          const at = (t, x) => plus(plus(H, up, t * bone.torso), side, x);
+          const limb = (k) => {
+            const shoulder = plus(at(1, 18.5 * k), up, lift),
+              hip = at(-0.04, 8.5 * k),
+              scale = pose.al ?? 1,
+              U = bone.upper * scale,
+              F = bone.fore * scale;
+            let elbow, hand;
+            const arm = k < 0 && pose.A2 ? pose.A2 : pose.A,
+              both = pose.both;
+            if (both) [elbow, hand] = bend(shoulder, plus([H[0], 0], both), U, F, k * (pose.eb ?? 1));
+            else if (pose.W)
+              [elbow, hand] = bend(
+                shoulder,
+                [H[0] * (pose.fix ? 0 : 1) + (pose.fix || 0) + pose.W[0] * k, pose.W[1]],
+                U,
+                F,
+                k * (pose.eb ?? 1),
+              );
+            else {
+              elbow = plus(shoulder, ray(arm[0] * k, U));
+              hand = plus(elbow, ray(arm[1] * k, F));
+            }
+            const legSpec = k < 0 && pose.L2 ? pose.L2 : pose.L || [4, 2],
+              ts = pose.ths ?? 1,
+              knee = plus(hip, ray(legSpec[0] * k, bone.thigh * ts)),
+              ankle = plus(knee, ray(legSpec[1] * k, bone.shin * (pose.shs ?? 1)));
+            return { shoulder, hip, elbow, hand, knee, ankle, k };
+          };
+          const R = limb(1),
+            L = limb(-1);
+          const flip = (coords, k) => coords.map(([t, o]) => [t, o * k]);
+          const drawLeg = (j) => {
+            const { k } = j,
+              m = (p, q, g, co) => c.muscle(p, q, g, flip(co, k));
+            return (
+              segment(j.hip, j.knee, 10, 6.5, c.skin) +
+              (isBack
+                ? m(j.hip, j.knee, 'ham', [
+                    [0.2, 7],
+                    [0.55, 7],
+                    [0.95, 4],
+                    [0.95, -4],
+                    [0.55, -6.5],
+                    [0.2, -7],
+                  ])
+                : m(j.hip, j.knee, 'q', [
+                    [0.08, 7],
+                    [0.4, 9],
+                    [0.92, 5],
+                    [0.95, -4],
+                    [0.6, -5],
+                    [0.2, 0],
+                  ])) +
+              m(j.hip, j.knee, 'inner', [
+                [0.06, -4],
+                [0.12, -9.5],
+                [0.5, -8],
+                [0.7, -5],
+                [0.4, -1],
+              ]) +
+              m(j.hip, j.knee, 'hip', [
+                [-0.2, 2],
+                [-0.06, 9],
+                [0.16, 10.5],
+                [0.3, 8],
+                [0.12, 3],
+              ]) +
+              segment(j.knee, j.ankle, 6.3, 3.6, c.skin) +
+              m(
+                j.knee,
+                j.ankle,
+                'calf',
+                isBack
+                  ? [
+                      [0.04, 5],
+                      [0.3, 7],
+                      [0.55, 4],
+                      [0.6, -3],
+                      [0.3, -6.5],
+                      [0.04, -4],
+                    ]
+                  : [
+                      [0.05, 4],
+                      [0.3, 7],
+                      [0.65, 3.6],
+                      [0.3, 3],
+                    ],
+              ) +
+              shapeOf(
+                smooth([
+                  plus(j.ankle, [-5, 0]),
+                  plus(j.ankle, [-6 + 2 * k, 9 - (pose.toe || 0)]),
+                  plus(j.ankle, [6 + 2 * k, 9 - (pose.toe || 0)]),
+                  plus(j.ankle, [5, 0]),
+                ]),
+                '#c5e1d5',
+              )
+            );
+          };
+          const drawArm = (j) => {
+            const { k } = j,
+              m = (p, q, g, co) => c.muscle(p, q, g, flip(co, k));
+            const angle = (Math.atan2(j.hand[0] - j.elbow[0], j.hand[1] - j.elbow[1]) * 180) / Math.PI;
+            return (
+              segment(j.shoulder, j.elbow, 6.4, 5, c.skin) +
+              (isBack
+                ? m(j.shoulder, j.elbow, 'tri', [
+                    [0.2, 5.4],
+                    [0.5, 6],
+                    [0.95, 3],
+                    [0.95, -3],
+                    [0.5, -6],
+                    [0.2, -5],
+                  ])
+                : m(j.shoulder, j.elbow, 'bi', [
+                    [0.25, 4],
+                    [0.55, 5.6],
+                    [0.97, 2],
+                    [0.95, -3],
+                    [0.55, -5.6],
+                    [0.25, -4],
+                  ])) +
+              segment(j.elbow, j.hand, 4.8, 3, c.skin) +
+              m(j.elbow, j.hand, 'fo', [
+                [0.02, 3],
+                [0.2, 4.8],
+                [0.8, 2],
+                [0.8, -2],
+                [0.2, -4.6],
+                [0.02, -3],
+              ]) +
+              segment(j.hand, plus(j.hand, ray(angle + (pose.w || 0) * k, 8)), 3.4, 2.8, '#8dbdb0') +
+              m(j.shoulder, j.elbow, 'sh', [
+                [-0.22, 0],
+                [-0.08, 7.5],
+                [0.28, 7.2],
+                [0.48, 1],
+                [0.28, -6],
+                [-0.05, -7],
+              ])
+            );
+          };
+          const poly = (list, fill) => shapeOf(smooth(list.map(([t, x]) => at(t, x))), fill);
+          const pair = (g, list) =>
+            [1, -1]
+              .map((k) =>
+                poly(
+                  list.map(([t, x]) => [t, x * k]),
+                  c.tone(g),
+                ),
+              )
+              .join('');
+          const torso =
+            poly(
+              [
+                [-0.2, 0],
+                [-0.12, 13],
+                [0.1, 15.5],
+                [0.42, 12.5],
+                [0.8, 19],
+                [1.02, 17],
+                [1.1, 6],
+                [1.1, -6],
+                [1.02, -17],
+                [0.8, -19],
+                [0.42, -12.5],
+                [0.1, -15.5],
+                [-0.12, -13],
+              ],
+              c.skin,
+            ) +
+            (isBack
+              ? pair('lat', [
+                  [0.3, 2],
+                  [0.5, 12.5],
+                  [0.8, 18],
+                  [0.78, 8],
+                  [0.62, 2],
+                ]) +
+                pair('tr', [
+                  [0.58, 1],
+                  [0.82, 9],
+                  [1.0, 16],
+                  [1.16, 5],
+                  [1.18, 1],
+                ]) +
+                pair('low', [
+                  [0.02, 1],
+                  [0.08, 7],
+                  [0.36, 7.5],
+                  [0.46, 1.5],
+                ]) +
+                pair('gl', [
+                  [-0.24, 2],
+                  [-0.22, 12],
+                  [0, 14.5],
+                  [0.08, 6],
+                  [0, 1],
+                ])
+              : pair('tr', [
+                  [1.02, 4],
+                  [1.04, 14],
+                  [1.18, 5],
+                ]) +
+                pair('ch', [
+                  [0.68, 1],
+                  [0.66, 11],
+                  [0.8, 17],
+                  [0.98, 13],
+                  [0.98, 1],
+                ]) +
+                [0.5, 0.32, 0.12]
+                  .map((t) =>
+                    pair('abs', [
+                      [t, 1],
+                      [t, 7],
+                      [t + 0.14, 7.4],
+                      [t + 0.14, 1],
+                    ]),
+                  )
+                  .join('') +
+                pair('abs', [
+                  [0.05, 9],
+                  [0.3, 9],
+                  [0.56, 9.5],
+                  [0.56, 14],
+                  [0.3, 12.5],
+                  [0.08, 13],
+                ]));
+          const neck = segment(at(1.05, 0), at(1.28, 0), 5.5, 5, c.skin),
+            face = shapeOf(
+              smooth(
+                [
+                  [1.2, 0],
+                  [1.26, 5.4],
+                  [1.45, 9],
+                  [1.63, 8.2],
+                  [1.73, 0],
+                  [1.63, -8.2],
+                  [1.45, -9],
+                  [1.26, -5.4],
+                ].map(([t, x]) => at(t, x)),
+              ),
+              '#79a59a',
+            );
+          const armsBehind = pose.behind ? drawArm(L) + drawArm(R) : '';
+          return {
+            J: R,
+            K: L,
+            back: gear.back + armsBehind,
+            body:
+              (pose.legsLast ? '' : drawLeg(L) + drawLeg(R)) +
+              neck +
+              torso +
+              face +
+              (pose.legsLast ? drawLeg(L) + drawLeg(R) : ''),
+            front: gear.mid + (pose.behind ? '' : drawArm(L) + drawArm(R)) + gear.front,
+          };
+        }
+        const metal = '#c5e1d5',
+          padColor = '#2b6a62';
+        const rod = (p, q, w = 3, color = metal) =>
+          `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+        const disc = (p, r, color = '#89b7aa') =>
+          `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${color}" stroke="${outlineColor}" stroke-width="1.5"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="${outlineColor}"/>`;
+        function gearFor(list, J, K, pose, front) {
+          const out = { back: '', mid: '', front: '' };
+          const spot = (v) =>
+            Array.isArray(v)
+              ? v
+              : {
+                  hand: J.hand,
+                  hand2: K.hand,
+                  ankle: J.ankle,
+                  ankle2: K.ankle,
+                  knee: J.knee,
+                  knee2: K.knee,
+                  elbow: J.elbow,
+                  hip: J.hip,
+                  shoulder: J.shoulder,
+                  tip: plus(
+                    J.hand,
+                    ray(
+                      (Math.atan2(J.hand[0] - J.elbow[0], J.hand[1] - J.elbow[1]) * 180) / Math.PI + (pose.w || 0),
+                      11,
+                    ),
+                  ),
+                  wrist: J.elbow && mix(J.elbow, J.hand, 0.85),
+                  wrist2: K.elbow && mix(K.elbow, K.hand, 0.85),
+                }[v];
+          for (const [type, ...a] of list) {
+            if (type === 'pad') out.back += rod(a[0], a[1], a[2] || 10, padColor);
+            else if (type === 'frame') out.back += rod(a[0], a[1], a[2] || 4, '#2a5a54');
+            else if (type === 'box')
+              out.back += `<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="3" fill="${padColor}"/>`;
+            else if (type === 'cable') out.back += rod(a[0], spot(a[1]), 1.6) + disc(a[0], 4, '#2a5a54');
+            else if (type === 'cable+') out.front += rod(a[0], spot(a[1]), 1.6) + disc(a[0], 4, '#2a5a54');
+            else if (type === 'lever') out.back += rod(a[0], spot(a[1]), 5, '#4d8279') + disc(a[0], 5, '#2a5a54');
+            else if (type === 'plate') {
+              const p = plus(spot(a[0]), a[2] || [0, 0]);
+              out[a[3] || 'mid'] += disc(p, a[1] || 13);
+            } else if (type === 'db') {
+              for (const j of front ? [J, K] : [J]) {
+                const p = j.hand,
+                  dir =
+                    a[0] === 'v'
+                      ? [0, 1]
+                      : a[0] === 'h'
+                        ? [1, 0]
+                        : ray((Math.atan2(p[0] - j.elbow[0], p[1] - j.elbow[1]) * 180) / Math.PI + 90);
+                const q = plus(p, ray((Math.atan2(p[0] - j.elbow[0], p[1] - j.elbow[1]) * 180) / Math.PI, 4));
+                out.mid +=
+                  rod(plus(q, dir, -9), plus(q, dir, 9), 3) +
+                  rod(plus(q, dir, -9), plus(q, dir, -6), 11, '#89b7aa') +
+                  rod(plus(q, dir, 9), plus(q, dir, 6), 11, '#89b7aa');
+              }
+            } else if (type === 'bell') {
+              const p = plus(spot(a[0] || 'hand'), ray(pose.A ? pose.A[1] : 0, 14));
+              out.mid += rod(spot(a[0] || 'hand'), p, 5) + disc(p, 8);
+            } else if (type === 'bar') {
+              const y = a[1] || 0;
+              const p = plus(mix(J.hand, K.hand, 0.5), [0, y]),
+                half = a[0] || 60;
+              out[a[3] || 'mid'] +=
+                rod(plus(p, [-half, 0]), plus(p, [half, 0]), 3.5) +
+                (a[2]
+                  ? [-1, 1]
+                      .map((k) =>
+                        rod(plus(p, [k * half * 0.86, -a[2]]), plus(p, [k * half * 0.86, a[2]]), 7, '#89b7aa'),
+                      )
+                      .join('')
+                  : '');
+            } else if (type === 'fixedbar') out.back += rod(a[0], a[1], 4.5);
+            else if (type === 'roll') out.front += disc(plus(spot(a[0]), a[1] || [0, 0]), a[2] || 6, padColor);
+            else if (type === 'platform') {
+              const p = plus(spot('ankle'), a[1] || [0, 0]),
+                d = ray(a[0], 24);
+              out.back += rod(plus(p, d), plus(p, d, -1), 7, '#89b7aa');
+            } else if (type === 'band') out.front += rod(spot(a[0]), spot(a[1]), 3, '#ffd27e');
+          }
+          return out;
+        }
+        function drawMove(move, t) {
+          const { a, b, gear = [], view = 's' } = move.motion,
+            pose = {};
+          for (const k of Object.keys(a)) pose[k] = b[k] === undefined ? a[k] : mix(a[k], b[k], t);
+          for (const k of Object.keys(b)) if (a[k] === undefined) pose[k] = b[k];
+          const none = { back: '', mid: '', front: '' };
+          const draw = (g) => (view === 's' ? sideFigure(move, pose, g) : frontFigure(move, pose, g, view === 'b'));
+          const first = draw(none),
+            g = gearFor(gear, first.J, first.K, pose, view !== 's'),
+            out = draw(g);
+          const turned = move.motion.turn
+            ? ` transform="rotate(${move.motion.turn} 150 130) translate(${move.motion.move || '0 0'})"`
+            : '';
+          return `<line x1="20" y1="215.5" x2="280" y2="215.5" stroke="#2f665f" stroke-width="3" stroke-linecap="round"/><g${turned}>${out.back}${out.body}${out.front}</g>`;
+        }
+        const stand = { h: [150, 127], t: 180, F: [150, 208] };
+        const seated = { h: [125, 160], t: 180, F: [166, 208] };
+        const chair = [
+          ['pad', [112, 173], [142, 173]],
+          ['frame', [126, 176], [126, 212]],
+        ];
+        const chairBack = [...chair, ['pad', [109, 165], [109, 118]]];
+        const lying = { h: [165, 150], t: 270, F: [205, 208] };
+        const bench = [
+          ['pad', [95, 165], [178, 165]],
+          ['frame', [106, 168], [106, 212]],
+          ['frame', [168, 168], [168, 212]],
+        ];
+        const incline = { h: [165, 160], t: 225, F: [205, 208] };
+        const inclineBench = [
+          ['pad', [152, 167], [108, 123]],
+          ['pad', [160, 174], [186, 174]],
+          ['frame', [160, 176], [160, 212]],
+        ];
+        const front = { h: [150, 127], A: [6, 10], L: [5, 3], shs: 0.94 };
+        const frontSeat = { h: [150, 165], A: [6, 10], L: [30, 2], ths: 0.4, shs: 0.66 };
+        const stool = [
+          ['box', 128, 176, 44, 9],
+          ['frame', [150, 184], [150, 213]],
+        ];
+        const plank = { h: [133, 175], t: 109.5, F: [56, 202], W: [180, 206], ft: 40 };
+        const tower = (x, y) => [['frame', [x, 212], [x, y]]];
+        const motions = {
+          benchPress: { a: { ...lying, W: [115, 97] }, b: { W: [119, 133] }, gear: [...bench, ['plate', 'hand', 15]] },
+          benchDumbbell: { a: { ...lying, W: [115, 97] }, b: { W: [120, 135] }, gear: [...bench, ['db', 'h']] },
+          closeBench: { a: { ...lying, W: [116, 97] }, b: { W: [126, 134] }, gear: [...bench, ['plate', 'hand', 15]] },
+          inclineSmith: {
+            a: { ...incline, W: [131, 72] },
+            b: { W: [131, 107] },
+            gear: [...inclineBench, ['frame', [131, 212], [131, 30]], ['plate', 'hand', 13]],
+          },
+          inclineBar: {
+            a: { ...incline, W: [131, 72] },
+            b: { W: [137, 108] },
+            gear: [...inclineBench, ['plate', 'hand', 14]],
+          },
+          inclineDumbbell: {
+            a: { ...incline, W: [131, 72] },
+            b: { W: [138, 110] },
+            gear: [...inclineBench, ['db', 'h']],
+          },
+          declinePress: {
+            a: { h: [172, 142], t: 283, F: [214, 178], W: [121, 101] },
+            b: { W: [130, 136] },
+            gear: [
+              ['pad', [178, 156], [102, 171]],
+              ['frame', [122, 172], [122, 212]],
+              ['frame', [170, 162], [170, 212]],
+              ['roll', [214, 170]],
+              ['plate', 'hand', 14],
+            ],
+          },
+          chestMachine: {
+            a: { ...seated, W: [146, 122] },
+            b: { W: [179, 118] },
+            gear: [...chairBack, ['lever', [172, 40], 'hand']],
+          },
+          fly: {
+            view: 'f',
+            a: { ...frontSeat, W: [70, 118], al: 1, eb: -1 },
+            b: { W: [4, 124], al: 0.62 },
+            gear: [...stool, ['pad', [150, 60], [150, 172], 16]],
+          },
+          cableFly: {
+            view: 'f',
+            a: { ...front, W: [66, 84], al: 1, eb: -1 },
+            b: { W: [4, 122], al: 0.85 },
+            gear: [
+              ['cable', [32, 40], 'hand2'],
+              ['cable', [268, 40], 'hand'],
+            ],
+          },
+          lowCableFly: {
+            view: 'f',
+            a: { ...front, W: [52, 120], al: 1, eb: -1 },
+            b: { W: [4, 74], al: 0.7 },
+            gear: [
+              ['cable', [32, 206], 'hand2'],
+              ['cable', [268, 206], 'hand'],
+            ],
+          },
+          dumbbellFly: {
+            view: 'f',
+            a: { h: [150, 150], L: [30, 2], ths: 0.4, W: [70, 104], al: 1, eb: -1 },
+            b: { W: [5, 92], al: 0.7 },
+            gear: [
+              ['pad', [150, 78], [150, 166], 30],
+              ['db', 'v'],
+            ],
+          },
+          pushUp: { a: plank, b: { h: [138, 193], t: 95 }, gear: [] },
+          inclinePushUp: {
+            a: { h: [130, 150], t: 129, F: [73, 203], W: [185, 164], ft: 60 },
+            b: { h: [138, 160], t: 123 },
+            gear: [['box', 172, 171, 50, 43]],
+          },
+          dip: {
+            a: { h: [146, 126], t: 172, W: [152, 131], L: [8, -75], fr: 1, fo: -40 },
+            b: { h: [137, 158], t: 158 },
+            gear: [
+              ['frame', [152, 212], [152, 134]],
+              ['fixedbar', [132, 134], [176, 134]],
+            ],
+          },
+          benchDip: {
+            a: { h: [138, 160], t: 182, W: [118, 163], F: [208, 206], ft: 130 },
+            b: { h: [140, 192], t: 180 },
+            gear: [['box', 72, 168, 50, 46]],
+          },
+          lateral: { view: 'f', a: front, b: { A: [86, 82] }, gear: [['db', 'x']] },
+          cableLateral: {
+            view: 'f',
+            a: { ...front, A2: [6, 10] },
+            b: { A: [86, 82], A2: [6, 10] },
+            gear: [['cable', [60, 206], 'wrist']],
+          },
+          shoulderPress: {
+            view: 'f',
+            a: { ...frontSeat, A: [72, 176] },
+            b: { A: [160, 184] },
+            gear: [...stool, ['db', 'h']],
+          },
+          machineShoulder: {
+            view: 'f',
+            a: { ...frontSeat, A: [72, 176] },
+            b: { A: [160, 184] },
+            gear: [...stool, ['pad', [150, 60], [150, 172], 16], ['bar', 62]],
+          },
+          overheadPress: { a: { ...stand, W: [160, 72] }, b: { W: [152, 23] }, gear: [['plate', 'hand', 14]] },
+          arnold: {
+            view: 'f',
+            a: { ...frontSeat, W: [12, 104], al: 0.8 },
+            b: { W: [26, 62], al: 1 },
+            gear: [...stool, ['db', 'h']],
+          },
+          frontRaise: { a: { ...stand, A: [6, 12] }, b: { A: [88, 92] }, gear: [['db', 'h']] },
+          uprightRow: { view: 'f', a: { ...front, W: [11, 131] }, b: { W: [13, 88] }, gear: [['bar', 42, 4, 9]] },
+          rearDeck: {
+            view: 'b',
+            a: { ...frontSeat, W: [10, 122], al: 0.6 },
+            b: { W: [72, 114], al: 1 },
+            gear: [...stool, ['pad', [150, 95], [150, 172], 16]],
+          },
+          rearFly: {
+            view: 'b',
+            a: { h: [150, 134], L: [12, -4], shs: 0.8, W: [10, 134], al: 1 },
+            b: { W: [72, 92] },
+            gear: [['db', 'h']],
+          },
+          facePull: {
+            a: { ...stand, t: 184, W: [202, 66], eb: 1 },
+            b: { W: [164, 56] },
+            gear: [...tower(262, 30), ['cable', [260, 58], 'hand']],
+          },
+          shrug: { view: 'f', a: { ...front, sh: -1 }, b: { sh: 9 }, gear: [['db', 'v']] },
+          barShrug: {
+            view: 'f',
+            a: { ...front, W: [24, 131], sh: -1 },
+            b: { W: [24, 121], sh: 9 },
+            gear: [['bar', 66, 4, 14]],
+          },
+          pushdown: {
+            a: { ...stand, t: 173, A: [4, 122] },
+            b: { A: [2, 8] },
+            gear: [...tower(212, 20), ['cable', [208, 28], 'hand']],
+          },
+          cablePushdownFront: {
+            view: 'f',
+            a: { ...front, A: [6, 150], A2: [6, 10] },
+            b: { A: [8, 12], A2: [6, 10] },
+            gear: [['cable', [190, 26], 'wrist']],
+          },
+          overheadExtension: {
+            a: { ...stand, t: 168, F: [150, 208], A: [158, 292] },
+            b: { A: [152, 146] },
+            gear: [...tower(52, 60), ['cable', [56, 74], 'hand']],
+          },
+          dumbbellOverhead: { a: { ...seated, A: [172, 300] }, b: { A: [174, 178] }, gear: [...chair, ['db', 'x']] },
+          skullCrusher: {
+            a: { ...lying, A: [186, 186] },
+            b: { A: [198, 292] },
+            gear: [...bench, ['plate', 'hand', 10]],
+          },
+          tricepsKickback: {
+            a: { h: [128, 136], t: 118, F: [146, 208], A: [-68, 14] },
+            b: { A: [-72, -78] },
+            gear: [['db', 'x']],
+          },
+          chestRow: {
+            a: { ...seated, t: 170, W: [186, 122] },
+            b: { W: [142, 128] },
+            gear: [
+              ...chair,
+              ['pad', [151, 122], [144, 160], 9],
+              ['frame', [150, 160], [166, 212]],
+              ['lever', [196, 206], 'hand'],
+            ],
+          },
+          machineRow: {
+            a: { ...seated, t: 176, W: [181, 124] },
+            b: { W: [137, 130] },
+            gear: [...chair, ['pad', [147, 118], [145, 156], 9], ['lever', [188, 206], 'hand']],
+          },
+          cableRow: {
+            a: { h: [112, 176], t: 162, F: [178, 186], W: [181, 134], ft: 160 },
+            b: { t: 186, W: [129, 146] },
+            gear: [
+              ['pad', [92, 190], [142, 190]],
+              ['frame', [116, 194], [116, 212]],
+              ['frame', [190, 212], [196, 168], 7],
+              ['cable', [252, 142], 'hand'],
+            ],
+          },
+          wideCableRow: {
+            a: { h: [112, 176], t: 162, F: [178, 186], W: [181, 130], ft: 160 },
+            b: { t: 186, W: [131, 136], eb: -1 },
+            gear: [
+              ['pad', [92, 190], [142, 190]],
+              ['frame', [116, 194], [116, 212]],
+              ['frame', [190, 212], [196, 168], 7],
+              ['cable', [252, 142], 'hand'],
+              ['plate', 'hand', 5],
+            ],
+          },
+          barbellRow: {
+            a: { h: [126, 137], t: 118, F: [146, 208], A: [2, 0] },
+            b: { A: [-62, 28] },
+            gear: [['plate', 'hand', 14]],
+          },
+          tBarRow: {
+            a: { h: [126, 137], t: 124, F: [146, 208], W: [176, 166] },
+            b: { W: [158, 138] },
+            gear: [
+              ['lever', [60, 210], 'hand'],
+              ['plate', 'hand', 14, [10, 4]],
+            ],
+          },
+          dumbbellRow: {
+            a: { h: [118, 138], t: 106, F: [128, 208], A: [4, 2], W2: [196, 170], L2: [22, -84] },
+            b: { A: [-68, 10] },
+            gear: [
+              ['pad', [92, 182], [212, 182]],
+              ['frame', [104, 186], [104, 212]],
+              ['frame', [200, 186], [200, 212]],
+              ['db', 'h'],
+            ],
+          },
+          invertedRow: {
+            a: { h: [148, 183], t: 258, F: [228, 203], W: [103, 119], ft: 160 },
+            b: { h: [154, 166], t: 243 },
+            gear: [
+              ['frame', [100, 212], [100, 116]],
+              ['plate', [103, 118], 5],
+            ],
+          },
+          pulldown: {
+            view: 'b',
+            a: { ...frontSeat, W: [44, 66], eb: -1 },
+            b: { W: [38, 106] },
+            gear: [...stool, ['cable', [150, 14], [150, 40]], ['bar', 66]],
+          },
+          closePulldown: {
+            a: { ...seated, t: 184, W: [140, 58] },
+            b: { t: 194, W: [140, 116] },
+            gear: [
+              ...chair,
+              ['pad', [146, 146], [164, 146], 9],
+              ...tower(212, 14),
+              ['frame', [212, 14], [142, 14]],
+              ['cable', [142, 18], 'hand'],
+            ],
+          },
+          straightPulldown: {
+            a: { ...stand, t: 164, A: [128, 132] },
+            b: { t: 172, A: [18, 22] },
+            gear: [...tower(256, 20), ['cable', [252, 28], 'hand']],
+          },
+          pullUp: {
+            view: 'b',
+            a: { h: [150, 144], W: [38, 40], L: [3, -14], shs: 0.6, eb: -1 },
+            b: { h: [150, 104] },
+            gear: [['fixedbar', [84, 36], [216, 36]]],
+          },
+          chinUp: {
+            view: 'f',
+            a: { h: [150, 146], W: [17, 40], L: [3, -14], shs: 0.6, eb: -1 },
+            b: { h: [150, 106] },
+            gear: [['fixedbar', [84, 36], [216, 36]]],
+          },
+          assistedPullUp: {
+            view: 'b',
+            a: { h: [150, 144], W: [38, 40], L: [6, 2], ths: 1, shs: 0.35, eb: -1 },
+            b: { h: [150, 104] },
+            gear: [
+              ['fixedbar', [84, 36], [216, 36]],
+              ['platform', 90, [-12, 12]],
+            ],
+          },
+          pullover: { a: { ...lying, A: [184, 188] }, b: { A: [262, 268] }, gear: [...bench, ['db', 'v']] },
+          curl: { a: { ...stand, A: [2, 10] }, b: { A: [12, 146] }, gear: [['db', 'h']] },
+          barCurl: { a: { ...stand, A: [2, 10] }, b: { A: [12, 146] }, gear: [['plate', 'hand', 11]] },
+          hammerCurl: { a: { ...stand, A: [2, 10] }, b: { A: [12, 142] }, gear: [['db', 'x']] },
+          cableCurl: {
+            a: { ...stand, A: [2, 14] },
+            b: { A: [10, 142] },
+            gear: [...tower(232, 120), ['cable', [228, 206], 'hand']],
+          },
+          bayesianCurl: {
+            a: { ...stand, t: 176, A: [-28, -22] },
+            b: { A: [-16, 122] },
+            gear: [...tower(66, 60), ['cable', [70, 200], 'hand']],
+          },
+          preacherCurl: {
+            a: { ...seated, t: 170, A: [44, 48] },
+            b: { A: [44, 168] },
+            gear: [
+              ...chair,
+              ['pad', [146, 132], [172, 160], 9],
+              ['frame', [160, 150], [160, 212]],
+              ['plate', 'hand', 9],
+            ],
+          },
+          inclineCurl: {
+            a: { h: [140, 160], t: 214, F: [182, 208], A: [0, 6] },
+            b: { A: [6, 134] },
+            gear: [
+              ['pad', [130, 170], [96, 118]],
+              ['pad', [136, 174], [160, 174]],
+              ['frame', [138, 176], [138, 212]],
+              ['db', 'h'],
+            ],
+          },
+          concentrationCurl: {
+            a: { h: [120, 160], t: 142, F: [166, 208], A: [14, 6] },
+            b: { A: [14, 140] },
+            gear: [...chair, ['db', 'h']],
+          },
+          spiderCurl: {
+            a: { h: [120, 158], t: 128, F: [88, 206], A: [0, 6] },
+            b: { A: [6, 134] },
+            gear: [
+              ['pad', [126, 170], [170, 134]],
+              ['frame', [150, 154], [150, 212]],
+              ['plate', 'hand', 9],
+            ],
+          },
+          wristCurl: {
+            a: { h: [112, 160], t: 152, F: [156, 208], W: [166, 150], w: -50 },
+            b: { w: 48 },
+            gear: [
+              ['pad', [98, 173], [130, 173]],
+              ['frame', [114, 176], [114, 212]],
+              ['pad', [142, 160], [160, 160], 8],
+              ['plate', 'tip', 8],
+            ],
+          },
+          wristExtension: {
+            a: { h: [112, 160], t: 152, F: [156, 208], W: [166, 150], w: -44 },
+            b: { w: 44 },
+            gear: [
+              ['pad', [98, 173], [130, 173]],
+              ['frame', [114, 176], [114, 212]],
+              ['pad', [142, 160], [160, 160], 8],
+              ['plate', 'tip', 6],
+            ],
+          },
+          reverseCurl: {
+            a: { ...stand, A: [2, 10], w: 0 },
+            b: { A: [10, 128], w: -10 },
+            gear: [['plate', 'hand', 10]],
+          },
+          walk: {
+            a: { h: [150, 129], t: 178, F: [172, 208], F2: [126, 205], A: [2, 4], A2: [2, 4] },
+            b: { F: [126, 205], F2: [172, 208] },
+            gear: [['db', 'h']],
+          },
+          deadHang: {
+            view: 'f',
+            a: { h: [150, 143], W: [22, 40], L: [3, 2], shs: 0.6, eb: -1 },
+            b: { h: [150, 141] },
+            gear: [['fixedbar', [84, 36], [216, 36]]],
+          },
+          cableCrunch: {
+            a: { h: [128, 167], t: 164, L: [4, -88], S: [14, -14], fr: 1, fo: -80, eb: -1 },
+            b: { t: 108 },
+            gear: [...tower(232, 20), ['cable', [224, 28], 'hand']],
+          },
+          machineCrunch: {
+            a: { ...seated, t: 186, S: [15, -10] },
+            b: { t: 140 },
+            gear: [...chair, ['lever', [96, 150], 'hand']],
+          },
+          kneeRaise: {
+            a: { h: [150, 136], t: 180, W: [152, 32], L: [5, -38], fr: 1, fo: -50 },
+            b: { L: [98, 12] },
+            gear: [['plate', [152, 28], 5]],
+          },
+          legRaiseHang: {
+            a: { h: [150, 136], t: 180, W: [152, 32], L: [5, -30], fr: 1, fo: -50 },
+            b: { L: [88, 92] },
+            gear: [['plate', [152, 28], 5]],
+          },
+          deadBug: {
+            a: { h: [165, 200], t: 270, A: [180, 180], A2: [180, 180], L: [180, 92], L2: [180, 92], fr: 1 },
+            b: { A: [262, 262], A2: [180, 180], L: [180, 92], L2: [98, 94] },
+            gear: [],
+          },
+          twist: {
+            view: 'f',
+            a: { h: [150, 170], both: [-40, 152], L: [38, 10], ths: 0.45, shs: 0.6, lean: -5 },
+            b: { both: [40, 152], lean: 5 },
+            gear: [['roll', 'hand', [0, 6], 9]],
+          },
+          sitUp: {
+            a: { h: [146, 200], t: 268, F: [194, 206], S: [-14, -10], eb: 1 },
+            b: { t: 196, S: [2, -20] },
+            gear: [],
+          },
+          crunch: {
+            a: { h: [146, 200], t: 268, F: [194, 206], S: [-14, -10], eb: 1 },
+            b: { t: 248, S: [-12, -14] },
+            gear: [],
+          },
+          lyingLegRaise: {
+            a: { h: [150, 200], t: 270, A: [84, 88], L: [94, 94], fr: 1, fo: -40 },
+            b: { L: [176, 178] },
+            gear: [],
+          },
+          plankHold: {
+            a: { h: [128, 181], t: 101, F: [48, 203], A: [0, 88], ft: 40 },
+            b: { h: [128, 178.5], t: 102.5 },
+            gear: [],
+          },
+          sidePlank: {
+            view: 'f',
+            a: { h: [150, 130], A: [90, 178], A2: [8, 30], L: [2, 1], lean: 0 },
+            b: { lean: 2 },
+            turn: 74,
+            move: '51 4',
+            gear: [],
+          },
+          abWheel: {
+            a: { h: [96, 166], t: 142, L: [-3, -88], W: [150, 200], fr: 1, fo: -80 },
+            b: { h: [122, 178], t: 106, L: [-46, -88], W: [214, 200] },
+            gear: [['plate', 'hand', 10]],
+          },
+          climber: {
+            a: { ...plank, L: [118, -16], L2: [-73, -70], F: undefined, ft: 40 },
+            b: { L: [-73, -70], L2: [118, -16] },
+            gear: [],
+          },
+          woodchop: {
+            view: 'f',
+            a: { ...front, both: [48, 48], lean: 4, L: [12, 4] },
+            b: { both: [-34, 138], lean: -6 },
+            gear: [['cable', [262, 24], 'hand']],
+          },
+          sideBend: {
+            view: 'f',
+            a: { ...front, A2: [6, 10], lean: -4 },
+            b: { lean: 22, A2: [6, 10] },
+            gear: [['db', 'v']],
+          },
+          pallof: { a: { ...stand, W: [164, 92], t: 178 }, b: { W: [204, 92] }, gear: [['plate', 'hand', 4]] },
+          legPress: {
+            a: { h: [108, 180], t: 232, F: [165, 125], ft: 222, A: [30, 40] },
+            b: { F: [142, 150] },
+            gear: [
+              ['pad', [98, 190], [60, 160]],
+              ['pad', [102, 194], [128, 194]],
+              ['frame', [120, 212], [232, 100]],
+              ['platform', 225, [6, -6]],
+            ],
+          },
+          legPressCalf: {
+            a: { h: [108, 180], t: 232, F: [161, 121], ft: 236, A: [30, 40] },
+            b: { F: [167, 127], ft: 188 },
+            gear: [
+              ['pad', [98, 190], [60, 160]],
+              ['pad', [102, 194], [128, 194]],
+              ['frame', [120, 212], [232, 100]],
+              ['frame', [151, 96], [182, 126], 7],
+            ],
+          },
+          legExtension: {
+            a: { ...seated, t: 190, L: [90, 2], fr: 1, A: [14, 14] },
+            b: { L: [90, 82] },
+            gear: [...chairBack, ['lever', [170, 160], 'ankle'], ['roll', 'ankle', [6, -4]]],
+          },
+          lyingCurl: {
+            a: { h: [142, 152], t: 92, L: [-88, -86], fr: 1, W: [214, 176], eb: 1 },
+            b: { L: [-88, -188] },
+            gear: [
+              ['pad', [84, 167], [206, 167]],
+              ['frame', [100, 170], [100, 212]],
+              ['frame', [190, 170], [190, 212]],
+              ['roll', 'ankle', [0, -9]],
+            ],
+          },
+          seatedCurl: {
+            a: { ...seated, t: 190, L: [90, 76], fr: 1, A: [14, 14] },
+            b: { L: [90, -28] },
+            gear: [
+              ...chairBack,
+              ['pad', [150, 144], [164, 144], 8],
+              ['lever', [170, 160], 'ankle'],
+              ['roll', 'ankle', [-4, 8]],
+            ],
+          },
+          standingCurl: {
+            a: { ...stand, t: 172, L: [4, 0], F2: [150, 208], W: [186, 116], fr: 1 },
+            b: { L: [2, -96] },
+            gear: [
+              ['frame', [190, 212], [190, 100]],
+              ['roll', 'ankle', [-8, 0]],
+            ],
+          },
+          hinge: { a: { ...stand, A: [4, 2] }, b: { h: [124, 134], t: 108, A: [0, 0] }, gear: [['plate', 'hand', 14]] },
+          singleHinge: {
+            a: { ...stand, A: [4, 2], L2: [-4, -8] },
+            b: { h: [144, 132], t: 102, A: [0, 0], L2: [-78, -82] },
+            gear: [['db', 'h']],
+          },
+          goodMorning: {
+            a: { ...stand, S: [-4, 2] },
+            b: { h: [124, 134], t: 112, S: [-3, -4] },
+            gear: [['plate', 'shoulder', 14, [-4, -4], 'front']],
+          },
+          deadlift: {
+            a: { h: [122, 160], t: 130, F: [146, 208], A: [0, 0] },
+            b: { h: [148, 127], t: 181, A: [4, 2] },
+            gear: [['plate', 'hand', 19]],
+          },
+          sumo: {
+            view: 'f',
+            a: { h: [150, 160], W: [12, 178], L: [58, 6], ths: 0.95, shs: 0.62, lean: 0 },
+            b: { h: [150, 134], W: [12, 138], L: [26, 14], shs: 0.9 },
+            gear: [['bar', 88, 4, 17]],
+          },
+          pullThrough: {
+            a: { h: [122, 136], t: 112, F: [150, 208], A: [-28, -34] },
+            b: { h: [150, 127], t: 181, A: [8, 4] },
+            gear: [...tower(40, 120), ['cable', [44, 196], 'hand']],
+          },
+          swing: {
+            a: { h: [122, 138], t: 118, F: [150, 208], A: [-34, -40] },
+            b: { h: [150, 127], t: 182, A: [84, 86] },
+            gear: [['bell', 'hand']],
+          },
+          nordic: {
+            a: { h: [131, 165], t: 178, F: [90, 206], S: [16, 24], ft: -80 },
+            b: { h: [163, 180], t: 128, S: [22, 20] },
+            gear: [
+              ['roll', [88, 196], [0, 0], 7],
+              ['pad', [122, 213], [142, 213], 5],
+            ],
+          },
+          hipThrust: {
+            a: { h: [132, 180], t: 236, F: [184, 208], W: [130, 170] },
+            b: { h: [140, 151], t: 270, W: [138, 141] },
+            gear: [
+              ['box', 58, 162, 40, 52],
+              ['plate', 'hip', 16, [0, -14]],
+            ],
+          },
+          bridge: {
+            a: { h: [146, 201], t: 270, F: [186, 206], A: [84, 88] },
+            b: { h: [142, 179], t: 292, A: [84, 88] },
+            gear: [],
+          },
+          kickback: {
+            a: { ...stand, t: 158, L: [8, 2], F2: [152, 208], W: [200, 118], fr: 1 },
+            b: { L: [-42, -46] },
+            gear: [
+              ['frame', [212, 212], [212, 104]],
+              ['cable', [214, 206], 'ankle'],
+            ],
+          },
+          backExtension: {
+            a: { h: [142, 132], t: 134, F: [86, 192], S: [12, 14], ft: 110 },
+            b: { t: 62, S: [2, 14] },
+            gear: [
+              ['pad', [150, 144], [134, 158], 11],
+              ['frame', [140, 154], [140, 212]],
+              ['frame', [140, 206], [78, 206]],
+              ['roll', [80, 184]],
+            ],
+          },
+          floorExtension: {
+            a: { h: [142, 203], t: 92, L: [-90, -90], A: [96, 96], fr: 1, fo: -60 },
+            b: { t: 106, L: [-100, -104], A: [108, 106] },
+            gear: [],
+          },
+          birdDog: {
+            a: { h: [120, 160], t: 96, L: [0, -88], L2: [0, -88], A: [0, 0], A2: [0, 0], fr: 1, fo: -80 },
+            b: { L: [0, -88], L2: [-86, -88], A: [92, 94], A2: [0, 0] },
+            gear: [],
+          },
+          adductor: {
+            view: 'f',
+            a: { ...frontSeat, L: [68, 4], ths: 0.8, A: [14, 6] },
+            b: { L: [18, 2] },
+            gear: [...stool, ['roll', 'knee', [-9, 0], 6], ['roll', 'knee2', [9, 0], 6]],
+          },
+          abductor: {
+            view: 'f',
+            a: { ...frontSeat, L: [18, 2], ths: 0.8, A: [14, 6] },
+            b: { L: [68, 4] },
+            gear: [...stool, ['roll', 'knee', [9, 0], 6], ['roll', 'knee2', [-9, 0], 6]],
+          },
+          cableAdduction: {
+            view: 'f',
+            a: { ...front, L: [30, 28], L2: [3, 2] },
+            b: { L: [-9, -9], L2: [3, 2] },
+            gear: [['cable', [268, 206], 'ankle']],
+          },
+          cableAbduction: {
+            view: 'f',
+            a: { ...front, L: [-6, -6], L2: [3, 2] },
+            b: { L: [34, 32], L2: [3, 2] },
+            gear: [['cable+', [34, 206], 'ankle']],
+          },
+          sideAdduction: {
+            view: 'f',
+            a: { h: [150, 130], A: [160, 172], A2: [10, 14], L: [0, 0], L2: [34, 4] },
+            b: { L: [-18, -18], L2: [34, 4] },
+            turn: 88,
+            move: '59 0',
+            gear: [],
+          },
+          sideAbduction: {
+            view: 'f',
+            a: { h: [150, 130], A: [160, 172], A2: [10, 14], L: [0, 0], L2: [2, 0] },
+            b: { L: [0, 0], L2: [36, 34] },
+            turn: 88,
+            move: '59 0',
+            gear: [],
+          },
+          bandWalk: {
+            view: 'f',
+            a: { h: [142, 138], W: [4, 98], al: 0.7, L: [16, -6], ths: 0.9 },
+            b: { h: [158, 138], L: [30, 2] },
+            gear: [['band', 'knee', 'knee2']],
+          },
+          squat: {
+            a: { ...stand, S: [-4, 3] },
+            b: { h: [120, 170], t: 146, S: [-2, 0] },
+            gear: [['plate', 'shoulder', 16, [-7, -5], 'front']],
+          },
+          bodySquat: { a: { ...stand, A: [20, 30] }, b: { h: [120, 170], t: 146, A: [88, 92] }, gear: [] },
+          frontSquat: {
+            a: { ...stand, S: [15, -6] },
+            b: { h: [126, 172], t: 160, S: [15, -6] },
+            gear: [['plate', 'shoulder', 16, [11, -5], 'front']],
+          },
+          gobletSquat: { a: { ...stand, S: [16, 14] }, b: { h: [124, 172], t: 156, S: [16, 14] }, gear: [['db', 'v']] },
+          hackSquat: {
+            a: { h: [146, 134], t: 206, F: [182, 202], S: [14, -4] },
+            b: { h: [162, 168], F: [182, 202] },
+            gear: [
+              ['pad', [152, 156], [108, 66], 9],
+              ['frame', [184, 212], [116, 60]],
+              ['pad', [170, 211], [208, 211], 7],
+            ],
+          },
+          smithSquat: {
+            a: { ...stand, F: [162, 208], S: [-4, 3] },
+            b: { h: [138, 170], t: 164 },
+            gear: [
+              ['frame', [140, 212], [140, 24]],
+              ['plate', 'shoulder', 14, [-7, -5], 'front'],
+            ],
+          },
+          splitSquat: {
+            a: { h: [146, 131], t: 176, F: [176, 208], F2: [92, 172], ft2: 40, A: [2, 4] },
+            b: { h: [146, 163], t: 168, A: [0, 2] },
+            gear: [
+              ['box', 60, 180, 44, 34],
+              ['db', 'h'],
+            ],
+          },
+          lunge: {
+            a: { h: [146, 130], t: 180, F: [178, 208], F2: [116, 202], ft2: 50, A: [2, 4] },
+            b: { h: [146, 164], t: 178 },
+            gear: [['db', 'h']],
+          },
+          stepUp: {
+            a: { h: [140, 131], t: 170, F: [178, 168], F2: [136, 208], A: [2, 4] },
+            b: { h: [178, 88], t: 180, F2: [170, 166] },
+            gear: [
+              ['box', 154, 176, 64, 38],
+              ['db', 'h'],
+            ],
+          },
+          wallSit: {
+            a: { h: [112, 168], t: 180, F: [154, 208], A: [6, 8] },
+            b: { h: [112, 166.5] },
+            gear: [['frame', [98, 212], [98, 60], 6]],
+          },
+          standingCalf: {
+            a: { h: [150, 124], t: 180, F: [150, 204], ft: 104, A: [2, 6] },
+            b: { h: [153, 110], F: [155, 191], ft: 44 },
+            gear: [
+              ['box', 156, 207, 34, 8],
+              ['db', 'h'],
+            ],
+          },
+          seatedCalf: {
+            a: { h: [118, 156], t: 180, F: [160, 199], ft: 104, W: [150, 146] },
+            b: { F: [161, 187], ft: 56 },
+            gear: [
+              ['pad', [104, 169], [134, 169]],
+              ['frame', [118, 172], [118, 212]],
+              ['box', 166, 206, 34, 9],
+              ['roll', 'knee', [-6, -13], 7],
+            ],
+          },
+        };
+        const list =
+          `ch|Bench Press|benchPress|Ligg med ögonen under stången. Sänk den till mitten av bröstet och pressa rakt upp.|Dra ihop skulderbladen och håll fötterna i golvet.
+ch|Incline Smith Machine Press|inclineSmith|Ställ bänken i 30–45°. Sänk stången till övre bröstet och pressa upp.|Placera bänken så att stången landar precis under nyckelbenen.
+ch|Incline Bench Press|inclineBar|Ligg på en lutad bänk. Sänk stången till övre bröstet och pressa upp.|Håll skulderbladen ihop genom hela lyftet.
+ch|Incline Dumbbell Press|inclineDumbbell|Håll hantlarna vid övre bröstet och pressa upp tills armarna är nästan raka.|Låt armbågarna peka snett nedåt, inte rakt ut.
+ch|Flat Machine Chest Press|chestMachine|Sitt med handtagen i brösthöjd. Pressa fram och släpp tillbaka långsamt.|Håll ryggen mot stödet och axlarna nere.
+ch|Decline Bench Press|declinePress|Lås fast benen. Sänk stången till nedre bröstet och pressa upp.|Ta hjälp av någon när du lyfter av och på stången.
+ch|Dumbbell Chest Press|benchDumbbell|Pressa hantlarna från bröstets sidor till raka armar.|Sänk lika djupt på båda sidor.
+ch|Dumbbell Fly|dumbbellFly|Öppna armarna åt sidorna med lätt böjda armbågar och för ihop dem igen.|Stanna när du känner en lagom stretch i bröstet.
+ch|Pec Deck Fly|fly|Sitt med armarna ut åt sidorna. För ihop handtagen framför bröstet.|Kläm ihop bröstet en sekund innan du öppnar.
+ch|Cable Fly|cableFly|Stå mellan kablarna. För ihop händerna framför dig i en båge.|Behåll samma lilla böj i armbågarna hela vägen.
+ch|Low-To-High Cable Fly|lowCableFly|Börja med händerna lågt. För dem uppåt och ihop framför bröstet.|Lyft med bröstet, inte genom att dra upp axlarna.
+ch|Push-Up|pushUp|Håll kroppen rak. Sänk bröstet mot golvet och tryck upp.|Spänn magen så att höften inte sjunker.
+ch|Incline Push-Up|inclinePushUp|Sätt händerna på en bänk. Sänk bröstet mot kanten och tryck upp.|Högre bänk gör övningen lättare.
+ch|Chest Dip|dip|Luta dig framåt. Sänk dig tills överarmarna är ungefär vågräta och tryck upp.|Gå inte djupare än axlarna klarar utan obehag.
+sh|Cable Cuff Lateral Raise|cableLateral|Fäst manschetten vid handleden. Lyft armen åt sidan till axelhöjd.|Led rörelsen med armbågen och sänk långsamt.
+sh|Lateral Raise|lateral|Lyft hantlarna åt sidorna till axelhöjd och sänk långsamt.|Böj armbågarna lite och undvik att gunga.
+sh|Cable Lateral Raise|cableLateral|Dra kabeln åt sidan med nästan rak arm tills handen är i axelhöjd.|Håll axeln nere hela vägen.
+sh|Shoulder Press|shoulderPress|Börja med hantlarna vid öronen. Pressa upp över huvudet.|Spänn magen så att du inte svankar.
+sh|Machine Shoulder Press|machineShoulder|Pressa handtagen uppåt och sänk till öronhöjd.|Håll hela ryggen mot stödet.
+sh|Overhead Press|overheadPress|Stå med stången på axlarna. Pressa rakt upp tills armarna är raka.|Dra tillbaka hakan när stången passerar ansiktet.
+sh|Arnold Press|arnold|Börja med handflatorna mot dig. Vrid ut dem medan du pressar upp.|Gör vridningen lugnt under hela pressen.
+sh|Front Raise|frontRaise|Lyft hantlarna rakt fram till axelhöjd och sänk långsamt.|Använd en vikt som du kan lyfta utan att luta dig bakåt.
+sh|Upright Row|uprightRow|Dra stången uppåt längs kroppen med armbågarna först.|Stanna i brösthöjd och greppa brett om axlarna känns trånga.
+sh|Reverse Pec Deck|rearDeck|Sitt vänd mot stödet. För armarna utåt och bakåt i axelhöjd.|Rör armarna, inte överkroppen.
+sh|Rear Delt Fly|rearFly|Fäll dig framåt med rak rygg. Lyft hantlarna ut åt sidorna.|Välj lätt vikt och tänk att armbågarna leder.
+sh|Face Pull|facePull|Dra repet mot ansiktet och låt händerna hamna vid öronen.|Håll armbågarna högt och kläm ihop skulderbladen.
+tri|Overhead Cable Triceps Extension|overheadExtension|Stå med ryggen mot kabeln. Sträck armarna framåt och uppåt från bakom huvudet.|Håll överarmarna stilla.
+tri|Single-Arm Cuff Triceps Pushdown|cablePushdownFront|Fäst manschetten vid handleden. Sträck armen nedåt tills den är rak.|Håll armbågen intill kroppen.
+tri|Triceps Pushdown|pushdown|Pressa handtaget nedåt tills armarna är raka och släpp upp långsamt.|Lås armbågarna intill sidorna.
+tri|Rope Pushdown|pushdown|Pressa ner repet och dra isär ändarna längst ner.|Håll överkroppen stilla.
+tri|Skull Crusher|skullCrusher|Ligg på rygg. Böj armbågarna så att stången går mot eller bakom huvudet och sträck upp.|Håll överarmarna stilla och vikten under kontroll.
+tri|Dumbbell Overhead Triceps Extension|dumbbellOverhead|Sänk hanteln bakom huvudet och sträck armarna uppåt.|Låt armbågarna peka framåt.
+tri|Triceps Kickback|tricepsKickback|Fäll dig framåt med överarmen längs kroppen. Sträck armen bakåt.|Rör bara underarmen.
+tri|Close-Grip Bench Press|closeBench|Greppa ungefär axelbrett. Sänk stången till nedre bröstet och pressa upp.|Håll armbågarna nära kroppen.
+tri|Triceps Dip|dip|Håll överkroppen upprätt. Sänk dig och tryck upp till raka armar.|Låt armbågarna peka bakåt.
+tri|Bench Dip|benchDip|Håll händerna på bänkkanten. Sänk höften mot golvet och tryck upp.|Håll ryggen nära bänken och gå inte för djupt.
+tr|Chest-Supported Machine Row|chestRow|Luta bröstet mot stödet. Dra handtagen mot dig och kläm ihop skulderbladen.|Släpp inte bröstet från stödet.
+tr|Machine Row|machineRow|Dra handtagen mot magen och släpp fram långsamt.|Börja draget med skulderbladen.
+tr|Seated Cable Row|cableRow|Sitt upprätt. Dra handtaget mot magen och låt armarna sträckas långsamt.|Undvik att gunga med ryggen.
+tr|Wide-Grip Seated Cable Row|wideCableRow|Greppa brett. Dra stången mot nedre bröstet med armbågarna utåt.|Kläm ihop skulderbladen i slutet.
+tr|Barbell Row|barbellRow|Fäll dig framåt med rak rygg. Dra stången mot magen.|Håll samma lutning genom hela setet.
+tr|T-Bar Row|tBarRow|Stå framåtfälld och dra handtaget mot bröstet.|Spänn magen och håll ryggen rak.
+tr|Dumbbell Row|dumbbellRow|Stöd ena handen och knäet på bänken. Dra hanteln mot höften.|Vrid inte upp överkroppen.
+tr|Inverted Row|invertedRow|Häng under en stång med rak kropp. Dra bröstet mot stången.|Spänn sätet så att höften inte sjunker.
+tr|Dumbbell Shrug|shrug|Lyft axlarna rakt upp mot öronen och sänk långsamt.|Rulla inte axlarna.
+tr|Barbell Shrug|barShrug|Håll stången framför dig med raka armar. Lyft axlarna rakt upp.|Håll kvar en sekund i toppen.
+lat|Wide-Grip Lat Pulldown|pulldown|Greppa brett. Dra stången till övre bröstet och släpp upp långsamt.|Dra armbågarna ner mot sidorna.
+lat|Close-Grip Underhand Pulldown|closePulldown|Greppa smalt med handflatorna mot dig. Dra stången till övre bröstet.|Luta dig bara lite bakåt.
+lat|Lat Pulldown|pulldown|Dra stången mot övre bröstet och låt armarna sträckas helt uppåt.|Börja med att dra ner axlarna.
+lat|Pull-Up|pullUp|Häng med handflatorna från dig. Dra upp dig tills hakan är över stången.|Sänk dig kontrollerat till nästan raka armar.
+lat|Chin-Up|chinUp|Häng med handflatorna mot dig. Dra upp dig tills hakan är över stången.|Undvik att sparka med benen.
+lat|Assisted Pull-Up|assistedPullUp|Stå eller sitt på knä på plattan. Dra upp dig och sänk långsamt.|Minska hjälpvikten när du blir starkare.
+lat|Straight-Arm Pulldown|straightPulldown|Dra stången i en båge ner mot låren med nästan raka armar.|Rör axlarna, inte armbågarna.
+lat|Dumbbell Pullover|pullover|Ligg på rygg. Sänk hanteln bakom huvudet och för den tillbaka över bröstet.|Stanna när axlarna tar emot.
+bi|Bayesian Cable Curl|bayesianCurl|Stå med ryggen mot kabeln och armen bakom kroppen. Böj armen uppåt.|Håll överarmen stilla bakom kroppen.
+bi|Hammer Curl|hammerCurl|Håll tummarna uppåt. Böj armarna och sänk långsamt.|Håll armbågarna intill kroppen.
+bi|Preacher Curl|preacherCurl|Vila överarmarna mot kudden. Böj upp vikten och sänk nästan helt.|Sträck inte ut armarna med ett ryck.
+bi|Cable Curl|cableCurl|Stå vänd mot kabeln. Böj armarna mot axlarna.|Kabeln ger motstånd hela vägen, så sänk långsamt.
+bi|Dumbbell Curl|curl|Håll handflatorna framåt. Böj armarna och sänk under kontroll.|Undvik att gunga med ryggen.
+bi|Barbell Curl|barCurl|Greppa stången axelbrett. Böj armarna mot axlarna.|Håll armbågarna stilla.
+bi|EZ-Bar Curl|barCurl|Greppa de vinklade delarna. Böj stången mot axlarna.|Välj den här om handlederna ogillar rak stång.
+bi|Incline Dumbbell Curl|inclineCurl|Sitt lutad bakåt med hängande armar. Böj upp hantlarna.|Låt överarmarna hänga rakt ner.
+bi|Concentration Curl|concentrationCurl|Sitt med armbågen mot insidan av låret. Böj upp hanteln.|Rör bara underarmen.
+bi|Spider Curl|spiderCurl|Ligg med bröstet mot en lutad bänk. Böj upp vikten med hängande överarmar.|Kläm till i toppen.
+fo|Cable Wrist Curl|wristCurl|Vila underarmen med handflatan uppåt. Böj handleden uppåt.|Gör små och långsamma rörelser.
+fo|Wrist Curl|wristCurl|Vila underarmarna med handflatorna uppåt. Böj upp handlederna.|Låt vikten rulla ner mot fingrarna för längre rörelse.
+fo|Wrist Extension|wristExtension|Vila underarmen med handflatan nedåt. Lyft handryggen uppåt.|Använd lättare vikt än i wrist curl.
+fo|Reverse Curl|reverseCurl|Greppa med handflatorna nedåt. Böj armarna med raka handleder.|Börja lätt, underarmarna tröttnar snabbt.
+fo|Farmer Walk|walk|Gå med tunga vikter längs sidorna och rak hållning.|Ta korta steg och kläm hårt om handtagen.
+fo|Dead Hang|deadHang|Häng i stången med raka armar så länge greppet håller.|Dra ner axlarna lite så att du inte hänger slappt.
+abs|Cable Crunch|cableCrunch|Stå på knä med repet vid huvudet. Rulla ner bröstet mot låren.|Böj ryggen, inte höften.
+abs|Machine Crunch|machineCrunch|Rulla överkroppen framåt mot låren och släpp tillbaka långsamt.|Dra med magen, inte med armarna.
+abs|Hanging Knee Raise|kneeRaise|Häng i stången. Dra upp knäna mot bröstet.|Rulla upp bäckenet och undvik att gunga.
+abs|Hanging Leg Raise|legRaiseHang|Häng i stången. Lyft raka ben framför dig.|Böj knäna lite om det blir för tungt.
+abs|Dead Bug|deadBug|Ligg på rygg. Sträck ut motsatt arm och ben och byt sida.|Tryck ner ländryggen i golvet hela tiden.
+abs|Russian Twist|twist|Sitt lutad bakåt och vrid överkroppen från sida till sida.|Vrid bröstkorgen, inte bara armarna.
+abs|Sit-Up|sitUp|Ligg med böjda knän. Res överkroppen hela vägen upp.|Dra inte i nacken.
+abs|Crunch|crunch|Lyft skulderbladen från golvet och sänk långsamt.|Rörelsen är liten. Andas ut på väg upp.
+abs|Lying Leg Raise|lyingLegRaise|Ligg på rygg. Lyft raka ben och sänk utan att nudda golvet.|Sänk bara så långt att ryggen ligger kvar.
+abs|Plank|plankHold|Stå på underarmar och tår med rak kropp och håll.|Spänn mage och säte och fortsätt andas.
+abs|Side Plank|sidePlank|Stöd dig på en underarm. Håll kroppen rak från huvud till fötter.|Låt inte höften sjunka.
+abs|Ab Wheel Rollout|abWheel|Stå på knä och rulla hjulet framåt. Dra tillbaka med magen.|Rulla bara så långt som du kan utan att svanka.
+abs|Mountain Climber|climber|Stå i armhävningsläge och dra fram knäna växelvis.|Håll höften låg.
+abs|Cable Woodchopper|woodchop|Dra kabeln snett nedåt över kroppen.|Vrid överkroppen och håll armarna nästan raka.
+abs|Dumbbell Side Bend|sideBend|Håll en hantel i ena handen. Luta dig åt sidan och res dig.|Luta dig inte framåt eller bakåt.
+abs|Pallof Press|pallof|Stå med sidan mot kabeln. Pressa handtaget rakt fram och håll emot.|Låt inte kabeln vrida dig.
+q|45° Leg Press|legPress|Sänk plattan tills knäna är väl böjda och pressa upp.|Håll ländryggen mot stödet och lås inte knäna hårt.
+q|Leg Extension|legExtension|Sträck benen tills de är raka och sänk långsamt.|Ställ in stödet så att knäet är i höjd med maskinens led.
+q|Squat|squat|Ha stången på övre ryggen. Sätt dig ner och res dig.|Låt knäna följa tårnas riktning och håll hela foten i golvet.
+q|Bodyweight Squat|bodySquat|Sätt dig ner som på en stol och res dig.|Håll bröstet uppe och hälarna i golvet.
+q|Hack Squat|hackSquat|Ha ryggen mot stödet. Sänk dig djupt och pressa upp.|Håll hela foten mot plattan.
+q|Front Squat|frontSquat|Vila stången framtill på axlarna. Sätt dig ner och res dig.|Håll armbågarna högt.
+q|Goblet Squat|gobletSquat|Håll hanteln mot bröstet. Sätt dig ner mellan knäna och res dig.|Håll överkroppen upprätt.
+q|Smith Machine Squat|smithSquat|Ställ fötterna lite framför stången. Sänk dig och pressa upp.|Ställ in säkerhetsstoppen innan du börjar.
+q|Bulgarian Split Squat|splitSquat|Ha bakre foten på en bänk. Sänk dig rakt ner och tryck upp med främre benet.|Lägg vikten på hela främre foten.
+q|Lunge|lunge|Ta ett långt steg. Sänk bakre knäet mot golvet och tryck upp.|Håll överkroppen upprätt.
+q|Step-Up|stepUp|Sätt hela foten på lådan. Tryck upp dig och kliv ner kontrollerat.|Skjut inte ifrån med det bakre benet.
+q|Wall Sit|wallSit|Luta ryggen mot väggen och sitt med lår och knän i rät vinkel.|Andas lugnt och håll hälarna nere.
+ham|Lying Leg Curl|lyingCurl|Ligg på mage. Dra hälarna mot sätet och sänk långsamt.|Håll höften mot bänken.
+ham|Seated Leg Curl|seatedCurl|Dra ner hälarna under sätet och släpp upp långsamt.|Spänn fast låren så att de inte lyfter.
+ham|Standing Leg Curl|standingCurl|Stå på ett ben. Dra den andra hälen mot sätet.|Håll knäna bredvid varandra.
+ham|Romanian Deadlift (Barbell/Dumbbell)|hinge|Skjut höften bakåt med lätt böjda knän. Sänk vikten längs benen och res dig.|Håll ryggen rak och vikten nära kroppen.
+ham|Single-Leg Romanian Deadlift|singleHinge|Stå på ett ben. Fäll fram överkroppen medan det andra benet går bakåt.|Håll höften rak och ta stöd om du behöver.
+ham|Good Morning|goodMorning|Ha stången på ryggen. Skjut höften bakåt och res dig.|Börja lätt och håll ryggen rak.
+ham|Nordic Curl|nordic|Stå på knä med fötterna fastlåsta. Fall framåt så långsamt du kan.|Ta emot med händerna och håll höften utsträckt.
+gl|Hip Thrust|hipThrust|Ha övre ryggen mot bänken. Lyft höften tills kroppen är rak.|Kläm sätet i toppen utan att svanka.
+gl|Glute Bridge|bridge|Ligg på rygg med böjda knän. Lyft höften och kläm sätet.|Tryck genom hälarna.
+gl|Cable Kickback|kickback|Fäst kabeln vid fotleden. För benet bakåt och tillbaka.|Håll ländryggen stilla.
+gl|Cable Pull-Through|pullThrough|Stå med ryggen mot kabeln och repet mellan benen. Skjut fram höften.|Armarna håller bara i repet.
+gl|Kettlebell Swing|swing|Fäll i höften och skjut fram den så att klotet svingar till brösthöjd.|Kraften kommer från höften, inte armarna.
+gl|Sumo Deadlift|sumo|Stå brett med tårna utåt. Lyft stången genom att sträcka på benen.|Tryck knäna utåt.
+low|45° Back Extension|backExtension|Fäll överkroppen nedåt och res dig tills kroppen är rak.|Stanna i rak linje, översträck inte ryggen.
+low|Deadlift|deadlift|Stå med stången över mitten av foten. Res dig med rak rygg och stången nära.|Spänn magen innan stången lämnar golvet.
+low|Back Extension|floorExtension|Ligg på mage. Lyft bröst och ben lite från golvet och sänk.|Titta ner i golvet så att nacken är rak.
+low|Bird Dog|birdDog|Stå på alla fyra. Sträck ut motsatt arm och ben och byt sida.|Håll höften stilla.
+inner|Hip Adduction Machine|adductor|Pressa ihop knäna och släpp isär dem långsamt.|Gå bara så brett som känns bra.
+inner|Cable Hip Adduction|cableAdduction|Fäst kabeln vid fotleden. Dra benet inåt framför det andra.|Håll i dig och stå rakt.
+inner|Side-Lying Hip Adduction|sideAdduction|Ligg på sidan. Lyft det undre benet uppåt och sänk.|Håll foten pekande framåt.
+hip|Hip Abduction Machine|abductor|Pressa isär knäna och släpp ihop dem långsamt.|Sitt stilla mot ryggstödet.
+hip|Lateral Band Walk|bandWalk|Ha bandet runt benen. Gå åt sidan i lätt knäböj.|Håll bandet spänt hela tiden.
+hip|Cable Hip Abduction|cableAbduction|Fäst kabeln vid fotleden. För benet rakt ut åt sidan.|Luta inte överkroppen.
+hip|Side-Lying Leg Raise|sideAbduction|Ligg på sidan. Lyft det övre benet och sänk långsamt.|Rulla inte höften bakåt.
+calf|Leg Press Calf Raise|legPressCalf|Ha främre foten på plattans kant. Pressa med vaderna.|Håll knäna nästan raka och rör bara fotleden.
+calf|Seated Calf Raise|seatedCalf|Sitt med vikten på låren. Pressa upp hälarna och sänk djupt.|Pausa kort i botten.
+calf|Standing Calf Raise|standingCalf|Stå med främre foten på en kant. Res dig på tå och sänk hälarna.|Håll knäna nästan raka.`
+            .split('\n')
+            .map((line) => {
+              const [g, name, motion, how, tip] = line.split('|');
+              return { g, name, motion: motions[motion], how, tip };
+            });
+        return { list, draw: drawMove };
+      })();
+      const catalog = moves.list.map(({ name, g }) => ({ name, g }));
       const matchers = [
+        [/tricep.*kickback/, 'tri'],
+        [/close.grip bench/, 'tri ch:.6 sh:.4'],
+        [/bench dip/, 'tri ch:.3'],
+        [/upright row/, 'sh tr:.5'],
+        [/swing|pull.through/, 'gl ham:.6'],
+        [/good morning/, 'ham gl:.7 low:.5'],
+        [/pullover/, 'lat ch:.4'],
+        [/bird dog/, 'low gl:.3'],
+        [/wall sit/, 'q'],
+        [/dead hang/, 'fo'],
+        [/side.lying leg raise/, 'hip'],
+        [/leg raise|ab wheel|rollout|climber|woodchop|side bend|pallof/, 'abs'],
         [/calf|vadpress|tåhäv/, 'calf'],
         [/abduc|abduk/, 'hip gl:.4'],
         [/adduc|adduk/, 'inner'],
@@ -2269,11 +4240,11 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         targets(d)
           .map((k) => labels[k])
           .join(' · ');
-      function shape(paint) {
+      function shape(paint, clickable = true) {
         const outline = '#103f3b';
         function piece(group, path, defaultColor = '#51877e') {
           const shade = group ? paint[group] : defaultColor;
-          return `<path ${group && paint ? `data-area="${group}" onclick="muscleDetail('${group}')"` : ''} fill="${shade}" d="${path}"/>`;
+          return `<path ${group && paint && clickable ? `data-area="${group}" onclick="muscleDetail('${group}')"` : ''} fill="${shade}" d="${path}"/>`;
         }
         const half =
           piece(
@@ -2351,6 +4322,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
 
       db.custom ??= [];
       db.extra ??= [];
+      db.notice ??= { on: true, time: '12:00' };
       for (const a of db.log) a.day ??= keyDay(a.start);
       const logsAt = (k) => db.log.filter((l) => l.day === k);
       const marker = (k) => (logsAt(k).length ? 'gym' : '');
@@ -2602,7 +4574,13 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
                     ? ['#b28bff', '#e1d3ff']
                     : ['#52c9ff', '#cdfff3'];
         const h = n === 0 ? 21 : 27 + Math.min(19, n * 1.6);
-        return `<svg aria-hidden="true" width="${h * 0.84}" height="${h}" viewBox="0 0 42 50"><path fill="${palette[0]}" d="M21 49C4 49 -5 33 8 15C8 22 12 23 12 23C12 13 23 11 19 1C34 8 34 19 32 23C35 22 36 18 36 16C47 36 36 49 21 49Z"/><path fill="${palette[1]}" d="M21 48C12 48 9 39 15 31C15 36 18 36 18 36C18 30 25 27 23 22C36 33 33 48 21 48Z"/></svg><span>x${n}</span>`;
+        return `<svg aria-hidden="true" width="${h * 0.84}" height="${h}" viewBox="0 0 42 50"><path fill="${palette[0]}" d="M21 49C4 49 -5 33 8 15C8 22 12 23 12 23C12 13 23 11 19 1C34 8 34 19 32 23C35 22 36 18 36 16C47 36 36 49 21 49Z"/><path fill="${palette[1]}" d="M21 48C12 48 9 39 15 31C15 36 18 36 18 36C18 30 25 27 23 22C36 33 33 48 21 48Z"/></svg><span>V.${n}</span>`;
+      }
+      const monthNames = 'jan feb mar apr maj jun jul aug sep okt nov dec'.split(' ');
+      function weekNumber(key) {
+        const thursday = shift(monday(key), 3),
+          first = thursday.slice(0, 4) + '-01-01';
+        return Math.floor(Math.round((atNoon(thursday) - atNoon(first)) / 86400000) / 7) + 1;
       }
       function historyView() {
         const ds = monthDays(),
@@ -2612,7 +4590,17 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
         const offset = (new Date(atNoon(a)).getDay() + 6) % 7;
         return (
           topbar('Kalender') +
-          `<div class="panel cal"><button class="fire" aria-label="Veckostreak" onclick="chainInfo()">${flame()}</button><div class="grid7">${'<span></span>'.repeat(offset)}${ds.map((k) => `<button ${k > b ? 'disabled' : ''} aria-label="${k} ${markerText(k)}" onclick="focusDay='${k}';render()"><i class="dot ${marker(k)}"></i></button>`).join('')}</div></div>
+          `<div class="panel cal"><button class="fire" aria-label="Veckostreak" onclick="chainInfo()">${flame()}</button><div class="month"><small>${monthNames[Number(a.slice(5, 7)) - 1]}</small><div class="grid7">${Array.from(
+            { length: Math.ceil((offset + ds.length) / 7) },
+            (_, w) =>
+              `<small>v.${weekNumber(ds[Math.max(0, w * 7 - offset)])}</small>` +
+              Array.from({ length: 7 }, (_, c) => {
+                const k = ds[w * 7 + c - offset];
+                return k
+                  ? `<button ${k > b ? 'disabled' : ''} aria-label="${k} ${markerText(k)}" onclick="focusDay='${k}';render()"><i class="dot ${marker(k)}"></i></button>`
+                  : '<span class="gap"></span>';
+              }).join(''),
+          ).join('')}</div></div></div>
  <div class="bar"><h2>${focusDay === b ? 'Idag' : date(atNoon(focusDay))}</h2><button class="link" onclick="chooser('log',focusDay)">＋ Logga pass</button></div>
  ${logsAt(focusDay).map(logRow).join('')}
  <div class="bar sub"><h2>Alla pass</h2><small>${db.log.length} sparade</small></div><button class="btn soft" onclick="openPast()">${db.past ? 'Fortsätt med gammalt pass' : '＋ Lägg in gammalt pass'}</button>${db.log.map(logRow).join('') || '<p>Inga sparade pass än.</p>'}` +
@@ -2794,6 +4782,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
  ${db.plan.map((d, i) => routineRow(d, i, 'plan')).join('')}
  <div class="bar sub"><h2>Passbibliotek</h2><button class="link" onclick="buildPlan(-1)">＋ Ny mall</button></div>
  ${db.extra.map((d, i) => routineRow(d, i, 'extra')).join('')}
+ <button class="btn soft topspace" onclick="browseMoves('guide')">${icon('play', 16)}Övningsguide</button>
 ` +
           nav()
         );
@@ -2953,7 +4942,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
        `<button class="${e.groups.includes(k) ? 'on' : ''}" onclick="flipMuscle('${k}',this)">${label}</button>`,
    )
    .join('')}</div>
- <button class="btn" onclick="saveMove()">Spara ändringar</button><div class="bar topspace"><button class="link" onclick="browseMoves(${i})">Byt övning</button><button class="link danger" onclick="removeMove()">Ta bort övning</button></div>`,
+ <button class="btn" onclick="saveMove()">Spara ändringar</button><button class="link" onclick="showMove(buffer.name,{e:buffer,back:'movePanel()'})">Visa övningen</button><div class="bar"><button class="link" onclick="browseMoves(${i})">Byt övning</button><button class="link danger" onclick="removeMove()">Ta bort övning</button></div>`,
         );
       }
       function flipMuscle(k, b) {
@@ -2987,12 +4976,116 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           },
         );
       }
+      const words = (name) =>
+        name
+          .toLowerCase()
+          .split(/[^a-zåäö0-9°]+/)
+          .filter(Boolean);
+      function moveFor(name) {
+        const key = name.trim().toLowerCase(),
+          exact = moves.list.find((m) => m.name.toLowerCase() === key);
+        if (exact) return exact;
+        const mine = words(name);
+        return moves.list
+          .map((m) => {
+            const theirs = words(m.name),
+              shared = theirs.filter((w) => mine.includes(w)).length;
+            return {
+              m,
+              shared,
+              fits: shared >= 2 && (shared === theirs.length || shared === mine.length),
+              extra: Math.abs(theirs.length - mine.length),
+            };
+          })
+          .filter((x) => x.fits)
+          .sort((a, b) => b.shared - a.shared || a.extra - b.extra)[0]?.m;
+      }
+      let demo = null;
+      function showMove(name, { e = { name }, lead = '', more = '', back = '' } = {}) {
+        const move = moveFor(name),
+          used = groups(e),
+          main = used.includes(move?.g) ? move.g : used[0],
+          help = used.filter((g) => g !== main);
+        const paint = Object.fromEntries(
+          Object.keys(labels).map((g) => [g, g === main ? '#ff9a83' : help.includes(g) ? '#ffd27e' : '#51877e']),
+        );
+        pop(
+          name,
+          `${back ? `<button class="link row" onclick="${back}">${icon('back', 16)} Tillbaka</button>` : ''}
+ ${move ? `<button class="demo" id="demoButton" aria-label="Pausa animationen" onclick="toggleDemo()"><svg id="demo" viewBox="20 0 260 224" aria-hidden="true"></svg><span id="demoState">Paus</span></button>` : ''}
+ ${move && move.name.toLowerCase() !== name.trim().toLowerCase() ? `<p class="restNote">Visar ${esc(move.name)}, som liknar din övning.</p>` : ''}
+ ${move ? `<p class="how">${esc(move.how)}</p><p class="tipLine"><b>Tänk på:</b> ${esc(move.tip)}</p>` : '<p>Det finns ingen animation för den här egna övningen.</p>'}
+ ${lead}
+ <div class="muscleCard">${shape(paint, false)}<div><p><i style="background:#ff9a83"></i><b>${labels[main] || 'Ingen muskel vald'}</b></p>${help.map((g) => `<p><i style="background:#ffd27e"></i>${labels[g]}</p>`).join('')}</div></div>${more}`,
+        );
+        if (move) startDemo({ main, help, motion: move.motion });
+      }
+      function startDemo(look) {
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        demo = { look, at: 0, last: 0, on: !still };
+        fitDemo();
+        paintDemo();
+        requestAnimationFrame(runDemo);
+        if (still) $('demoState').textContent = 'Spela';
+      }
+      function fitDemo() {
+        if (demo.look.motion.turn) return;
+        let left = 300,
+          right = 0,
+          top = 220;
+        for (const t of [0, 0.5, 1]) {
+          $('demo').innerHTML = moves.draw(demo.look, t);
+          const box = $('demo').querySelector('g').getBBox();
+          left = Math.min(left, box.x);
+          right = Math.max(right, box.x + box.width);
+          top = Math.min(top, box.y);
+        }
+        const width = Math.max(150, right - left + 24, (236 - top) * 1.18),
+          height = width / 1.18;
+        $('demo').setAttribute(
+          'viewBox',
+          [(left + right - width) / 2, 224 - height, width, height].map(Math.round).join(' '),
+        );
+      }
+      function paintDemo() {
+        $('demo').innerHTML = moves.draw(demo.look, (1 - Math.cos(demo.at)) / 2);
+      }
+      function runDemo(now) {
+        if (!demo || !$('demo') || !$('modal').open) return (demo = null);
+        const step = demo.last ? Math.min(60, now - demo.last) : 0;
+        if (step >= 30 || !demo.last) {
+          demo.last = now;
+          if (demo.on && step) {
+            demo.at += (step / 2800) * Math.PI * 2;
+            paintDemo();
+          }
+        }
+        requestAnimationFrame(runDemo);
+      }
+      function toggleDemo() {
+        demo.on = !demo.on;
+        $('demoState').textContent = demo.on ? 'Paus' : 'Spela';
+        $('demoButton').setAttribute('aria-label', demo.on ? 'Pausa animationen' : 'Spela animationen');
+      }
+      let lastSearch = '';
+      function moveGuide(i) {
+        const name = library()[i].name;
+        lastSearch = $('findMove').value;
+        showMove(name, { back: 'backToMoves()' });
+      }
+      function backToMoves() {
+        const keep = filter;
+        browseMoves(searchTarget);
+        $('findMove').value = lastSearch;
+        const at = [''].concat(Object.keys(labels)).indexOf(keep);
+        filterMoves(keep, document.querySelectorAll('#modal .chips button')[at]);
+      }
       function browseMoves(i) {
         searchTarget = i;
         filter = '';
         pop(
-          i === -1 ? 'Lägg till övning' : 'Byt övning',
-          `<input placeholder="Sök eller ange eget namn" id="findMove" oninput="moveResults()"><div class="chips scroll"><button class="on" onclick="filterMoves('',this)">Alla</button>${Object.entries(
+          i === 'guide' ? 'Övningsguide' : i === -1 ? 'Lägg till övning' : 'Byt övning',
+          `<input placeholder="${i === 'guide' ? 'Sök övning' : 'Sök eller ange eget namn'}" id="findMove" oninput="moveResults()"><div class="chips scroll"><button class="on" onclick="filterMoves('',this)">Alla</button>${Object.entries(
             labels,
           )
             .map(([k, n]) => `<button onclick="filterMoves('${k}',this)">${n}</button>`)
@@ -3012,10 +5105,15 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           library()
             .map(({ name, g }, i) =>
               (!filter || filter === g) && (!q || (name + ' ' + (labels[g] || '')).toLowerCase().includes(q))
-                ? `<button class="item" onclick="addMove(${i})"><span class="grow">${esc(name)}<small>${labels[g] || 'Egen övning'}</small></span>${icon('plus', 17)}</button>`
+                ? searchTarget === 'guide'
+                  ? `<button class="item" onclick="moveGuide(${i})"><span class="tool">${visual(name)}</span><span class="grow">${esc(name)}<small>${labels[g] || 'Egen övning'}</small></span>${icon('next', 16)}</button>`
+                  : `<div class="sortRow"><button class="item grow" onclick="addMove(${i})"><span class="grow">${esc(name)}<small>${labels[g] || 'Egen övning'}</small></span>${icon('plus', 17)}</button><button class="round showMove" aria-label="Visa ${esc(name)}" onclick="moveGuide(${i})">${icon('play', 17)}</button></div>`
                 : '',
             )
-            .join('') + (q ? '<button class="btn soft topspace" onclick="addMove(-1)">Skapa egen övning</button>' : '');
+            .join('') +
+          (q && searchTarget !== 'guide'
+            ? '<button class="btn soft topspace" onclick="addMove(-1)">Skapa egen övning</button>'
+            : '');
       }
       function addMove(i) {
         let obj = library()[i];
@@ -3051,16 +5149,19 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
       function exInfo(i) {
         const e = (db.active || picked()).ex[i],
           ls = histEx(e.name);
-        pop(
-          e.name,
-          `<p>${esc(prescription(e))} · ${restLabel(e)}</p><p>${muscleNames({ ex: [e] })}</p>${ls
-            .slice(0, 5)
-            .map(
-              (l) =>
-                `<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`,
-            )
-            .join('')}`,
-        );
+        showMove(e.name, {
+          e,
+          lead: `<p class="num topspace">${esc(prescription(e))} · ${restLabel(e)}</p>`,
+          more: ls.length
+            ? `<h3 class="topspace">Senaste gångerna</h3>${ls
+                .slice(0, 5)
+                .map(
+                  (l) =>
+                    `<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`,
+                )
+                .join('')}`
+            : '',
+        });
       }
       function saveActiveTemplate() {
         const active = db.active;
@@ -3453,6 +5554,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           builder: buildView,
           past: pastView,
         }[view]();
+        if (view === 'chart' && $('progressMap')) progressMap();
         if (view === 'settings') native?.postMessage({ checkWidget: true });
         if (view === 'live') {
           progress();
@@ -3462,6 +5564,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
       }
       render();
       syncMonth(true);
+      syncNotices(true);
       if (damaged)
         toast(
           db.log.length
@@ -3473,6 +5576,7 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
           tick();
           syncMonth(true);
         }
+        syncNotices();
       });
     </script>
   </body>

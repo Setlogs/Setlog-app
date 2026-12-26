@@ -1,10 +1,12 @@
 # Setlog
 
-Setlog är en träningslogg för iPhone med schema, muskelkarta, PR-troféer och en widget för hemskärmen. Allt sparas i telefonen. Appen har inget konto och ingen server.
+Setlog är en träningslogg för iPhone med schema, animerad övningsguide, muskelkarta, PR-troféer och en widget för hemskärmen. Allt sparas i telefonen. Appen har inget konto och ingen server.
 
 <p>
 <img src="docs/idag.png" width="240" alt="Startsidan med dagens pass">
 <img src="docs/pass.png" width="240" alt="Ett pågående pass med set, reps och vikt">
+<img src="docs/ovning.png" width="240" alt="Animerad figur som visar en övning">
+<img src="docs/utveckling.png" width="240" alt="Utveckling för hela kroppen">
 <img src="docs/muskler.png" width="240" alt="Muskelkartan med vila per muskel">
 </p>
 
@@ -34,7 +36,7 @@ Hamnade den nya versionen som en separat app? Öppna den och välj **Läs in sä
 
 ### Lägg till widgeten
 
-Håll in hemskärmen, lägg till en widget och välj **Setlog**. Den visar månadens pass, veckostreaken och antalet PR.
+Håll in hemskärmen, lägg till en widget och välj **Setlog**. Den visar månadens pass med veckonummer, veckostreaken (till exempel V.7 för sju veckor) och antalet PR.
 
 Under Inställningar → Hemskärm i appen står det om widgeten har hämtat dina senaste pass. Om signeringen hindrar appen och widgeten från att dela data finns reserven **Setlog med kod**: kopiera koden i appen, håll in widgeten, välj Redigera widget och klistra in den. Koden måste kopieras på nytt efter varje pass.
 
@@ -43,12 +45,16 @@ Under Inställningar → Hemskärm i appen står det om widgeten har hämtat din
 | Flik | Vad du gör där |
 |---|---|
 | **Idag** | Startar dagens pass, byter pass eller loggar passet med ett tryck under *Vad körde du idag?* |
-| **Schema** | Bygger veckan och egna mallar. Under *Mer* kan du importera, redigera som text och dela. |
+| **Schema** | Bygger veckan och egna mallar. Under *Mer* kan du importera, redigera som text och dela. Här finns också *Övningsguiden*. |
 | **Muskler** | Ser nivå och kvarvarande vila för 15 muskelgrupper. |
 | **Kalender** | Ser månaden och alla pass. Här lägger du också in gamla pass. |
-| **Utveckling** | Följer vikten i varje övning. |
+| **Utveckling** | Ser hur hela kroppen har blivit starkare per dag, vecka eller månad. Tryck på en muskel för detaljer. |
 
 **Under ett pass** fyller du i kg och reps och bockar av varje set. Då startar vilotimern. Tryck på *Redigera* för att flytta, byta eller ändra övningar. Ett pass som du glömt att avsluta får sluttiden från det sista avbockade setet.
+
+**Övningsguiden** visar hur 125 övningar görs, med en animerad figur, en kort förklaring och vilka muskler som arbetar. Tryck på ett övningsnamn under ett pass för att öppna den.
+
+**Daglig notis** kommer klockan 12:00 och berättar vilka muskler som är utvilade och när resten är klara. Tiden ändras under Inställningar, där du också kan stänga av den. Notiserna planeras 30 dagar framåt varje gång du öppnar appen.
 
 **Schema som text** skrivs med en rad per pass:
 
@@ -63,6 +69,7 @@ Onsdag: Vila
 - **PR:** Du får en trofé när din högsta vikt i en övning slår alla tidigare pass. Första passet med vikt är startvärdet, och varje övning ger högst en trofé per pass.
 - **Veckostreak:** Räknar veckor i rad, måndag till söndag, med minst ett pass. En pågående vecka bryter inte streaken.
 - **XP:** Varje set ger reps × (1 + kg ÷ 10) till alla muskler som övningen tränar. XP visar loggad träning, inte muskeltillväxt.
+- **Styrka i Utveckling:** Uppskattas från ditt bästa set som vikt × (1 + reps ÷ 30), med högst 30 reps. Procenten jämför med styrkan när den valda tiden börjar: 14 dagar, 12 veckor eller 12 månader. Övningar där muskeln bara hjälper till räknas mindre.
 - **Vila:** Beror på antalet set, hur mycket muskeln hjälper till och hur passet kändes. Tiderna är uppskattningar, inte medicinska råd. [Läs hur vilan räknas och vilka studier som ligger bakom](docs/vila.md).
 
 Gamla, ändrade och raderade pass räknas alltid om.
