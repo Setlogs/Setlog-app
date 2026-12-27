@@ -23,13 +23,12 @@ ev("""()=>{
 }""")
 def click(t):page.get_by_text(t,exact=True).first.click()
 page.screenshot(path='/tmp/atlas-home.png')
-click('Muskler')
+click('Kropp')
 page.screenshot(path='/tmp/atlas.png')
-ev("loadFilm()");page.wait_for_function("document.querySelector('canvas.bodymap')?.dataset.done")
+def spot(g):return ev("""g=>{const r=document.querySelector('.bodymap').getBoundingClientRect();for(let y=2;y<r.height;y+=3)for(let x=2;x<r.width;x+=3)if(document.elementFromPoint(r.x+x,r.y+y)?.closest('[data-area]')?.dataset.area===g)return [r.x+x,r.y+y]}""",g)
 def tap(g):
- x,y=ev("g=>{for(let y=.05;y<.98;y+=.012)for(let x=.02;x<.98;x+=.012)if(areaAt(x,y)===g&&areaAt(x+.01,y)===g)return [x,y]}",g)
- page.locator('canvas.bodymap').first.click(position={k:v*page.locator('canvas.bodymap').first.bounding_box()[s] for k,v,s in (('x',x,'width'),('y',y,'height'))})
-assert ev("(()=>{const s=new Set();for(let y=.02;y<1;y+=.015)for(let x=.01;x<1;x+=.015)s.add(areaAt(x,y));s.delete('');return s.size})()")==15
+ ev('scrollTo(0,0)');page.mouse.click(*spot(g))
+assert ev("Object.keys(labels)")and all(spot(g) for g in ev("Object.keys(labels)"))
 tap('ch')
 assert page.locator('#sheetTitle').inner_text()=='Bröst'
 page.screenshot(path='/tmp/atlas-part.png')
@@ -80,6 +79,14 @@ ev("db.log=[];go('atlas')")
 assert ev("muscleStats().abs.break[0]")==0
 assert ev("muscleStats().abs.tier[0]")==0
 assert ev("flame(0).includes('#959a9c')")
+ev("go('settings')")
+paper=ev("getComputedStyle(document.documentElement).backgroundColor")
+page.get_by_role('button',name='Mörkt').click()
+assert ev("getComputedStyle(document.documentElement).backgroundColor")!=paper
+assert ev("cleanData(JSON.parse(localStorage.getItem('setlog.v1'))).theme")=='dark'
+page.get_by_role('button',name='Ljust').click()
+assert ev("getComputedStyle(document.documentElement).backgroundColor")==paper
+assert ev("cleanData({...db,theme:'x'}).theme")=='light'
 ev("go('home')")
 click('Annat')
 page.locator('dialog .item').first.click()

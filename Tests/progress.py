@@ -23,12 +23,12 @@ assert near("progression('day').muscles.q.values.at(-1).change",-10)
 assert ev("progression('week').muscles.ch.values.at(-1).sets")==3
 assert ev("progression('week').muscles.calf.values.at(-1).change")is None
 assert ev("['2026-12-26','2026-12-28','2027-01-03','2027-01-04','2025-12-29','2024-12-30'].map(weekNumber).join()")=='52,53,53,1,1,1'
+click('Kropp')
 click('Utveckling')
 assert page.locator('#progressLabel').inner_text()=='v.52'
-ev("loadFilm()");page.wait_for_function("document.querySelector('canvas.bodymap')?.dataset.done")
+def spot(g):return ev("""g=>{const r=document.querySelector('.bodymap').getBoundingClientRect();for(let y=2;y<r.height;y+=3)for(let x=2;x<r.width;x+=3)if(document.elementFromPoint(r.x+x,r.y+y)?.closest('[data-area]')?.dataset.area===g)return [r.x+x,r.y+y]}""",g)
 def tap(g):
- x,y=ev("g=>{for(let y=.05;y<.98;y+=.012)for(let x=.02;x<.98;x+=.012)if(areaAt(x,y)===g&&areaAt(x+.01,y)===g)return [x,y]}",g)
- page.locator('canvas.bodymap').first.click(position={k:v*page.locator('canvas.bodymap').first.bounding_box()[s] for k,v,s in (('x',x,'width'),('y',y,'height'))})
+ ev('scrollTo(0,0)');page.mouse.click(*spot(g))
 tap('ch')
 text=page.locator('dialog').inner_text()
 assert '+20 %' in text and '50 kg × 10 → 60 kg × 10' in text and 'v.52' in page.locator('#chartValue').inner_text()
