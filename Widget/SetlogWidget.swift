@@ -96,6 +96,9 @@ private struct Palette {
 }
 struct MonthView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var mode
+    // A tinted or clear Home Screen keeps only the opacity of each colour, so there the difference has to be opacity and shape.
+    private var plain: Bool { mode != .fullColor }
     let entry: CalendarEntry
     private var look: Palette { entry.dark ? .dark : .light }
     private var day: Int { Civil.day(entry.date) }
@@ -114,7 +117,7 @@ struct MonthView: View {
     private func mark(_ scale:CGFloat) -> some View {
         let length: CGFloat = (weeks == 0 ? 23 : 30 + min(20,CGFloat(weeks)*1.7))*scale
         return ZStack(alignment:.bottom) {
-            Flame().fill(Color(rgb:colors.0)).frame(width:length*0.84,height:length)
+            Flame().fill(Color(rgb:colors.0)).opacity(plain && weeks > 0 ? 0.45 : 1).frame(width:length*0.84,height:length)
             if weeks > 0 { Flame().fill(Color(rgb:colors.1)).frame(width:length*0.41,height:length*0.54)
                 .padding(.bottom,length*0.02) }
         }
@@ -150,13 +153,13 @@ struct MonthView: View {
             ZStack {
                 Text(verbatim: Civil.monthName(day))
                     .font(.system(size: small ? 9 : large ? 15 : 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color(rgb: look.soft))
+                    .foregroundStyle(Color(rgb: look.soft).opacity(plain ? 0.75 : 1))
                     .frame(width: 44, alignment: .leading)
                     .position(x: left+22, y: top+header/2)
                 ForEach(0..<rows, id: \.self) { row in
                     Text(verbatim: "v.\(Civil.week(month.first+max(0,row*7-offset)))")
                         .font(.system(size: weekFont, design: .rounded))
-                        .foregroundStyle(Color(rgb: look.soft))
+                        .foregroundStyle(Color(rgb: look.soft).opacity(plain ? 0.75 : 1))
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .frame(width: side, alignment: .leading)
                         .position(x: left+side/2, y: top+header+(CGFloat(row)+0.5)*step)
@@ -164,8 +167,13 @@ struct MonthView: View {
                 ForEach(0..<month.length,id:\.self) { i in
                     let index = i+offset
                     let on = month.first+i <= day && entry.snapshot?.trained(on:month.first+i) == true
-                    Circle().fill(Color(rgb:on ? (month.first+i == day ? 0xff3b30 : look.trained) : look.dot))
-                        .overlay { if month.first+i == day && !on { Circle().strokeBorder(Color(rgb:0xff3b30),lineWidth:max(1,diameter*0.16)) } }
+                    let now = month.first+i == day
+                    ZStack {
+                        Circle().fill(Color(rgb:on ? (now ? 0xff3b30 : look.trained) : look.dot))
+                            .opacity(plain && !on ? 0.22 : 1)
+                        if now && !on { Circle().strokeBorder(Color(rgb:0xff3b30),lineWidth:max(1,diameter*0.16)) }
+                        if now && on && plain { Circle().stroke(Color(rgb:0xff3b30),lineWidth:max(1,diameter*0.1)).padding(-diameter*0.2) }
+                    }
                         .frame(width:diameter,height:diameter)
                         .position(x:left+side+(CGFloat(index%7)+0.5)*step,
                                   y:top+header+(CGFloat(index/7)+0.5)*step)
