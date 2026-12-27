@@ -104,7 +104,7 @@ Hela gränssnittet ligger i `App/index.html` och visas av en liten Swift-app. Wi
 
 **Bygg:** GitHub Actions bygger varje PR mot `main`. När något mergas till `main` läggs en ny IPA ut under Releases. På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Sätt `SETLOG_ID` och `SETLOG_GROUP` om du använder egna ID:n. Kör `python3 Tools/project.py` om du lägger till filer eller ändrar versionen.
 
-**Muskelgubben** är tecknad fram- och bakifrån med en form per muskelgrupp. Appen färgar formerna, och ovanpå ligger ett genomskinligt lager med skuggor och muskelfibrer. Den fungerar utan nät i både ljust och mörkt läge. Grundkroppen kommer från [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0). Muskelformerna och fibrerna är Setlogs egna.
+**Muskelgubben** kommer från [js-rich-body-highlighter](https://github.com/crmapache/js-rich-body-highlighter) (MIT). Setlog färgar en form per muskelgrupp, och ovanpå ligger bilden som ett genomskinligt lager med skuggor och fibrer. Insida lår och utsida höft är Setlogs egna former. Den fungerar utan nät i både ljust och mörkt läge.
 
 **Testa:** Webbtesterna behöver Python, Playwright och WebKit.
 
