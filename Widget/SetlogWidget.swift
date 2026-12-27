@@ -164,7 +164,8 @@ struct MonthView: View {
                 ForEach(0..<month.length,id:\.self) { i in
                     let index = i+offset
                     let on = month.first+i <= day && entry.snapshot?.trained(on:month.first+i) == true
-                    Circle().fill(Color(rgb:month.first+i == day ? 0xff3b30 : on ? look.trained : look.dot))
+                    Circle().fill(Color(rgb:on ? (month.first+i == day ? 0xff3b30 : look.trained) : look.dot))
+                        .overlay { if month.first+i == day && !on { Circle().strokeBorder(Color(rgb:0xff3b30),lineWidth:max(1,diameter*0.16)) } }
                         .frame(width:diameter,height:diameter)
                         .position(x:left+side+(CGFloat(index%7)+0.5)*step,
                                   y:top+header+(CGFloat(index/7)+0.5)*step)
