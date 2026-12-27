@@ -27,9 +27,9 @@ page.locator('.item',has_text='Leg Press Calf Raise').first.click()
 assert not page.locator('dialog .swap').count()
 click_close()
 click('Redigera')
-page.locator('.sortRow',has_text='Leg Press Calf Raise').locator('.swap').click()
+page.locator('.editRow .item',has_text='Leg Press Calf Raise').click()
+click('Byt')
 click('Seated Calf Raise')
-click('Spara')
 assert ev('db.plan[2].ex[5].name')=='Seated Calf Raise'
 ev('pick(0)')
 click('Starta pass')
@@ -48,6 +48,7 @@ click('Avsluta pass')
 click('Spara pass')
 check()
 assert ev('db.log[0].ex[0].sets[0].kg')=='17.5'
+click('Kropp')
 click('Utveckling')
 check()
 page.screenshot(path='/tmp/chart.png')
@@ -58,6 +59,7 @@ assert ev('db.active.ex[0].sets[0].kg')=='17.5'
 click('Kasta pass')
 click('Kasta')
 click('Schema')
+click('Vecka')
 check()
 click('Mer')
 click('Importera split')
@@ -84,7 +86,7 @@ second=b.new_page()
 second.add_init_script("window.setlogInitial='"+initial+"';window.testShares=[];window.webkit={messageHandlers:{setlog:{postMessage(o){window.testShares.push(o)}}}}")
 second.goto(Path("App/index.html").resolve().as_uri())
 assert second.evaluate("db.active.name")=="Push"
-assert second.evaluate("window.testShares[0].calendar.length")==1
+assert second.evaluate("window.testShares.find(m=>m.calendar).calendar.length")==1
 second.evaluate("save()")
 assert second.evaluate("window.testShares.filter(o=>o.save).length")==1
 second.evaluate("db.log=[];save()")

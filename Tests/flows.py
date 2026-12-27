@@ -32,8 +32,10 @@ assert ev('db.log[0].minutes')==45
 assert ev('chain()')==1
 assert page.locator('.grid7 .gym').count()==1
 assert page.locator('.grid7 button').count()==31
-assert page.locator('.grid7 button:disabled').count()==5
-assert page.locator('.month > small').inner_text()=='dec'
+page.locator('.grid7 button').last.click()
+assert not page.get_by_text('＋ Logga pass').count() and 'lanerat' in page.locator('#app').inner_text()
+ev('focusDay=nowKey();render()')
+assert page.locator('.month > small').inner_text()=='Dec'
 assert page.locator('.grid7 > small').all_inner_texts()==['v.49','v.50','v.51','v.52','v.53']
 el('.grid7 button')
 click('＋ Logga pass')
@@ -42,22 +44,22 @@ click('Spara pass')
 assert ev('db.log[1].day')=='2026-12-01'
 assert baseline==ev('JSON.stringify(db.plan)')
 click('Schema')
-el('.item')
-click('Redigera pass')
-el('.item')
+click('Vecka')
+el('#card0')
+el('.editRow .item')
 page.locator('dialog select').nth(1).select_option('150')
 click('Spara ändringar')
 click('＋ Lägg till övning')
 page.fill('#findMove','Seated Calf Raise')
 el('#results button')
-click('Spara')
 assert ev('db.plan[0].ex.length')==9
 assert ev('db.plan[0].ex[0].rest')==150
 ev('pick(0)')
 click('Starta pass')
 click('Redigera')
 el('button[aria-label="Redigera övning"]')
-click('Byt övning')
+page.locator('dialog').get_by_text('Byt',exact=True).click()
+click('Sök bland alla övningar')
 page.fill('#findMove','Press')
 el('#results button')
 assert ev('db.active.ex[0].name')=='Bench Press'

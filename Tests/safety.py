@@ -51,14 +51,23 @@ page.clock.fast_forward(14*3600000)
 click(page,'Avsluta pass');click(page,'Spara pass')
 assert ev("db.log[0].end-db.log[0].start<60000")
 ev("pick(0);buildPlan(0)")
-click(page,'Avbryt')
-assert ev("view")=='home'
-ev("buildPlan(0)")
-page.get_by_label('Passnamn').fill('Nytt')
-click(page,'Avbryt')
-assert ev("view")=='builder'
-click(page,'Kasta')
-assert ev("view==='home' && db.plan[0].name==='Push'")
+page.get_by_label('Passnamn').fill('Ny: tt');page.keyboard.press('Tab')
+assert ev("db.plan[0].name")=='Ny  tt'
+page.get_by_label('Passnamn').fill(' ');page.keyboard.press('Tab')
+assert ev("db.plan[0].name")=='Ny  tt'
+page.locator('.editRow .item').first.click();click(page,'Ta bort')
+gone=ev("db.plan[0].ex.length");click(page,'Ångra')
+assert ev("db.plan[0].ex.length")==gone+1
+page.locator('.editRow .item').first.click();click(page,'Flytta');page.locator('dialog .item').first.click()
+assert ev("db.plan[0].ex.length")==gone and ev("db.plan[1].ex.at(-1).name")=='Incline Smith Machine Press'
+click(page,'Ångra')
+assert ev("db.plan[0].ex[0].name")=='Incline Smith Machine Press'
+rest=ev("db.plan.findIndex(d=>!d)");page.locator(f'#card{rest}').click();click(page,'＋ Skapa nytt pass')
+page.get_by_role('button',name='Stäng').click()
+ev("go('home')")
+assert ev("i=>db.plan[i]===null",rest)
+extras=ev("db.extra.length");ev("go('plan')");click(page,'＋ Ny mall');page.locator('#results button').first.click()
+assert ev("db.extra.length===%d && db.extra.at(-1).ex.length===1"%(extras+1))
 assert ev("histEx('INCLINE smith machine press').length")==1
 assert not errors,errors
 print('Damaged data, backup, restore, text editing and forgotten workouts passed')

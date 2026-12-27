@@ -4,6 +4,7 @@ import Security
 enum SharedStore {
     static let month = "setlog-month-v4"
     static let seen = "setlog-seen-v4"
+    static let theme = "setlog-theme-v1"
 
     private static let entitlements: [String: Any] = {
         let url = Bundle.main.bundleURL.appendingPathComponent("embedded.mobileprovision")

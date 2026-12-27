@@ -13,6 +13,7 @@ struct CalendarEntry: TimelineEntry {
     let date: Date
     let snapshot: MonthSnapshot?
     var loading = false
+    var dark = SharedStore.read(SharedStore.theme).first == "dark"
 }
 
 enum CalendarSource {
@@ -88,9 +89,15 @@ private extension Color {
         self.init(red:Double(rgb>>16 & 255)/255,green:Double(rgb>>8 & 255)/255,blue:Double(rgb & 255)/255)
     }
 }
+private struct Palette {
+    let back, ink, soft, dot, trained, trophy: Int
+    static let light = Palette(back:0xffffff,ink:0x111113,soft:0x6b6b72,dot:0xe6e6ea,trained:0x111113,trophy:0x111113)
+    static let dark = Palette(back:0x111113,ink:0xffffff,soft:0xa0a0a8,dot:0x2c2c31,trained:0xffffff,trophy:0xffffff)
+}
 struct MonthView: View {
     @Environment(\.widgetFamily) private var family
     let entry: CalendarEntry
+    private var look: Palette { entry.dark ? .dark : .light }
     private var day: Int { Civil.day(entry.date) }
     private var weeks: Int { entry.snapshot?.streak(on:day) ?? 0 }
     private var colors: (Int,Int) {
@@ -115,13 +122,13 @@ struct MonthView: View {
 
     private func counter(_ size:CGFloat) -> some View {
         Text(verbatim:"V.\(weeks)").font(.system(size:size,weight:.bold,design:.rounded))
-            .foregroundStyle(Color(rgb:0xfffefa)).lineLimit(1).minimumScaleFactor(0.55)
+            .foregroundStyle(Color(rgb:look.ink)).lineLimit(1).minimumScaleFactor(0.55)
     }
 
     private func trophies(_ size: CGFloat) -> some View {
         HStack(spacing: size*0.25) {
-            Image(systemName: "trophy.fill").foregroundStyle(Color(rgb: 0xffd363))
-            Text(verbatim: "\(entry.snapshot?.prs ?? 0)").foregroundStyle(Color(rgb: 0xfffefa))
+            Image(systemName: "trophy.fill").foregroundStyle(Color(rgb: look.trophy))
+            Text(verbatim: "\(entry.snapshot?.prs ?? 0)").foregroundStyle(Color(rgb: look.ink))
         }
         .font(.system(size: size, weight: .bold, design: .rounded))
         .lineLimit(1).minimumScaleFactor(0.55)
@@ -143,13 +150,13 @@ struct MonthView: View {
             ZStack {
                 Text(verbatim: Civil.monthName(day))
                     .font(.system(size: small ? 9 : large ? 15 : 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color(rgb: 0xc5e1d5))
+                    .foregroundStyle(Color(rgb: look.soft))
                     .frame(width: 44, alignment: .leading)
                     .position(x: left+22, y: top+header/2)
                 ForEach(0..<rows, id: \.self) { row in
                     Text(verbatim: "v.\(Civil.week(month.first+max(0,row*7-offset)))")
                         .font(.system(size: weekFont, design: .rounded))
-                        .foregroundStyle(Color(rgb: 0xa3c7ba))
+                        .foregroundStyle(Color(rgb: look.soft))
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .frame(width: side, alignment: .leading)
                         .position(x: left+side/2, y: top+header+(CGFloat(row)+0.5)*step)
@@ -157,7 +164,8 @@ struct MonthView: View {
                 ForEach(0..<month.length,id:\.self) { i in
                     let index = i+offset
                     let on = month.first+i <= day && entry.snapshot?.trained(on:month.first+i) == true
-                    Circle().fill(Color(rgb:on ? 0xa6f5c9 : 0x477c74))
+                    Circle().fill(Color(rgb:on ? (month.first+i == day ? 0xff3b30 : look.trained) : look.dot))
+                        .overlay { if month.first+i == day && !on { Circle().strokeBorder(Color(rgb:0xff3b30),lineWidth:max(1,diameter*0.16)) } }
                         .frame(width:diameter,height:diameter)
                         .position(x:left+side+(CGFloat(index%7)+0.5)*step,
                                   y:top+header+(CGFloat(index/7)+0.5)*step)
@@ -170,7 +178,7 @@ struct MonthView: View {
         Group {
             if entry.loading {
                 VStack(spacing:8) {
-                    Text("Laddar …").font(.caption).foregroundStyle(.white)
+                    Text("Laddar …").font(.caption).foregroundStyle(Color(rgb:look.ink))
                     dots
                 }.padding(14)
             } else if entry.snapshot == nil {
@@ -178,7 +186,7 @@ struct MonthView: View {
                     Image(systemName:"calendar")
                     Text("Öppna Setlog").font(.headline)
                     Text("Inställningar → Hemskärm").font(.caption2)
-                }.multilineTextAlignment(.center).foregroundStyle(.white)
+                }.multilineTextAlignment(.center).foregroundStyle(Color(rgb:look.ink))
             } else if family == .systemMedium {
                 HStack(spacing:8) {
                     VStack(spacing:4) { mark(1);counter(27);trophies(17) }.frame(maxWidth:82)
@@ -197,7 +205,7 @@ struct MonthView: View {
                 }.padding(small ? 12 : 21)
             }
         }
-        .containerBackground(for:.widget) { Color(rgb:0x084f47) }
+        .containerBackground(for:.widget) { Color(rgb:look.back) }
         .widgetURL(URL(string:"setlog://today"))
         .accessibilityElement(children:.ignore)
         .accessibilityLabel(entry.snapshot == nil ? "Öppna inställningarna i Setlog" : "Setlog, \(weeks) veckor i rad, \(entry.snapshot?.prs ?? 0) PR")

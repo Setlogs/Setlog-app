@@ -63,10 +63,17 @@ final class LogController: UIViewController, WKNavigationDelegate {
         web.scrollView.pinchGestureRecognizer?.isEnabled = false
         web.scrollView.bouncesZoom = false
         web.isOpaque = false
-        web.backgroundColor = UIColor(red:0.969,green:0.965,blue:0.945,alpha:1)
         web.navigationDelegate = self
         view = web
+        applyTheme()
         loadDiary()
+    }
+    private var dark: Bool { defaults.string(forKey:"theme") == "dark" }
+    override var preferredStatusBarStyle: UIStatusBarStyle { dark ? .lightContent : .darkContent }
+    private func applyTheme() {
+        web.backgroundColor = dark ? UIColor(red:0.043,green:0.043,blue:0.047,alpha:1)
+            : .white
+        setNeedsStatusBarAppearanceUpdate()
     }
     private func loadDiary() {
         let content = web.configuration.userContentController
@@ -93,6 +100,14 @@ final class LogController: UIViewController, WKNavigationDelegate {
 
     func receive(_ data:[String:Any]) {
         if let text = data["save"] as? String { defaults.set(text,forKey:"diary") }
+        if let theme = data["theme"] as? String, ["light", "dark"].contains(theme) {
+            defaults.set(theme,forKey:"theme")
+            applyTheme()
+            if SharedStore.read(SharedStore.theme).first != theme {
+                SharedStore.write(theme, to: SharedStore.theme)
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+        }
         if let days = data["calendar"] as? [String] {
             lastDays = days
             lastPRs = data["prs"] as? Int ?? 0
