@@ -79,7 +79,7 @@ Gamla, ändrade och raderade pass räknas alltid om.
 Pass, vikter och anteckningar ligger bara i telefonen. Appen skickar ingenting vidare. Länkarna till studier öppnas i webbläsaren först när du trycker på dem.
 
 - **Säkerhetskopia** (`.json`) innehåller allt och kan läsas in igen. Filen är inte krypterad.
-- **CSV** är för Excel och liknande. Den kan inte läsas in i Setlog.
+- **CSV** är för Excel och liknande. Varje dag är ett eget block med en rad per övning och ett set per kolumn, äldst först. Den kan inte läsas in i Setlog.
 
 ## Vanliga problem
 
