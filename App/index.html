@@ -1953,7 +1953,67 @@ Sunday: Rest`;
             /[&<>"']/g,
             (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x],
           );
+      // Pennate's names for exercises that already have a name here, so that history and muscles follow along.
+      const pennateNames = {
+        'Pec Deck / Machine Chest Fly': 'Pec Deck Fly',
+        'Wrist-Height Cable Cuff Lateral Raise': 'Cable Cuff Lateral Raise',
+        'Seated Machine / Smith Shoulder Press': 'Machine Shoulder Press',
+        'Overhead Cable Tricep Extension': 'Overhead Cable Triceps Extension',
+        'Single-Arm / Straight-Bar Tricep Pushdown': 'Single-Arm Cuff Triceps Pushdown',
+        'Wide-Grip Frontal Lat Pulldown': 'Wide-Grip Lat Pulldown',
+        'Bayesian Single-Arm Cable Curl': 'Bayesian Cable Curl',
+        'Reverse EZ-Bar / Cable Curl': 'Reverse Curl',
+        'Close-Grip / Underhand Lat Pulldown': 'Close-Grip Underhand Pulldown',
+        'Cable / Dumbbell Wrist Curl': 'Cable Wrist Curl',
+        'Dumbbell / Smith Shrug': 'Dumbbell Shrug',
+        'Seated Leg Extension': 'Leg Extension',
+        'Seated Hip Adduction Machine': 'Hip Adduction Machine',
+        'Seated Hip Abduction Machine': 'Hip Abduction Machine',
+        'Standing / Leg-Press Straight-Knee Calf Raise': 'Leg Press Calf Raise',
+        'Kneeling Cable Crunch / Machine Crunch': 'Cable Crunch',
+      };
+      function pennateMove(name) {
+        const bare = name.replace(/\s*\([^)]*\)$/, '');
+        if (pennateNames[bare]) return pennateNames[bare];
+        // The part in brackets is dropped only when the rest is an exercise that Setlog knows.
+        return (moves.list.some((m) => m.name.toLowerCase() === bare.toLowerCase()) ? bare : name).replace(/\s*[,;:]\s*/g, ' ');
+      }
+      // A split copied from Pennate: "Monday — Push" followed by lines like "- Leg Curl: 2×9 @ 1 RIR".
+      function parsePennate(src) {
+        const plan = Array(7).fill(null),
+          used = new Set();
+        let now;
+        for (const line of src.split(/\r?\n/).map((l) => l.trim())) {
+          const move = line.match(/^[-•*]\s*(.+?)\s*:\s*(\d{1,2})\s*[x×]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/i);
+          if (move) {
+            const [, name, n, low, high] = move;
+            if (!now) throw Error('Det saknas en dag före ' + name.slice(0, 60) + '.');
+            if (!+n || +n > 40 || !+low || (high && +high < +low)) throw Error('Kontrollera set och reps för ' + name.slice(0, 60) + '.');
+            now.ex.push({ name: pennateMove(name).slice(0, 70), n: +n, max: +n, target: high && high !== low ? low + '-' + high : low });
+            continue;
+          }
+          if (/^[-•*]\s/.test(line)) throw Error('Kan inte läsa ”' + line.slice(0, 80) + '”.');
+          const head = line.match(/^(.+?)\s*[—–-]\s+(.+)$/);
+          let day = head ? en.findIndex((d, i) => [d, sv[i]].some((x) => x.toLowerCase() === head[1].toLowerCase())) : -1;
+          if (head && /^(day|dag)\s*\d+$/i.test(head[1])) day = plan.findIndex((_, i) => !used.has(i));
+          if (day < 0) continue;
+          if (used.has(day)) throw Error('Ange högst ett pass per veckodag.');
+          used.add(day);
+          now = plan[day] = { name: head[2].slice(0, 70), ex: [] };
+        }
+        for (let i = 0; i < 7; i++) if (!plan[i]?.ex.length) plan[i] = null;
+        if (!plan.some(Boolean)) throw Error('Minst ett pass behövs.');
+        // "Pull A" and "Pull A Copy" are the same workout twice a week. With one name they become Pull A and Pull B.
+        for (const d of plan.filter((d) => / copy( \d+)?$/i.test(d?.name))) {
+          const first = d.name.replace(/( copy( \d+)?)+$/i, ''),
+            name = first.replace(/ [A-Z]$/, '');
+          for (const other of plan) if (other?.name === first) other.name = name;
+          d.name = name;
+        }
+        return plan;
+      }
       function parse(src) {
+        if (src.length <= 45000 && /^\s*[-•*]\s*.+:\s*\d{1,2}\s*[x×]\s*\d/im.test(src)) return parsePennate(src);
         if (!src.trim() || src.length > 45000)
           throw Error('Klistra in ett schema med en rad per pass (max 45 000 tecken).');
         const plan = Array(7).fill(null),
@@ -2281,7 +2341,7 @@ Sunday: Rest`;
               (r) =>
                 `<div class="item"><span class="tool trophy">${icon('trophy')}</span><span class="grow">${esc(r.name)}<small>${date(r.entry.start)} · från ${fmt(r.from)} kg</small></span><strong>${fmt(r.kg)} kg</strong></div>`,
             )
-            .join('') || '<p>Du får en trofé varje gång du höjer din högsta vikt i en övning.</p>',
+            .join('') || '<p>Du får en trofé varje gång du höjer din toppvikt.</p>',
         );
       }
       function histEx(name) {
@@ -2332,7 +2392,7 @@ Sunday: Rest`;
       }
       function cardEditor(d, j) {
         if (!d)
-          return `<div class="cardEdit"><button class="btn soft" onclick="createCard(${j})">＋ Skapa nytt pass</button><p class="restNote">Eller hämta ett pass du redan har:</p><div class="chips">${cards()
+          return `<div class="cardEdit"><button class="btn soft" onclick="createCard(${j})">＋ Skapa nytt pass</button><p class="restNote">Eller hämta ett pass:</p><div class="chips">${cards()
             .map((c, k) => (c?.ex.length ? `<button onclick="setPlan(${j},${k})">${esc(tag(k))}</button>` : ''))
             .join('')}</div></div>`;
         return `<div class="cardEdit"><div class="row"><input aria-label="Passnamn" maxlength="60" value="${esc(d.name)}" onchange="renameCard(this)"><button class="round" aria-label="Fler val för ${esc(tag(j))}" onclick="cardMenu(${j})">${icon('more', 22)}</button></div>
@@ -2342,7 +2402,7 @@ Sunday: Rest`;
        `<div class="sortRow editRow" data-sort="exercise"><button class="item grow" aria-label="Ändra ${esc(e.name)}" onclick="changeMove(${i})"><span class="tool">${visual(e.name, groups(e)[0], e)}</span><span class="grow">${esc(e.name)}<small>${e.target === 'valfritt' ? 'Valfria reps' : esc(e.target) + ' reps'} · ${restLabel(e)}</small></span></button><div class="stepper"><button aria-label="Färre set" ${e.n < 2 ? 'disabled' : ''} onclick="stepSets(${i},-1,this)">${icon('minus', 15)}</button><b><span>${e.n}</span><small>set</small></b><button aria-label="Fler set" ${e.n > 39 ? 'disabled' : ''} onclick="stepSets(${i},1,this)">${icon('plus', 15)}</button></div>${grip('exercise', i, e.name)}</div>`,
    )
    .join('')}
- <button class="btn soft" onclick="browseMoves(-1)">＋ Lägg till övning</button><p class="restNote">Tryck på en övning för att byta, flytta eller ta bort den. Allt sparas direkt.</p></div>`;
+ <button class="btn soft" onclick="browseMoves(-1)">＋ Lägg till övning</button><p class="restNote">Tryck på en övning för att ändra den.</p></div>`;
       }
       function openRow(j) {
         const before = $('card' + j).getBoundingClientRect().top,
@@ -2642,8 +2702,8 @@ Sunday: Rest`;
       }
       function editView() {
         return (
-          back('plan', 'Schema som text') +
-          `<div class="space"><textarea id="src" spellcheck="false" rows="12" placeholder="Push: Bench Press 3x8, Lateral Raise 2x10-12&#10;Pull: Lat Pulldown 3x10&#10;Legs: Leg Press 2x10">${esc(editText)}</textarea><div id="notice"></div><button class="btn" onclick="preview()">Förhandsgranska</button><button class="link" onclick="$('src').value=preset">Fyll i ursprunglig PPL</button></div>`
+          back('plan', editText ? 'Redigera schema' : 'Importera split') +
+          `<div class="space"><textarea id="src" spellcheck="false" rows="12" placeholder="Klistra in från Pennate eller skriv:&#10;Push: Bench Press 3x8, Lateral Raise 2x10-12&#10;Pull: Lat Pulldown 3x10&#10;Legs: Leg Press 2x10">${esc(editText)}</textarea><div id="notice"></div><button class="btn" onclick="preview()">Förhandsgranska</button><button class="link" onclick="$('src').value=preset">Fyll i ursprunglig PPL</button></div>`
         );
       }
       function preview() {
@@ -2674,7 +2734,7 @@ Sunday: Rest`;
                 `<div class="item"><span>${sv[i]} · ${d ? esc(d.name) : 'Vila'}<small>${d ? summary(d) : ''}</small></span></div>`,
             )
             .join('') +
-            '<p>Hela schemat ersätts. Historik och pågående pass finns kvar.</p><button class="btn topspace" onclick="db.plan=pending;choice=today();save();closePop();go(\'plan\')">Spara schema</button>',
+            '<p>Ersätter schemat. Historiken finns kvar.</p><button class="btn topspace" onclick="db.plan=pending;choice=today();save();closePop();go(\'plan\')">Spara schema</button>',
         );
       }
 
@@ -3040,7 +3100,7 @@ Sunday: Rest`;
  <h3 class="topspace">Set per ${{ day: 'dag', week: 'vecka', month: 'månad' }[mode]}</h3><div class="bars8 setBars" style="grid-template-columns:repeat(${sets.length},1fr)">${sets.map((n, i) => `<div><b>${n || ''}</b><i style="height:${n ? Math.max(4, (56 * n) / most) : 2}px"></i><small>${i % (mode === 'day' ? 3 : 2) === (sets.length - 1) % (mode === 'day' ? 3 : 2) ? periods[i].label.replace('v.', '').split(' ')[0] : ''}</small></div>`).join('')}</div>
  <div class="item">PR under perioden<strong class="right">${prs.length}</strong></div>
  <h3 class="topspace">Övningar</h3>${lines.map((line) => `<button class="item" onclick="track=${esc(JSON.stringify(line.name))};closePop();render();$('trackSelect').scrollIntoView()"><span class="grow">${esc(line.name)}<small>${setText(line.base)} → ${setText(line.last)}</small></span><strong>${percent(line.change)}</strong></button>`).join('')}
- <p class="restNote">Styrkan uppskattas från ditt bästa set med vikt och reps. Övningar där muskeln bara hjälper till räknas mindre.</p>`,
+ <p class="restNote">Uppskattas från ditt bästa set.</p>`,
         );
         chartPoint(progressAt);
       }
@@ -3067,7 +3127,7 @@ Sunday: Rest`;
  <div class="atlas"><div class="mapSides"><span>Fram</span><span>Bak</span></div><div id="progressMap"></div>
  <div class="scrub"><button class="round" id="progressPlay" aria-label="Spela upp utvecklingen" onclick="playProgress()">${icon('play', 17)}</button><input id="progressRange" type="range" min="0" max="${progressData.periods.length - 1}" aria-label="Välj tid" oninput="stopProgress();progressAt=+this.value;progressMap()"><b id="progressLabel"></b></div>
  ${legend([noProgress, ...progressBands])}</div>
- <p class="restNote">Styrka jämfört med ${progressData.periods[0].label}. Tryck på en muskel för detaljer.</p>
+ <p class="restNote">Styrka jämfört med ${progressData.periods[0].label}. Tryck på en muskel.</p>
  <div class="parts" id="progressList"></div>
  <h2 class="topspace">Per övning</h2><select id="trackSelect" aria-label="Övning" class="topspace" onchange="track=this.value;render()">${names.map((n) => `<option ${n === track ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div class="panel"><div class="caps">${weighted ? 'Högsta loggade vikt · kg' : 'Flest reps i ett set'}</div><div class="plot">${values.map((v, i) => `<div>${v.toLocaleString('sv-SE')}<i style="height:${Math.max(2, (75 * v) / Math.max(1, ...values))}px"></i><small>${new Date(recent[i].date).getDate() + '/' + (new Date(recent[i].date).getMonth() + 1)}</small></div>`).join('')}</div></div><h3 class="topspace">Tidigare set</h3>${ls.map((l) => `<div class="item"><small>${date(l.date)}</small><span class="right">${l.sets.map(showSet).join(' · ')}</span></div>`).join('')}`;
       }
@@ -3153,7 +3213,7 @@ Sunday: Rest`;
         if (!db.notice.on) return 'Notisen är avstängd.';
         if (noticeState === 'denied')
           return 'iPhone blockerar notiser från Setlog. <button class="link" onclick="native.postMessage({openSettings:true})">Öppna iPhones inställningar</button>';
-        return 'Visar vilka muskler som är utvilade och när resten är klara.';
+        return 'Visar vilka muskler som är utvilade.';
       }
       function widgetStatus() {
         if (!native) return 'Widgeten är tillgänglig i iPhone-appen.';
@@ -3186,11 +3246,11 @@ Sunday: Rest`;
                 `<button aria-pressed="${db.theme === id}" onclick="setTheme('${id}')"><i class="${look}"></i>${label}</button>`,
             )
             .join('')}</div></div>` +
-          `<div class="space"><label for="rest">Vilotimer efter markerat set</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0, 30, 60, 90, 120, 150, 180, 240, 300].map((t) => `<option value="${t}" ${t === db.rest ? 'selected' : ''}>${t ? t + ' sekunder' : 'Av'}</option>`).join('')}</select>
+          `<div class="space"><label for="rest">Vilotimer</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0, 30, 60, 90, 120, 150, 180, 240, 300].map((t) => `<option value="${t}" ${t === db.rest ? 'selected' : ''}>${t ? t + ' sekunder' : 'Av'}</option>`).join('')}</select>
  <div class="panel"><h2>Daglig notis</h2><div class="noticeRow topspace"><input id="noticeOn" type="checkbox" ${db.notice.on ? 'checked' : ''} onchange="setNotice({on:this.checked})"><label class="grow" for="noticeOn">Påminn om vila</label><input type="time" aria-label="Tid för notisen" value="${db.notice.time}" ${db.notice.on ? '' : 'disabled'} onchange="this.value?setNotice({time:this.value}):render()"></div><p class="topspace" id="noticeState">${noticeText()}</p></div>
  <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
-${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Lägg till widgeten ”Setlog med kod”. Kopiera koden här, håll in widgeten, välj Redigera widget och klistra in den. Koden uppdateras inte själv, så kopiera en ny efter varje pass.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
- <h2>Säkerhetskopia</h2><p>Innehåller alla pass, scheman och mallar. Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><button class="link" onclick="exportLog()">Exportera pass som text</button></div>`
+${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Lägg till widgeten ”Setlog med kod”, håll in den, välj Redigera widget och klistra in koden. Kopiera en ny efter varje pass.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
+ <h2>Säkerhetskopia</h2><p>Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><button class="link" onclick="exportLog()">Exportera txt</button></div>`
         );
       }
       // Plain text, one week at a time. Workouts follow the order of the schedule, and planned rest days say Rest.
@@ -4019,7 +4079,7 @@ calf|Standing Calf Raise|Stå med främre foten på en kant. Res dig på tå och
       function chainInfo() {
         pop(
           'Veckostreak',
-          '<p>Veckor med minst ett sparat pass räknas. En missad vecka nollställer streaken på måndag.</p>',
+          '<p>Veckor i rad med minst ett pass.</p>',
         );
       }
       function logStats(a) {
@@ -4662,7 +4722,7 @@ calf|Standing Calf Raise|Stå med främre foten på en kant. Res dig på tå och
         } else
           pop(
             'Så räknas vilan',
-            `<p>Ju fler set muskeln får, desto längre vila. En muskel som bara hjälper till räknas som en del av ett set. Lätt pass ger kortare vila och tungt pass längre.</p>
+            `<p>Fler set och tyngre pass ger längre vila. Hjälpmuskler räknas mindre.</p>
  <p class="restNote">Full vila från ungefär sex hela set:</p>
  ${[48, 60, 72]
    .map(
@@ -4673,8 +4733,8 @@ calf|Standing Calf Raise|Stå med främre foten på en kant. Res dig på tå och
          .join(', ')}</span></div>`,
    )
    .join('')}
- <p class="restNote">Uppskattade tider. Vila längre vid behov.</p>
- <p class="restNote">Snittet räknas från passets slut till nästa start för samma muskel.</p>`,
+ <p class="restNote">Tiderna är ungefärliga.</p>
+ <p class="restNote">Snittet är tiden mellan två pass för samma muskel.</p>`,
           );
       }
 

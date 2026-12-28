@@ -79,7 +79,7 @@ Gamla, ändrade och raderade pass räknas alltid om.
 Pass, vikter och anteckningar ligger bara i telefonen. Appen skickar ingenting vidare. Länkarna till studier öppnas i webbläsaren först när du trycker på dem.
 
 - **Säkerhetskopia** (`.json`) innehåller allt och kan läsas in igen. Filen är inte krypterad.
-- **Text** (`.txt`) visar varje pass för sig med datum, övningar och set. Äldsta veckan kommer först, passen står i schemats ordning och vilodagar står som Rest. Den kan inte läsas in i Setlog.
+- **Exportera txt** (`.txt`) visar varje pass för sig med datum, övningar och set. Äldsta veckan kommer först, passen står i schemats ordning och vilodagar står som Rest. Den kan inte läsas in i Setlog.
 
 ## Vanliga problem
 
