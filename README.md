@@ -99,7 +99,7 @@ Hela gränssnittet ligger i `App/index.html` och visas av en liten Swift-app. Wi
 
 **Bygg:** GitHub Actions bygger varje PR mot `main`. När något mergas till `main` läggs en ny IPA ut under Releases. På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Sätt `SETLOG_ID` och `SETLOG_GROUP` om du använder egna ID:n. Kör `python3 Tools/project.py` om du lägger till filer. Höj numret i `VERSION` vid varje uppdatering och kör samma skript.
 
-**Muskelgubben** kommer från [js-rich-body-highlighter](https://github.com/crmapache/js-rich-body-highlighter) (MIT). Setlog färgar en form per muskelgrupp, och ovanpå ligger bilden som ett genomskinligt lager med skuggor och fibrer. Insida lår och utsida höft är Setlogs egna former. Den fungerar utan nät i både ljust och mörkt läge. Catboyen är samma kropp i smalare form med en avslappnad pose och Setlogs egna öron, hår, ansikte, svans, handskar och skor. Du byter mellan den och den klassiska i inställningarna.
+**Muskelgubben** kommer från [js-rich-body-highlighter](https://github.com/crmapache/js-rich-body-highlighter) (MIT). Setlog färgar en form per muskelgrupp, och ovanpå ligger bilden som ett genomskinligt lager med skuggor och fibrer. Insida lår och utsida höft är Setlogs egna former. Den fungerar utan nät i både ljust och mörkt läge. De två catboyarna, Midnatt och Snö, är samma kropp i smalare form med avslappnad pose och Setlogs egna öron, hår, ansikte, svans, handskar och skor. Du byter mellan dem och den klassiska i inställningarna.
 
 **Testa:** Webbtesterna behöver Python, Playwright och WebKit.
 
