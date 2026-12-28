@@ -3193,30 +3193,53 @@ ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="tops
  <h2>Säkerhetskopia</h2><p>Innehåller alla pass, scheman och mallar. Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><button class="link" onclick="exportLog()">Exportera pass som text</button></div>`
         );
       }
-      // Plain text: one block per workout, oldest first, with one line per set.
+      // Plain text, one week at a time. Workouts follow the order of the schedule, and planned rest days say Rest.
       function logText() {
-        const dayOf = (l) => l.day || keyDay(l.start);
-        return [...db.log]
-          .sort((a, b) => dayOf(a).localeCompare(dayOf(b)) || a.start - b.start)
-          .map((l) => {
-            const day = new Date(atNoon(dayOf(l))).toLocaleDateString('en-US', {
-                weekday: 'long',
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-              }),
-              // Workouts added afterwards have no real time.
-              time = l.past
-                ? ''
-                : ' at ' + new Date(l.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' '),
-              blocks = l.ex.map((e) =>
-                [
-                  e.name,
-                  ...e.sets.map((x, i) => `Set ${i + 1}: ${x.kg ? x.kg + ' kg x ' + x.reps : x.reps + ' reps'}`),
-                ].join('\n'),
-              );
-            if (l.note) blocks.push('Note: ' + l.note);
-            return [l.name + '\n' + day + time, ...blocks].join('\n\n');
+        const dayOf = (l) => l.day || keyDay(l.start),
+          longDay = (k) =>
+            new Date(atNoon(k)).toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            }),
+          logs = [...db.log].sort((a, b) => dayOf(a).localeCompare(dayOf(b)) || a.start - b.start),
+          trained = new Set(logs.map(dayOf)),
+          names = db.plan.map((d, i) => d && [tag(i), d.name]);
+        const block = (l) => {
+          // Workouts added afterwards have no real time.
+          const time = l.past
+              ? ''
+              : ' at ' +
+                new Date(l.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' '),
+            moves = l.ex.map((e) =>
+              [
+                e.name,
+                ...e.sets.map((x, i) => `Set ${i + 1}: ${x.kg ? x.kg + ' kg x ' + x.reps : x.reps + ' reps'}`),
+              ].join('\n'),
+            );
+          if (l.note) moves.push('Note: ' + l.note);
+          return [l.name + '\n' + longDay(dayOf(l)) + time, ...moves].join('\n\n');
+        };
+        return [...new Set(logs.map((l) => monday(dayOf(l))))]
+          .flatMap((week) => {
+            const free = new Set(names.keys()),
+              mine = logs.filter((l) => monday(dayOf(l)) === week),
+              place = new Map();
+            // Full names first, so that Push B is not given the place of Push A.
+            for (const part of [0, 1])
+              for (const l of mine) {
+                const at = place.has(l) ? undefined : [...free].find((i) => names[i]?.[part] === l.name);
+                if (at === undefined) continue;
+                place.set(l, at);
+                free.delete(at);
+              }
+            const list = mine.map((l) => [place.get(l) ?? ((new Date(atNoon(dayOf(l))).getDay() + 6) % 7) + 0.5, block(l)]);
+            names.forEach((d, i) => {
+              const day = shift(week, i);
+              if (!d && !trained.has(day) && day > dayOf(logs[0]) && day <= nowKey()) list.push([i, 'Rest\n' + longDay(day)]);
+            });
+            return list.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
           })
           .join('\n\n');
       }
