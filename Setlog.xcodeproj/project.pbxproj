@@ -290,8 +290,8 @@
         SWIFT_VERSION = "5.0";
         CLANG_ENABLE_MODULES = "YES";
         GENERATE_INFOPLIST_FILE = "NO";
-        MARKETING_VERSION = "3.23";
-        CURRENT_PROJECT_VERSION = "23";
+        MARKETING_VERSION = "3.24";
+        CURRENT_PROJECT_VERSION = "24";
         SWIFT_OPTIMIZATION_LEVEL = "-O";
         SETLOG_ID = "se.setlog.diary";
         SETLOG_GROUP = "group.$(SETLOG_ID)";
@@ -309,8 +309,8 @@
         SWIFT_VERSION = "5.0";
         CLANG_ENABLE_MODULES = "YES";
         GENERATE_INFOPLIST_FILE = "NO";
-        MARKETING_VERSION = "3.23";
-        CURRENT_PROJECT_VERSION = "23";
+        MARKETING_VERSION = "3.24";
+        CURRENT_PROJECT_VERSION = "24";
         SWIFT_OPTIMIZATION_LEVEL = "-O";
         SETLOG_ID = "se.setlog.diary";
         SETLOG_GROUP = "group.$(SETLOG_ID)";
