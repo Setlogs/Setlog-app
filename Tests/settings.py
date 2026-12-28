@@ -24,3 +24,17 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Mer',exact=True).click();page.get_by_text('Exportera txt').click()
     assert ev('out').endswith('.txt') and not ev("$('modal').open") and not errors,errors
     ev("go('settings')");assert page.locator('.version').inner_text()=='Setlog '+Path('VERSION').read_text().strip()
+    # The figure: the cat is chosen from the start, the old one is one tap away, and every muscle can still be tapped
+    ev("closePop();mapMode='levels';go('atlas')")
+    spots='''()=>{const seen=new Set();for(const e of document.querySelectorAll('main .bodymap [data-area]')){const b=e.getBoundingClientRect();
+      for(let i=1;i<24;i++)for(let j=1;j<24;j++){const t=document.elementFromPoint(b.x+b.width*i/24,b.y+b.height*j/24);if(t?.dataset?.area)seen.add(t.dataset.area)}}return seen.size}'''
+    page.set_viewport_size({'width':390,'height':1000})
+    for name,cat in (('Klassisk',False),('Catboy',True)):
+        assert (page.locator('main .bodymap .fur').count()>0)!=cat
+        ev("go('settings')");page.get_by_role('button',name=name).click()
+        assert page.get_by_role('button',name=name).get_attribute('aria-pressed')=='true'
+        page.get_by_role('button',name='Stäng').click()
+        assert (page.locator('main .bodymap .fur').count()>0)==cat and (page.locator('#figure .fur').count()>0)==cat
+        ev('scrollTo(0,0)');assert ev(spots)==15
+        assert ev("cleanData(JSON.parse(localStorage.getItem('setlog.v1'))).figure")==('cat' if cat else 'classic')
+    assert ev("cleanData({log:[]}).figure")=='cat' and not errors,errors
