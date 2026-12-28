@@ -1,0 +1,24 @@
+name: Quick IPA
+# When only the web part changed, put it in the latest IPA without waiting for a Mac.
+# The full Mac build still runs and replaces the file afterwards.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  web:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Update the latest IPA
+        run: bash Tools/quick.sh
