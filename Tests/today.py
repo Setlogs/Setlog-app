@@ -33,7 +33,7 @@ assert plan==ev('JSON.parse(JSON.stringify(db.plan))')
 ev("go('plan')")
 click('Vecka')
 click('Mer')
-assert page.locator('dialog .item').count()==3
+assert page.locator('dialog .item').count()==4
 page.mouse.click(5,5)
 assert not page.locator('dialog[open]').count()
 ev('go("home");start()')

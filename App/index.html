@@ -448,6 +448,9 @@
       #toast {
         display: none;
         position: fixed;
+        inset: auto;
+        margin: 0;
+        border: none;
         bottom: calc(94px + var(--safe));
         left: 50%;
         transform: translateX(-50%);
@@ -1933,7 +1936,7 @@
   <body>
     <main id="app"></main>
     <dialog id="modal"></dialog>
-    <div id="toast" role="status"></div>
+    <div id="toast" role="status" popover="manual"></div>
     <!-- prettier-ignore -->
     <script>
       'use strict';
@@ -2193,6 +2196,7 @@ Sunday: Rest`;
       const hideToast = () => {
         clearTimeout(timeout);
         $('toast').style.display = 'none';
+        $('toast').hidePopover?.();
       };
       function toast(t, undo) {
         hideToast();
@@ -2208,6 +2212,8 @@ Sunday: Rest`;
           box.append(b);
         }
         box.style.display = 'block';
+        // Above an open pop-up too.
+        box.showPopover?.();
         timeout = setTimeout(hideToast, undo ? 6000 : 3200);
       }
       function save() {
@@ -2229,6 +2235,7 @@ Sunday: Rest`;
         bell: 'M2 12h20M6 5v14M18 5v14M3 9v6M21 9v6',
         home: 'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
         plan: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18m-14 5h3m4 0h3',
+        file: 'M7 3h7l4 4v14H7ZM14 3v5h4M10 13h5m-5 4h5',
         history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
         chart: 'M4 20v-6m7 6V4m7 16V9',
         gear: 'M3 7h3m4 0h11m-18 10h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -2281,7 +2288,10 @@ Sunday: Rest`;
       const back = (v, t) =>
         `<div class="bar"><button class="round" aria-label="Tillbaka" onclick="go('${v}')">${icon('back')}</button><h2>${t}</h2><div style="width:42px"></div></div>`;
       function go(v, edit = false) {
+        // Settings open on top of the page, which stays where it was.
+        if (v === 'settings') return openSettings();
         hideToast();
+        if ($('settings')) closePop();
         // The calendar lives in Schema and the strength view in Kropp.
         if (v === 'history') [v, planMode] = ['plan', 'calendar'];
         if (v === 'chart') [v, mapMode] = ['atlas', 'progress'];
@@ -2302,7 +2312,7 @@ Sunday: Rest`;
         $('modal').close();
       }
       $('modal').addEventListener('click', (e) => {
-        if (e.target === $('modal') && !$('modal').querySelector('input,select,textarea')) closePop();
+        if (e.target === $('modal') && ($('settings') || !$('modal').querySelector('input,select,textarea'))) closePop();
       });
       const menuItem = (name, label, action, style = '') =>
         `<button class="item ${style}" onclick="${action}"><span class="tool">${icon(name)}</span><span class="grow">${label}</span></button>`;
@@ -3203,11 +3213,11 @@ Sunday: Rest`;
         Object.assign(db.notice, change);
         save();
         syncNotices(true);
-        render();
+        openSettings();
       }
       window.setNoticeState = (state) => {
         noticeState = state;
-        if (view === 'settings' && $('noticeState')) $('noticeState').innerHTML = noticeText();
+        if ($('noticeState')) $('noticeState').innerHTML = noticeText();
       };
       function noticeText() {
         if (!db.notice.on) return 'Notisen är avstängd.';
@@ -3234,10 +3244,15 @@ Sunday: Rest`;
         syncMonth(true);
         native?.postMessage({ copyMonth: true });
       }
+      function openSettings() {
+        const top = $('settings') ? $('modal').scrollTop : 0;
+        pop('Inställningar', settings());
+        $('modal').scrollTop = top;
+        native?.postMessage({ checkWidget: true });
+      }
       function settings() {
         return (
-          back('home', 'Inställningar') +
-          `<div class="panel"><h2>Utseende</h2><div class="themes">${[
+          `<div id="settings"><div class="panel"><h2>Utseende</h2><div class="themes">${[
             ['light', 'Ljust', ''],
             ['dark', 'Mörkt', 'darkLook'],
           ]
@@ -3247,10 +3262,10 @@ Sunday: Rest`;
             )
             .join('')}</div></div>` +
           `<div class="space"><label for="rest">Vilotimer</label><select id="rest" onchange="db.rest=+this.value;if(db.active)db.active.until=0;save()">${[0, 30, 60, 90, 120, 150, 180, 240, 300].map((t) => `<option value="${t}" ${t === db.rest ? 'selected' : ''}>${t ? t + ' sekunder' : 'Av'}</option>`).join('')}</select>
- <div class="panel"><h2>Daglig notis</h2><div class="noticeRow topspace"><input id="noticeOn" type="checkbox" ${db.notice.on ? 'checked' : ''} onchange="setNotice({on:this.checked})"><label class="grow" for="noticeOn">Påminn om vila</label><input type="time" aria-label="Tid för notisen" value="${db.notice.time}" ${db.notice.on ? '' : 'disabled'} onchange="this.value?setNotice({time:this.value}):render()"></div><p class="topspace" id="noticeState">${noticeText()}</p></div>
+ <div class="panel"><h2>Daglig notis</h2><div class="noticeRow topspace"><input id="noticeOn" type="checkbox" ${db.notice.on ? 'checked' : ''} onchange="setNotice({on:this.checked})"><label class="grow" for="noticeOn">Påminn</label><input type="time" aria-label="Tid för notisen" value="${db.notice.time}" ${db.notice.on ? '' : 'disabled'} onchange="this.value?setNotice({time:this.value}):openSettings()"></div><p class="topspace" id="noticeState">${noticeText()}</p></div>
  <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
 ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Lägg till widgeten ”Setlog med kod”, håll in den, välj Redigera widget och klistra in koden. Kopiera en ny efter varje pass.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
- <h2>Säkerhetskopia</h2><p>Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><button class="link" onclick="exportLog()">Exportera txt</button></div>`
+ <h2>Säkerhetskopia</h2><p>Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label></div></div>`
         );
       }
       // Plain text, one week at a time. Workouts follow the order of the schedule, and planned rest days say Rest.
@@ -4132,7 +4147,8 @@ calf|Standing Calf Raise|Stå med främre foten på en kant. Res dig på tå och
           'Veckoschema',
           menuItem('import', 'Importera split', 'closePop();editor(false)') +
             menuItem('text', 'Redigera som text', 'closePop();editor(true)') +
-            menuItem('share', 'Dela schema', 'closePop();share(exportPlan(db.plan))'),
+            menuItem('share', 'Dela schema', 'closePop();share(exportPlan(db.plan))') +
+            menuItem('file', 'Exportera txt', 'closePop();exportLog()'),
         );
       }
       function deleteTemplate(i) {
@@ -4820,7 +4836,11 @@ calf|Standing Calf Raise|Stå med främre foten på en kant. Res dig på tå och
       function setTheme(name) {
         db.theme = name;
         save();
+        // Redraw the page behind the settings without moving it.
+        const y = scrollY;
         render();
+        scrollTo(0, y);
+        openSettings();
       }
       function render() {
         showTheme();
@@ -4830,12 +4850,10 @@ calf|Standing Calf Raise|Stå med främre foten på en kant. Res dig på tå och
           atlas,
           plan: planView,
           editor: editView,
-          settings,
           live,
           past: pastView,
         }[view]();
         if (view === 'atlas' && $('progressMap')) progressMap();
-        if (view === 'settings') native?.postMessage({ checkWidget: true });
         if (view === 'live') {
           progress();
           tick();
