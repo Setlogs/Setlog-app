@@ -34,7 +34,7 @@ with sync_playwright() as p:
         assert page.get_by_role('button',name=name).get_attribute('aria-pressed')=='true'
         page.get_by_role('button',name='Stäng').click()
         for place in ('main .bodymap','#figure'):
-            assert all(page.locator(f'{place} .{c}').count()==(3 if id==c else 0) for c in ('cat','snow','candy'))
+            assert page.locator(f'{place} use').get_attribute('href')==f'#{id}Ink'
         ev('scrollTo(0,0)');assert ev(spots)==15
         assert ev("cleanData(JSON.parse(localStorage.getItem('setlog.v1'))).figure")==id
     assert ev("cleanData({log:[]}).figure")=='cat' and not errors,errors
