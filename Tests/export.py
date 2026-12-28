@@ -1,4 +1,4 @@
-"""The export is plain text: one block per workout, oldest first, one line per set."""
+"""The export is plain text: one block per workout in the order of the schedule, one line per set."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 want='''Push A
@@ -23,6 +23,9 @@ Legs A
 Wednesday, Dec 23, 2026 at 11:20 AM
 
 Squat
+
+Rest
+Sunday, Dec 27, 2026
 '''
 with sync_playwright() as p:
     page=p.webkit.launch().new_page(locale='sv-SE');page.set_default_timeout(8000)
@@ -34,3 +37,10 @@ with sync_playwright() as p:
      window.shareFile=(n,t)=>{window.out=[n,t]};exportLog()}""")
     name,text=page.evaluate('out');print(text)
     assert name.endswith('.txt') and text==want
+    # Logged in the wrong order, and all on one day in the second week
+    text=page.evaluate('''()=>{const l=(day,name,h)=>({day,name,start:atNoon(day)+h,end:atNoon(day)+h,past:true,note:'',ex:[]});
+      db.log=[l('2026-12-07','Pull A',0),l('2026-12-08','Push A',0),l('2026-12-09','Push B',0),l('2026-12-10','Legs A',0),l('2026-12-11','Legs B',0),l('2026-12-12','Pull B',0),
+        ...['Legs','Pull','Push','Yoga'].map((n,i)=>l('2026-12-14',n,i))];return logText()}''')
+    heads=[b.split('\n')[0] for b in text.split('\n\n')];print(heads)
+    assert heads==['Push A','Pull A','Legs A','Push B','Pull B','Legs B','Rest','Push','Yoga','Pull','Legs','Rest'],heads
+    assert 'Rest\nSunday, Dec 13, 2026' in text
