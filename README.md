@@ -16,12 +16,7 @@ Setlog är en träningslogg för iPhone med schema, övningsguide, muskelkarta, 
 
 Du behöver en iPhone med iOS 17 eller senare. Setlog finns inte i App Store. IPA-filen måste därför signeras för din telefon med en signeringstjänst eller ett eget Apple-konto.
 
-1. Ladda ner `Setlog-3.2.ipa` från [senaste versionen](https://github.com/Setlogs/Setlog-app/releases/latest), eller kopiera länken om din signeringstjänst kan hämta appar via länk:
-
-   ```
-   https://github.com/Setlogs/Setlog-app/releases/download/latest/Setlog-3.2.ipa
-   ```
-
+1. Ladda ner IPA-filen från [senaste versionen](https://github.com/Setlogs/Setlog-app/releases/latest). Om din signeringstjänst kan hämta appar via länk håller du in filen där och kopierar länken. Filnamnet har versionsnumret, så länken är ny för varje uppdatering.
 2. Signera filen. **Behåll apptillägg (PlugIns)**, annars försvinner widgeten.
 3. Installera appen. Om iPhone säger att utvecklaren inte är betrodd går du till Inställningar → Allmänt → VPN och enhetshantering och godkänner den.
 4. Öppna Setlog en gång innan du lägger till widgeten.
@@ -102,7 +97,7 @@ Hela gränssnittet ligger i `App/index.html` och visas av en liten Swift-app. Wi
 | `Tests/` | Webbtester och kalendertest |
 | `Tools/` | Byggskript och skript som skapar Xcode-projektet |
 
-**Bygg:** GitHub Actions bygger varje PR mot `main`. När något mergas till `main` läggs en ny IPA ut under Releases. På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Sätt `SETLOG_ID` och `SETLOG_GROUP` om du använder egna ID:n. Kör `python3 Tools/project.py` om du lägger till filer eller ändrar versionen.
+**Bygg:** GitHub Actions bygger varje PR mot `main`. När något mergas till `main` läggs en ny IPA ut under Releases. På en Mac med Xcode 16 eller senare kör du `bash Tools/build.sh`. Sätt `SETLOG_ID` och `SETLOG_GROUP` om du använder egna ID:n. Kör `python3 Tools/project.py` om du lägger till filer. Höj numret i `VERSION` vid varje uppdatering och kör samma skript.
 
 **Muskelgubben** kommer från [js-rich-body-highlighter](https://github.com/crmapache/js-rich-body-highlighter) (MIT). Setlog färgar en form per muskelgrupp, och ovanpå ligger bilden som ett genomskinligt lager med skuggor och fibrer. Insida lår och utsida höft är Setlogs egna former. Den fungerar utan nät i både ljust och mörkt läge.
 

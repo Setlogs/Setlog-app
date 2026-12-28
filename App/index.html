@@ -445,6 +445,11 @@
         box-shadow: 0 calc(-1 * var(--top)) var(--paper);
         padding: 6px 0 1px;
       }
+      .version {
+        text-align: center;
+        margin-top: 18px;
+        font-size: 13px;
+      }
       #toast {
         display: none;
         position: fixed;
@@ -1948,6 +1953,7 @@ Friday - Pull: Chest-Supported Machine Row 2x8-10, Wide-Grip Lat Pulldown 2x8-9,
 Saturday - Legs: 45° Leg Press 3x10-15, Leg Extension 2x10-15, Lying Leg Curl 3x10-12, Hip Adduction Machine 2x10, Hip Abduction Machine 2x10, Leg Press Calf Raise 4x8, Cable Crunch 3x10-15
 Sunday: Rest`;
 
+      const appVersion = '3.21';
       const sv = 'Måndag Tisdag Onsdag Torsdag Fredag Lördag Söndag'.split(' '),
         en = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ');
       const $ = (id) => document.getElementById(id),
@@ -3265,7 +3271,7 @@ Sunday: Rest`;
  <div class="panel"><h2>Daglig notis</h2><div class="noticeRow topspace"><input id="noticeOn" type="checkbox" ${db.notice.on ? 'checked' : ''} onchange="setNotice({on:this.checked})"><label class="grow" for="noticeOn">Påminn</label><input type="time" aria-label="Tid för notisen" value="${db.notice.time}" ${db.notice.on ? '' : 'disabled'} onchange="this.value?setNotice({time:this.value}):openSettings()"></div><p class="topspace" id="noticeState">${noticeText()}</p></div>
  <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
 ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Lägg till widgeten ”Setlog med kod”, håll in den, välj Redigera widget och klistra in koden. Kopiera en ny efter varje pass.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
- <h2>Säkerhetskopia</h2><p>Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label></div></div>`
+ <h2>Säkerhetskopia</h2><p>Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><p class="version">Setlog ${appVersion}</p></div></div>`
         );
       }
       // Plain text, one week at a time. Workouts follow the order of the schedule, and planned rest days say Rest.

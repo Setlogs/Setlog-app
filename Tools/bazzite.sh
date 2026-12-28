@@ -2,14 +2,15 @@
 set -euo pipefail
 project=$(cd "$(dirname "$0")/.." && pwd)
 output="${SETLOG_OUTPUT:-$PWD}"
+name="Setlog-$(cat "$project/VERSION").ipa"
 for tool in gh git; do
   if ! command -v "$tool" >/dev/null; then
     echo "Saknar $tool. Du behöver Git och GitHub CLI (gh) i samma terminal." >&2
     exit 1
   fi
 done
-if [[ -e "$output/Setlog-3.2.ipa" ]]; then
-  echo "Flytta den befintliga Setlog-3.2.ipa innan du kör igen." >&2
+if [[ -e "$output/$name" ]]; then
+  echo "Flytta den befintliga $name innan du kör igen." >&2
   exit 1
 fi
 if ! gh auth status --hostname github.com >/dev/null 2>&1; then
@@ -25,7 +26,7 @@ temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
 cd "$temp"
 git init -q -b main
-for f in App/Setlog.swift App/index.html App/Info.plist App/Icon60@2x.png App/Icon60@3x.png \
+for f in VERSION App/Setlog.swift App/index.html App/Info.plist App/Icon60@2x.png App/Icon60@3x.png \
     Widget/SetlogWidget.swift Widget/Info.plist Shared/Month.swift Shared/Setlog.entitlements \
     Tests/MonthTests.swift Tests/test.py Tests/flows.py Tests/atlas.py Tests/reorder.py Tools/project.py Tools/build.sh Tools/bazzite.sh \
     Setlog.xcodeproj/project.pbxproj Setlog.xcodeproj/xcshareddata/xcschemes/Setlog.xcscheme \
@@ -52,6 +53,6 @@ if [[ -z "$run" ]]; then
 fi
 gh run watch "$run" -R "$repo" --exit-status --interval 10
 gh run download "$run" -R "$repo" -n Setlog-iPhone -D "$output"
-test -s "$output/Setlog-3.2.ipa"
-echo "Klar för signering: $output/Setlog-3.2.ipa"
+test -s "$output/$name"
+echo "Klar för signering: $output/$name"
 

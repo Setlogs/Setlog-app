@@ -23,3 +23,4 @@ with sync_playwright() as p:
     ev("window.shareFile=(n,t)=>{window.out=n};logToday(0);planMode='week';go('plan')")
     page.get_by_role('button',name='Mer',exact=True).click();page.get_by_text('Exportera txt').click()
     assert ev('out').endswith('.txt') and not ev("$('modal').open") and not errors,errors
+    ev("go('settings')");assert page.locator('.version').inner_text()=='Setlog '+Path('VERSION').read_text().strip()
