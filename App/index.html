@@ -3190,49 +3190,39 @@ Sunday: Rest`;
  <div class="panel"><h2>Daglig notis</h2><div class="noticeRow topspace"><input id="noticeOn" type="checkbox" ${db.notice.on ? 'checked' : ''} onchange="setNotice({on:this.checked})"><label class="grow" for="noticeOn">Påminn om vila</label><input type="time" aria-label="Tid för notisen" value="${db.notice.time}" ${db.notice.on ? '' : 'disabled'} onchange="this.value?setNotice({time:this.value}):render()"></div><p class="topspace" id="noticeState">${noticeText()}</p></div>
  <div class="panel"><h2>Hemskärm</h2><p class="topspace" id="widgetState">${widgetStatus()}</p>
 ${native ? '<details class="topspace"><summary>Reservkod</summary><p class="topspace">Lägg till widgeten ”Setlog med kod”. Kopiera koden här, håll in widgeten, välj Redigera widget och klistra in den. Koden uppdateras inte själv, så kopiera en ny efter varje pass.</p><button class="btn soft topspace" onclick="copyCalendar()">Kopiera kalenderkod</button></details>' : ''}</div>
- <h2>Säkerhetskopia</h2><p>Innehåller alla pass, scheman och mallar. Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><button class="link" onclick="exportLog()">Exportera dag för dag (CSV)</button></div>`
+ <h2>Säkerhetskopia</h2><p>Innehåller alla pass, scheman och mallar. Spara en innan du uppdaterar eller byter telefon.</p><button class="btn" onclick="backup()">Spara säkerhetskopia</button><label class="btn soft">Läs in säkerhetskopia<input class="fileInput" type="file" aria-label="Läs in säkerhetskopia" accept=".json,application/json" onchange="restore(this)"></label><button class="link" onclick="exportLog()">Exportera pass som text</button></div>`
         );
+      }
+      // Plain text: one block per workout, oldest first, with one line per set.
+      function logText() {
+        const dayOf = (l) => l.day || keyDay(l.start);
+        return [...db.log]
+          .sort((a, b) => dayOf(a).localeCompare(dayOf(b)) || a.start - b.start)
+          .map((l) => {
+            const day = new Date(atNoon(dayOf(l))).toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              }),
+              // Workouts added afterwards have no real time.
+              time = l.past
+                ? ''
+                : ' at ' + new Date(l.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' '),
+              blocks = l.ex.map((e) =>
+                [
+                  e.name,
+                  ...e.sets.map((x, i) => `Set ${i + 1}: ${x.kg ? x.kg + ' kg x ' + x.reps : x.reps + ' reps'}`),
+                ].join('\n'),
+              );
+            if (l.note) blocks.push('Note: ' + l.note);
+            return [l.name + '\n' + day + time, ...blocks].join('\n\n');
+          })
+          .join('\n\n');
       }
       function exportLog() {
         if (!db.log.length) return toast('Inga sparade pass ännu.');
-        const dayOf = (l) => l.day || keyDay(l.start),
-          logs = [...db.log].sort((a, b) => dayOf(a).localeCompare(dayOf(b)) || a.start - b.start),
-          most = Math.max(1, ...logs.flatMap((l) => l.ex.map((e) => e.sets.length))),
-          rows = [
-            ['Datum', 'Dag', 'Pass', 'Övning', ...Array.from({ length: most }, (_, i) => 'Set ' + (i + 1)), 'Volym kg', 'Anteckning'],
-          ];
-        let day;
-        // One block per day, oldest first, with an empty line between the days.
-        for (const l of logs) {
-          if (day && day !== dayOf(l)) rows.push([]);
-          day = dayOf(l);
-          const weekday = new Date(day + 'T12:00').toLocaleDateString('sv-SE', { weekday: 'long' }),
-            note = [l.minutes ? l.minutes + ' min' : '', l.note].filter(Boolean).join(' · ');
-          (l.ex.length ? l.ex : [{ name: '', sets: [] }]).forEach((e, i) => {
-            const volume = e.sets.reduce((sum, x) => sum + (+x.kg || 0) * (+x.reps || 0), 0);
-            rows.push([
-              day,
-              weekday,
-              l.name,
-              e.name,
-              ...Array.from({ length: most }, (_, k) => {
-                const x = e.sets[k];
-                return !x ? '' : x.kg ? x.kg.replace('.', ',') + ' kg × ' + x.reps : x.reps ? x.reps + ' reps' : '';
-              }),
-              volume ? String(+volume.toFixed(1)).replace('.', ',') : '',
-              i ? '' : note,
-            ]);
-          });
-        }
-        shareFile(
-          'setlog-' + nowKey() + '.csv',
-          '\ufeff' +
-            rows
-              .map((r) =>
-                r.map((v) => '"' + (/^\s*[=+@-]/.test(v) ? "'" : '') + String(v).replaceAll('"', '""') + '"').join(';'),
-              )
-              .join('\n'),
-        );
+        shareFile('setlog-' + nowKey() + '.txt', logText() + '\n');
       }
       function shareFile(name, text) {
         if (native) return native.postMessage({ file: text, name });
