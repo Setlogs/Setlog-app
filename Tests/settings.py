@@ -29,12 +29,12 @@ with sync_playwright() as p:
     spots='''()=>{const seen=new Set();for(const e of document.querySelectorAll('main .bodymap [data-area]')){const b=e.getBoundingClientRect();
       for(let i=1;i<24;i++)for(let j=1;j<24;j++){const t=document.elementFromPoint(b.x+b.width*i/24,b.y+b.height*j/24);if(t?.dataset?.area)seen.add(t.dataset.area)}}return seen.size}'''
     page.set_viewport_size({'width':390,'height':1000})
-    for name,id in (('Klassisk','classic'),('Snö','snow'),('Midnatt','cat')):
+    for name,id in (('Klassisk','classic'),('Snö','snow'),('Godis','candy'),('Midnatt','cat')):
         ev("go('settings')");page.get_by_role('button',name=name).click()
         assert page.get_by_role('button',name=name).get_attribute('aria-pressed')=='true'
         page.get_by_role('button',name='Stäng').click()
         for place in ('main .bodymap','#figure'):
-            assert page.locator(place+' .snow').count()==(3 if id=='snow' else 0) and page.locator(place+' .cat').count()==(3 if id=='cat' else 0)
+            assert all(page.locator(f'{place} .{c}').count()==(3 if id==c else 0) for c in ('cat','snow','candy'))
         ev('scrollTo(0,0)');assert ev(spots)==15
         assert ev("cleanData(JSON.parse(localStorage.getItem('setlog.v1'))).figure")==id
     assert ev("cleanData({log:[]}).figure")=='cat' and not errors,errors
