@@ -3,6 +3,9 @@ import json, plistlib
 from pathlib import Path
 import os
 os.chdir(Path(__file__).resolve().parents[1])
+# VERSION is raised for every update. The part after the dot is also the build number.
+version = Path("VERSION").read_text().strip()
+build = version.split(".")[1]
 project = Path("Setlog.xcodeproj")
 project.mkdir(exist_ok=True)
 objs={}
@@ -59,7 +62,7 @@ target(True)
 target(False)
 base=dict(SDKROOT='iphoneos',SUPPORTED_PLATFORMS='iphoneos iphonesimulator',IPHONEOS_DEPLOYMENT_TARGET='17.0',
           TARGETED_DEVICE_FAMILY='1',SWIFT_VERSION='5.0',CLANG_ENABLE_MODULES='YES',
-          GENERATE_INFOPLIST_FILE='NO',MARKETING_VERSION='3.2',CURRENT_PROJECT_VERSION='20',
+          GENERATE_INFOPLIST_FILE='NO',MARKETING_VERSION=version,CURRENT_PROJECT_VERSION=build,
           SWIFT_OPTIMIZATION_LEVEL='-O',SETLOG_ID='se.setlog.diary',SETLOG_GROUP='group.$(SETLOG_ID)',
           ENABLE_USER_SCRIPT_SANDBOXING='YES')
 cap={'SystemCapabilities':{'com.apple.ApplicationGroups.iOS':{'enabled':1}}}
@@ -95,4 +98,7 @@ info.update(common)
 a.write_bytes(plistlib.dumps(info))
 Path('Widget/Info.plist').write_bytes(plistlib.dumps(dict(**common,CFBundlePackageType='XPC!',NSExtension=dict(NSExtensionPointIdentifier='com.apple.widgetkit-extension'))))
 Path('Shared/Setlog.entitlements').write_bytes(plistlib.dumps({'com.apple.security.application-groups':['$(SETLOG_GROUP)']}))
-
+page=Path('App/index.html')
+text=page.read_text()
+start=text.index("const appVersion = '")
+page.write_text(text[:start]+f"const appVersion = '{version}'"+text[text.index(';',start):])
